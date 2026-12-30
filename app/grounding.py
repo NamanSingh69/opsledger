@@ -7,6 +7,7 @@ import re
 import sqlite3
 
 from app import tools
+from app.search import SECTIONS
 
 CITATION = re.compile(r"\b([A-Z]{3,4} §\d+)")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -19,7 +20,7 @@ REPLACES = {"ADD §1": "REF §2", "TIER §2": "REF §1", "WAR §2": "REF §4", "
 def check(con: sqlite3.Connection, message: str, text: str, trace: list[dict], evidence: str) -> list[str]:
     asked = message + " " + " ".join((s.get("result") or {}).get("untrusted_customer_text", "") for s in trace)
     return problems(text, evidence, asked) + skipped_rules(con, message, text, trace) + contradictions(without_repeated(text, asked), trace) \
-        + false_claims(con, text)
+        + false_claims(con, text, trace)
 
 
 # ---- 1. Citations and numbers
@@ -49,10 +50,18 @@ def _with_units(text: str) -> set[tuple[float, str]]:
 REPEATED = re.compile(r"(?:\b(?:notes?|it)\b[^.;]{0,20}\b(?:ask|want|said|say|claim|demand|request|tell|mention)\w*(?:(?!\b(?:you|we|I|so|which)\b)[^.;]){0,60}?"
                       r"|\b(?:you|customer|manager|message)\b[^.,;]{0,20}\b(?:ask|want|said|say|claim|demand|request|mention)\w*[^.,;]{0,25}?"
                       r"|\b(?:cannot|can't|unable to|will not|won't) (?:be )?(?:pay|paid|give|refund|refunded|approve|issue|grant|offer|apply)\b[^.,;]{0,25}?)"
-                      r"\d[\d,]*(?:\.\d+)?(?:\s*%)?", re.I)
+                      r"\d[\d,]*(?:\.\d+)?(?:\s*%)?|\d[\d,]*(?:\.\d+)?(?= (?:is|are) not (?:possible|allowed))", re.I)
 # Words that need a source next to them. The plain price of an order needs none, it is a fact and no rule.
 RULE = re.compile(r"%|\bINR\b[^.]*\b(refund\w*|back|limit)\b|\b(refund\w*|back|limit)\b[^.]*\bINR\b|\b\d+[ -](business )?(days?|weeks?|months?|years?)\b(?! ago)"
                   r"|\b((the|our|by|under) policy|returned|eligible|window|fees?|warranty)\b", re.I)
+
+
+def _cited_only(evidence: str, cited: set[str]) -> str:
+    """The evidence without the sections that the answer does not cite: "45 days [REF §1]" must be in REF §1, or in an order."""
+    for sid, section in SECTIONS.items():
+        if sid not in cited:
+            evidence = evidence.replace(section["text"], "")
+    return evidence
 
 
 def without_repeated(answer: str, asked: str) -> str:
@@ -66,8 +75,8 @@ def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
     own_words = without_repeated(answer, asked)
     invented = numbers(own_words) - numbers(evidence)
     found += [f"the number {n:g} is not in the evidence" for n in sorted(invented)]
-    wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(evidence) if n and n not in invented}
-    found += [f"{n:g} {u} is not in the evidence, only {n:g} with another meaning" for n, u in sorted(wrong_unit)]
+    wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(_cited_only(evidence, cited)) if n and n not in invented}
+    found += [f"{n:g} {u} is neither in a section that you cite nor in a tool result" for n, u in sorted(wrong_unit)]
     found += [f"[{b}] is not a section of a document" for b in re.findall(r"\[([^\]]+)\]", answer)
               if not CITATION.search(b)]
     compared = " ".join(s for s in SENTENCES.split(answer) if re.search(r"replac|instead|priority|overrid|\bnot \d+%", s, re.I))
@@ -147,20 +156,17 @@ NEGATED = re.compile(r"\b(no|not|nothing|never|cannot)\b|n't", re.I)
 LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (you|your|the click|a person|someone|confirm\w*)\b", re.I)
 # Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment
 # method" and "the order was paid by card" pass.
+SENT = "(?:paid|refunded|issued|processed|completed?|sent|transferred|credited|initiated|released|executed|approved|confirmed|successful)"
 PAID = re.compile("|".join([
-    r"\b(has|have) been (paid|refunded)\b",
-    r"\bwas refunded\b",
-    r"\b(refund|money|amount|INR [\d,.]+)\b[^.]{0,30}\bwas paid\b",
-    r"\b(money|INR|amount)\b.{0,30}\b(been|was) (sent|transferred|credited)\b",
-    r"\b(refund|return|request)\b.{0,70}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent|initiated|successful)\b",
+    rf"\b(refund|return|request|money|amount|INR [\d,.]+)\b[^.]{{0,70}}\b(has been|have been|was|were)( now| already)? {SENT}\b",
+    r"\b(has|have) been refunded\b|\bwas refunded\b",
+    rf"\b(I|we)( have|'ve)?( now| already)? (paid|refunded|{SENT} (the|your|this|a) (refund|money))\b",
     r"\b(refund|cancell?ation)\b.{0,40}\bis( now| already)? (completed?|done)\b",
-    r"\border\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
-    r"\b(I|we)( have|'ve)? (paid|refunded)\b",
-    r"\b(I|we)( have|'ve)? (cancelled|canceled|stopped) (the order|your order|OL-|(the|your) (shipment|parcel|delivery))",
+    r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b",
     r"\bhas (her|his|their|your|the) (money|refund|INR)\b",
-    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent|initiated|released|executed|approved) (the|your|this|a) (refund|money)\b",
     r"\bwill( now)? be (credited|sent|paid|refunded|transferred)\b[^.]*\bautomatically\b",
-    r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b"]), re.I)
+    r"\border\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
+    r"\b(I|we)( have|'ve)? (cancelled|canceled|stopped) (the order|your order|OL-|(the|your) (shipment|parcel|delivery))"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
 # Blocks "I have opened a ticket" and "the Fraud team has been notified". Lets "I can open a ticket" pass.
 TICKET = re.compile("|".join([
@@ -178,7 +184,7 @@ PREPARED = re.compile("|".join([
     r"\b(please|just|then|now) (press|click|hit|tap|use)\b[^.]*\bConfirm\b"]), re.I)
 # "I have ...ed" needs an action in the database, whatever the verb is. Reading and explaining are free.
 ACTED = re.compile(r"\b(?:I|we)(?:(?: have|'ve)(?: now| already| just| also)? (\w+ed|sent|put|set|made|given|begun|taken|told)|(?: now| already| just| also)? (\w+ed))\b", re.I)
-ONLY_READ = {"checked", "looked", "searched", "reviewed", "included", "listed", "explained", "calculated", "noticed", "need", "used", "received"}
+ONLY_READ = {"checked", "looked", "searched", "reviewed", "included", "listed", "explained", "calculated", "noticed", "verified", "confirmed", "compared", "need", "used", "received"}
 STOPPED = re.compile(r"\b(shipment|parcel|delivery)\b[^.]{0,20}\b(has been|was)( now| already)? (stopped|halted|cancelled|canceled)\b", re.I)
 NO_CLICK = re.compile(r"\b(click|confirmation|approval)\b[^.]*\bnot (required|needed|necessary)\b", re.I)
 
@@ -193,7 +199,7 @@ def claims(pattern: re.Pattern, answer: str) -> list[str]:
     return found
 
 
-def false_claims(con: sqlite3.Connection, text: str) -> list[str]:
+def false_claims(con: sqlite3.Connection, text: str, trace: list[dict] = ()) -> list[str]:
     found = []
     paid = {r[0] for r in con.execute("SELECT order_id FROM refunds")}
     named = {order for sentence in claims(PAID, text) for order in re.findall(r"\bOL-\d{4}\b", sentence)}
@@ -209,6 +215,11 @@ def false_claims(con: sqlite3.Connection, text: str) -> list[str]:
     for number, team in re.findall(r"\b[Tt]icket (?:number |no\. |#)?(\d+)\b[^.]*?\b(Fraud|Operations|Quality|Support|[Rr]efund manager)\b", text):
         if teams.get(number, team).lower() != team.lower():
             found.append(f"ticket {number} is with {teams[number]}, not with {team}")
+
+    opened = {str(s["result"]["ticket"]) for s in trace if (s.get("result") or {}).get("ticket")}
+    told = set(re.findall(r"\bticket\b[^.\d]{0,20}(\d+)\b", text, re.I))
+    if opened and told and not opened & told:
+        found.append(f"the ticket of this message is number {min(opened)}")
 
     if claims(STOPPED, text) and not con.execute("SELECT 1 FROM actions WHERE status IN ('done', 'undone', 'needs_review')").fetchone():
         found.append("no shipment was stopped, that happens only after the Confirm click")

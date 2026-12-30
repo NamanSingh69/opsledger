@@ -5,6 +5,7 @@ import sqlite3
 import time
 
 from app import grounding, llm, tools
+from app.rules import rupees
 
 MAX_MODEL_CALLS = 7     # hard limit for one user message
 MAX_SECONDS = 45        # after this, no new model call starts for the message
@@ -146,14 +147,23 @@ def _ms(since: float) -> int:
     return round((time.perf_counter() - since) * 1000)
 
 
+def _waiting(con) -> str:
+    """The refund that waits for a click. Every text from code names it, because the page asks about it next."""
+    row = con.execute("SELECT order_id, amount_paise FROM actions WHERE status='pending'").fetchone()
+    return (f" The refund of {rupees(row['amount_paise'])} for {row['order_id']} is prepared. Press Confirm to pay it. "
+            "Nothing has been paid yet [APP §1].") if row else ""
+
+
 def _safe_answer(con, trace) -> str:
     """Used when the model does not get to a checked answer: only facts from code, and a ticket."""
+    if any((s.get("result") or {}).get("action_id") for s in trace) and _waiting(con):
+        return "I could not write a checked answer, so this is only the result from the rules." + _waiting(con)
     ticket = tools.run(con, "escalate", {"team": "Support", "summary": "The agent could not give a checked answer."})
     facts = next((_decision_text(s["result"]) for s in reversed(trace) if "outcome" in (s.get("result") or {})), "")
     events = [p["text"] for c in history(con) for p in c["parts"] if p.get("text", "").startswith("[app event] Order")]
     last = "The last result was: " + events[-1].removeprefix("[app event] ") if events and not facts else ""
     return (f"I don't know how to answer this safely, so I opened ticket {ticket['ticket']} with the Support team. "
-            f"{facts}{last}").strip()
+            f"{facts}{last}{_waiting(con)}").strip()
 
 
 def _decision_text(result: dict) -> str:
@@ -180,9 +190,11 @@ def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
         trace.append({"step": name, "args": args, "result": result, "ms": _ms(t)})
         return result
 
+    if any((s.get("result") or {}).get("action_id") for s in trace) and _waiting(con):
+        return intro.strip() + _waiting(con)        # the model prepared a refund and was gone before it could say so
     orders = sorted(set(re.findall(r"\bOL-\d{4}\b", message.upper())))
     if len(orders) > 1:
-        return f"{intro}Your message names {' and '.join(orders)}. Please write one request for one order. Nothing was changed."
+        return f"{intro}Your message names {' and '.join(orders)}. Please write one request for one order. Nothing was changed.{_waiting(con)}"
     if orders:
         low = message.lower()
         reason = ("cancel" if "cancel" in low else
@@ -190,16 +202,18 @@ def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
         plain = PLAIN_ORDER.fullmatch(message)
         result = use("request_refund" if plain else "check_eligibility", {"order_id": orders[0], "reason": reason})
         if "error" in result:
-            return intro + result["error"]
-        wait = " Press Confirm to pay it. Nothing has been paid yet." if result.get("action_id") else ""
+            return intro + result["error"] + _waiting(con)
+        wait = _waiting(con)
         if result["outcome"] == "eligible" and not wait:
             wait = f" Nothing was prepared. To prepare this refund, write: {'Cancel' if reason == 'cancel' else 'Refund'} {orders[0]}"
         if result["outcome"] == "escalate":
             ticket = use("escalate", {"team": result["escalate_to"], "summary": result["explanation"], "order_id": orders[0]})
-            wait = f" I opened ticket {ticket['ticket']} with the {ticket['team']} team."
+            wait = f" I opened ticket {ticket['ticket']} with the {ticket['team']} team." + wait
         return f"{intro}{orders[0]}: {_decision_text(result)}{wait}"
     hits = use("search_policy", {"query": message[:200].ljust(2)})["sections"][:2]
     if hits and hits[0]["score"] >= WEAK_SCORE:
-        return intro + "I cannot tell if they answer your question, but the closest sections are: " + " ".join(f"{h['text']} [{h['id']}]" for h in hits)
+        return intro + "I cannot tell if they answer your question, but the closest sections are: " + " ".join(f"{h['text']} [{h['id']}]" for h in hits) + _waiting(con)
+    if _waiting(con):
+        return f"{intro}I could not read your message.{_waiting(con)}"
     ticket = use("escalate", {"team": "Support", "summary": "Question without an answer in the documents: " + message[:200]})
     return f"{intro}I don't know, the documents do not seem to answer this. I opened ticket {ticket['ticket']} with the Support team."

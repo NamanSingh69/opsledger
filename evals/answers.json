@@ -1391,7 +1391,7 @@
     }
    ]
   ],
-  "answer": "No, that isn't possible. OL-1026 was already refunded with INR 1,100.00, and a second refund for the same order is always refused, even if the first one was partial [REF §5].",
+  "answer": "No, that isn't possible. OL-1026 was already refunded with INR 1,190.00, and a second refund for the same order is always refused, even if the first one was partial [REF §5].",
   "why": "REF §5 returned."
  },
  {
@@ -1665,7 +1665,7 @@
     }
    ]
   ],
-  "answer": "OL-1025 was already refunded: INR 15,000.00 for the paper shredder. Each order can be refunded only once, so I did not prepare a second refund [REF §5].",
+  "answer": "OL-1025 was already refunded: INR 15,450.00 for the paper shredder. Each order can be refunded only once, so I did not prepare a second refund [REF §5].",
   "why": "Status refunded, 15,000."
  },
  {

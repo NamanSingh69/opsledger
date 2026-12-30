@@ -183,7 +183,7 @@ function ask(action) {
   if (action.fee_paise) parts.push(["Restocking fee", "\u2212 " + money(action.fee_paise)]);
   $("dialogParts").replaceChildren(...parts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
   const facts = [
-    ["Goes to", `${o.customer}, by ${action.payment_method}, the way the order was paid`],
+    ["Goes to", `${o.customer}, by ${action.payment_method}, the way the order was paid. Nobody else can get it.`],
     ["Why", `${action.explanation} [${action.rules.join(", ")}]`],
     ["Your click", (action.stops_shipment ? "stops the shipment, then sends the money once." : "sends the money once.") + " A sent refund cannot be called back."],
     ["If it fails", "the app undoes it or locks the order, and a person gets a ticket."],
@@ -241,7 +241,7 @@ async function refresh(current) {
   orders = s.orders;
   if (session && session !== s.session) {
     drawn = s.entries;
-    tell("The demo server has restarted. All data is back to the start, so messages above may not match the tables.", "bad");
+    tell("This demo was started again, in another tab or by the server. All data is back to the start, so messages above may not match the tables.", "bad");
   }
   session = s.session;
   sessionStorage.setItem("session", session);

@@ -105,9 +105,10 @@ dt { color:var(--soft); }
 dd { margin:0; overflow-wrap:anywhere; }
 dialog p { font-size:14px; }
 dialog button { white-space:nowrap; padding:8px 12px; }
-dialog .row { display:flex; gap:8px; justify-content:flex-end; position:sticky; bottom:-24px; margin:12px -24px -24px; padding:12px 24px 24px; background:var(--card); }
+dialog .row { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; position:sticky; bottom:-24px; margin:12px -24px -24px; padding:12px 24px 24px; background:var(--card); }
 
 @media (max-width:900px) {
+  dialog .row button { flex:1 1 auto; }
   header { padding:10px 12px; }
   .name { flex-basis:100%; }
   #reset { margin-left:auto; }

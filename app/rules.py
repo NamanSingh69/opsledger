@@ -70,11 +70,11 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
     if o["inspection_report"] and day <= WARRANTY_DAYS:
         reason = "defective"
     if reason == "defective":
-        if not o["inspection_report"]:
-            return Decision("escalate", "No inspection report confirms the defect.", ["WAR §3"], team="Quality")
         if day > WARRANTY_DAYS:
             return Decision("denied", f"Delivered {day} days ago. The warranty of {WARRANTY_DAYS} days ended on "
                             f"{_last_day(o['delivered_on'], WARRANTY_DAYS)[0]}, {day - WARRANTY_DAYS} days ago.", ["WAR §1"])
+        if not o["inspection_report"]:
+            return Decision("escalate", "No inspection report confirms the defect.", ["WAR §3"], team="Quality")
         rules = ["WAR §1"] + (["WAR §2", "REF §4"] if o["final_sale"] else [])
         return _limit(Decision("eligible", "Confirmed defect: full refund with shipping.", rules,
                                item + shipping, 0, shipping))

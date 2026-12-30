@@ -22,7 +22,7 @@ class Model:
 # Free limits read on 30 December 2026 on aistudio.google.com/rate-limit. Each model has its own quota there.
 MODELS = [
     Model("gemini-3.5-flash-lite", 14, 450),    # passed 15 of 15 eval cases; 15 requests a minute, 500 a day
-    Model("gemini-3.1-flash-lite", 14, 450),    # the only other Gemini with 500 a day; 14 of 15; takes over a started tool history
+    Model("gemini-3.1-flash-lite", 14, 450),    # the only other Gemini with 500 a day; 13 of 15; takes over a started tool history
 ]
 # Left out: Gemini Helium, Hydrogen, 3.8, 3.6 and 3 Flash allow 20 free requests a day, about 7 answers.
 # Gemini Carbon and Neon have no free plan. Gemma 4 has 14,400 a day, but answered only 1 of 9 test requests, the others
