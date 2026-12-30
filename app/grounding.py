@@ -223,10 +223,11 @@ def _cite_amounts(text: str, trace: list[dict]) -> str:
         return text
     result = next(iter(results.values()))
     known = numbers(json.dumps({k: v for k, v in result.items() if k not in ("policy", "untrusted_customer_text")}))
-    source = "[" + ", ".join(p["id"] for p in result["policy"] if p["id"] not in ("APP §1", "DAT §1")) + "]"
+    rules = [p["id"] for p in result["policy"] if p["id"] not in ("APP §1", "DAT §1")]
     paragraphs = text.split("\n\n")
     for i, p in enumerate(paragraphs):
         if "INR" in p and "?" not in p and not CITATION.search(p) and numbers(p) <= known:
             body = p.rstrip()
+            source = "[" + ", ".join(r for r in rules if "shipping" in p.lower() or r not in ("REF §3", "SHP §2")) + "]"
             paragraphs[i] = f"{body[:-1]} {source}{body[-1]}" if body[-1] in ".:" else f"{body} {source}"
     return "\n\n".join(paragraphs)

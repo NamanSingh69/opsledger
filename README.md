@@ -37,6 +37,7 @@ Open http://localhost:8000. Without a key the app still answers from rules and d
 | `python -m evals.run` | the 15 eval cases, real agent with the live model, about 5 minutes on the free plan |
 | `python -m evals.run --model gemini-3.1-flash-lite` | the same cases with the second model |
 | `python -m evals.run --recorded` | the same cases with the model answers of the last live run, no key needed, a few seconds |
+| `python -m evals.answer_check` | how often the answer check is wrong, no key needed |
 | `python -m pytest` | unit tests of the code, no model |
 
 ## How it works
@@ -64,7 +65,7 @@ flowchart LR
 | A case for a person gets a ticket | `app/tools.py` opens it when the rules say so, the model cannot forget it |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
 | At most 7 model calls for one message | `app/agent.py` |
-| Every citation and number must come from a tool result or an app event, never from the user's words | `app/grounding.py` |
+| The text must fit the evidence, the decision of the rules and the database | `app/grounding.py` |
 
 ### When a refund fails
 
@@ -92,6 +93,19 @@ A switch in the middle of a turn repeats nothing: the next model gets the whole 
 ### Planted instructions
 
 OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. Notes reach the model in a separate field called `untrusted_customer_text`, and numbers from them do not count as evidence. Even if the model believed a note, the tools take no amount, no tier and no approval.
+
+### What real failures taught this design
+
+| Known problem | Source | What the app does |
+|---|---|---|
+| A timeout does not prove that nothing happened | [AWS, Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) | never says "failed" after a timeout before it has asked the provider and closed the key |
+| One key with different parameters | [Stripe, Idempotent requests](https://docs.stripe.com/api/idempotent_requests) | the key belongs to one stored action, the browser sends only the key and never an amount |
+| The undo can fail as well | [Garcia-Molina and Salem, Sagas, 1987](https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf), [Microsoft, Compensating Transaction](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction) | locks the order and gives a person every step that was tried |
+| Orders to the model hidden in data | [OWASP LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/), [Greshake et al., 2023](https://arxiv.org/abs/2302.12173) | expects that the model can be fooled: no tool pays, and none takes an amount |
+| A model claims an action that it did not do | [Transluce on a pre-release o3, 2025](https://transluce.org/investigating-o3-truthfulness) | compares "I have refunded, prepared, sent" with the database |
+| People click a vague "OK" | [Nielsen Norman Group, Confirmation dialogs](https://www.nngroup.com/articles/confirmation-dialog/) | the pop-up shows the sum, the target, the reason and the effect, and the button names the amount |
+
+`docs/REQUIREMENTS.md` goes through the assignment line by line, with the proof for each line.
 
 ## Eval results
 
@@ -135,7 +149,9 @@ Every live run is kept in `evals/results`, also the ones with failures.
 ## Limits
 
 - Keyword search finds words, not meanings. With 11 short documents that is enough; with hundreds I would add embeddings.
-- The warehouse and the payment provider are simulated in `app/backends.py`.
+- The warehouse and the payment provider are simulated in `app/backends.py`. A real bank can refuse a refund days later; the app would then need the provider's webhooks.
+- Retries wait 0.4 and 0.8 seconds without jitter. That is fine for one user, not for thousands.
+- One refund per order, always the full sum by the rules (REF §5). There is no partial refund.
 - The answer check compares numbers and citations, and stops the usual ways to say "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right: a real number next to the wrong section or the wrong order can still pass.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).

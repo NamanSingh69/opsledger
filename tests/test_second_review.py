@@ -65,7 +65,7 @@ def test_an_amount_without_a_source_gets_the_rules_behind_it(con):
     r = agent.reply(con, "What is the fee for OL-1006?", model(
         ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}),
         "The restocking fee is INR 120.00.\n\nThe addendum replaces the old fee [ADD §1, REF §2]."))
-    assert r["answer"].startswith("The restocking fee is INR 120.00 [REF §1, REF §2, ADD §1, REF §3].\n")
+    assert r["answer"].startswith("The restocking fee is INR 120.00 [REF §1, REF §2, ADD §1].\n")
 
 
 def test_steps_show_the_time_of_each_try(con, monkeypatch):
