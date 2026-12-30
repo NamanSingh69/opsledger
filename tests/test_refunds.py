@@ -173,7 +173,7 @@ def test_failed_bookkeeping_after_payment_is_never_silent(con):
 def test_action_cut_off_by_a_crash_is_found_at_the_next_start(con):
     key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
     con.execute("UPDATE actions SET status='executing' WHERE idempotency_key=?", (key,))
-    assert refunds.recover(con) == 1
+    assert len(refunds.recover(con)) == 1
     assert refunds.get(con, key)["status"] == "needs_review"
     assert one(con, "SELECT team FROM tickets WHERE order_id='OL-1001'") == "Operations"
 
@@ -196,3 +196,36 @@ def test_after_a_crash_the_steps_before_it_are_known(con):
     refunds.record(con, key, "stop shipment", "ok", "ok on try 1")
     refunds.recover(con)
     assert "stop shipment: ok on try 1; server: stopped" in refunds.get(con, key)["result"]
+
+
+def test_a_crash_while_the_order_is_locked_leaves_nothing_half_done(con, monkeypatch):
+    key = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    con.execute("UPDATE actions SET status='executing' WHERE idempotency_key=?", (key,))
+    with monkeypatch.context() as m:
+        m.setattr(refunds, "_finish", lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
+        with pytest.raises(KeyboardInterrupt):
+            refunds.recover(con)
+    con.execute("ROLLBACK")         # what SQLite does by itself when the process is gone
+    assert one(con, "SELECT COUNT(*) FROM tickets") == 0
+    refunds.recover(con)
+    assert one(con, "SELECT COUNT(*) FROM tickets") == 1
+
+
+def test_second_click_waits_and_gets_the_same_result(con, monkeypatch):
+    """The first click is still trying when the second arrives."""
+    key = refunds.propose(con, "OL-1013", "return")["idempotency_key"]
+    second, sleep = [], refunds.time.sleep
+
+    def click_again(seconds):
+        if not second:
+            second.append(None)
+            other = db.connect(con.execute("PRAGMA database_list").fetchone()["file"])
+            t = threading.Thread(target=lambda: second.append(refunds.approve(other, key, Backends(other, chaos=True))))
+            t.start()
+            second[0] = t
+        sleep(0.05)
+    monkeypatch.setattr(refunds.time, "sleep", click_again)
+    first = refunds.approve(con, key, Backends(con, chaos=True))
+    second[0].join()
+    assert first["status"] == "done" and second[1] == first
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1

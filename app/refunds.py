@@ -63,7 +63,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         _finish(con, key, "refused", "Another refund for this order is already running or finished. Nothing was paid.")
         return get(con, key)
     if not won:
-        return get(con, key)
+        return _wait(con, key)
     record(con, key, "confirmed", "ok", "by a click on the page")
 
     order_id, amount = action["order_id"], action["amount_paise"]
@@ -112,6 +112,15 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
     return get(con, key)
 
 
+def _wait(con, key) -> dict:
+    """The second click of a double click waits for the first one, so both get the same result."""
+    for _ in range(100):
+        if get(con, key)["status"] != "executing":
+            break
+        time.sleep(0.1)
+    return get(con, key)
+
+
 def reject(con: sqlite3.Connection, key: str) -> dict | None:
     if con.execute("UPDATE actions SET status='rejected', result='Not confirmed. Nothing was changed.' "
                    "WHERE idempotency_key=? AND status='pending'", (key,)).rowcount:
@@ -119,13 +128,13 @@ def reject(con: sqlite3.Connection, key: str) -> dict | None:
     return get(con, key)
 
 
-def recover(con: sqlite3.Connection) -> int:
+def recover(con: sqlite3.Connection) -> list[dict]:
     """After a crash: an action that is still 'executing' was cut off. Lock the order and tell Operations."""
-    rows = con.execute("SELECT idempotency_key, order_id FROM actions WHERE status='executing'").fetchall()
-    for key, order_id in rows:
+    found = []
+    for key, order_id in con.execute("SELECT idempotency_key, order_id FROM actions WHERE status='executing'").fetchall():
         record(con, key, "server", "failed", "stopped during this refund, so check the payment and the shipment")
-        _unclear(con, key, order_id)
-    return len(rows)
+        found.append(_unclear(con, key, order_id))
+    return found
 
 
 def _retry(step, con, key: str, name: str):
@@ -156,11 +165,13 @@ def _paid(con, key, order_id, amount, cancelled) -> dict:
 
 
 def _unclear(con, key, order_id, known="It is not clear whether money was sent.") -> dict:
+    con.execute("BEGIN IMMEDIATE")      # lock, ticket and result together, so a crash in between cannot open a second ticket
     con.execute("UPDATE orders SET status='locked' WHERE id=?", (order_id,))
     ticket = open_ticket(con, order_id, "Operations", f"Refund not finished, order locked. {known} {_steps(con, key)}")
     record(con, key, "ticket", "ok", f"Ticket {ticket}, Operations")
     _finish(con, key, "needs_review", f"{known} The order is locked and ticket "
                                       f"{ticket} is with the Operations team. Steps: {_steps(con, key)}.")
+    con.execute("COMMIT")
     return get(con, key)
 
 

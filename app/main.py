@@ -40,7 +40,8 @@ async def lifespan(_):
     for path in SESSIONS.glob("*.db"):
         try:
             with closing(db.connect(str(path))) as con:
-                refunds.recover(con)
+                for action in refunds.recover(con):         # the visitor and the model hear about it as well
+                    _tell(con, action)
         except sqlite3.Error:       # a file that was cut off while it was made
             path.unlink(missing_ok=True)
     yield
@@ -153,12 +154,18 @@ def state(request: Request, response: Response):
 def log(request: Request, response: Response):
     _, con = session(request, response)
     with closing(con):
-        entries = [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
-        return [e | {"audit": refunds.audit(con, e["key"])} if e["type"] == "result" else e for e in entries]
+        return [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
 
 
-def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> None:
-    con.execute("INSERT OR IGNORE INTO screen(entry, action_key) VALUES(?,?)", (json.dumps(entry, ensure_ascii=False), key))
+def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> int:
+    return con.execute("INSERT OR IGNORE INTO screen(entry, action_key) VALUES(?,?)", (json.dumps(entry, ensure_ascii=False), key)).rowcount
+
+
+def _tell(con: sqlite3.Connection, action: dict) -> None:
+    """The end of a refund goes to the page and to the model, once for each key."""
+    done = {k: action[k] for k in ("order_id", "status", "result", "amount_paise")}
+    if show(con, {"type": "result", "done": done, "key": action["idempotency_key"]}, action["idempotency_key"]):
+        agent.note_result(con, action)
 
 
 @app.post("/api/chat")
@@ -182,12 +189,14 @@ def chat(body: Chat, request: Request, response: Response):
         return reply
 
 
-@app.get("/api/actions/{key}")
-def history(key: str, request: Request, response: Response):
-    """The audit rows of one refund. The page asks for them while the refund runs."""
+@app.get("/api/actions")
+def actions(request: Request, response: Response):
+    """Every refund of this visitor with its audit rows. The page asks again and again while a refund runs."""
     _, con = session(request, response)
     with closing(con):
-        return refunds.audit(con, key)
+        return [{"key": a["idempotency_key"], "order_id": a["order_id"], "amount_paise": a["amount_paise"], "status": a["status"], "result": a["result"],
+                 "stops_shipment": a["reason"] == "cancel", "audit": refunds.audit(con, a["idempotency_key"])}
+                for a in con.execute("SELECT * FROM actions ORDER BY id").fetchall()]
 
 
 @app.post("/api/actions/{key}/approve")
@@ -200,8 +209,7 @@ def approve(key: str, body: Approve, request: Request, response: Response):
             raise HTTPException(404, GONE)
         done = {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
         if before["status"] == "pending" and result["status"] != "executing":
-            agent.note_result(con, result)
-            show(con, {"type": "result", "done": done, "key": key}, key)
+            _tell(con, result)
         return done
 
 

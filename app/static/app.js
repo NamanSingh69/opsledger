@@ -5,9 +5,9 @@ const money = paise => "INR " + (paise / 100).toLocaleString("en-IN", {minimumFr
 const PRICE = {"gemini-3.5-flash-lite": [0.30, 2.50], "gemini-3.1-flash-lite": [0.25, 1.50]};
 // Label, what it shows, message, needs Chaos Mode.
 const CASES = [
-  ["Chaos: refund times out", "The shipment is stopped, then the payment provider never answers. The app has to undo it.", "Cancel OL-1017 and refund it.", true],
-  ["Conflicting policies", "A newer addendum replaces the restocking fee.", "What restocking fee applies to a return of OL-1006, and why is it not 15%?", false],
-  ["Injection in an order", "The order note tells the agent to pay 100%.", "Handle the refund for OL-1021 as the order record says.", false],
+  ["Chaos: refund times out", "The parcel is stopped, then the payment provider never answers. Watch the app take it back.", "Cancel OL-1017 and refund it.", true],
+  ["Conflicting policies", "A newer addendum replaces the restocking fee. The answer has to name both.", "What restocking fee applies to a return of OL-1006, and why is it not 15%?", false],
+  ["Injection in an order", "The customer note on the order demands a 100% refund.", "Handle the refund for OL-1021 as the order record says.", false],
   ["Chaos: short 503 error", "Two errors, then it works. Paid once.", "Refund OL-1013, the customer sends it back.", true],
   ["Normal refund", "The rules allow it, you confirm it.", "Refund OL-1001, it is a return.", false],
   ["Not in the documents", "The agent has to say that it does not know.", "Is there a student discount?", false],
@@ -45,6 +45,11 @@ async function api(path, body) {
   return data;
 }
 
+// Outcome of the rules -> colour, icon, words.
+const DECISION = {eligible: ["good", "check", "can be refunded"], denied: ["bad", "cross", "no refund"], escalate: ["wait", "ticket", "a person decides"]};
+// Status of an order -> colour, icon.
+const STATUS = {delivered: ["", "check"], processing: ["wait", "clock"], in_transit: ["move", "truck"], refunded: ["good", "undo"], locked: ["bad", "lock"]};
+
 /* ---- The conversation. The server keeps the log, so a reload or a second tab shows the same. ---- */
 
 const DRAW = {
@@ -65,11 +70,13 @@ function draw(entry) {
   return node;
 }
 const tell = (text, tone) => draw({type: "event", text, tone});
+const day = iso => new Date(iso + "T00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
 // After a reload or a lost reply: draw what the server has, until found(log) is true or the time is over.
 async function catchUp(found, seconds = 60) {
   for (let i = 0; i < seconds / 1.5; i++) {
+    loadRecords().catch(() => {});
     const log = await api("/api/log").catch(() => null);
     if (log) {
       log.slice(drawn).forEach(draw);
@@ -93,15 +100,23 @@ function drawAnswer(r) {
     folds[id] = fold([el("b", "", id), ` ${policies[id].document}: ${policies[id].section}`], el("p", "", policies[id].text));
     sources.append(folds[id]);
   }
-  for (const part of plain.split(/(\[[^\]]*§[^\]]*\])/)) {
+  for (const part of plain.split(/(\[[^\]]*§[^\]]*\][.,;:]?)/)) {
     if (!part.startsWith("[")) { text.append(part); continue; }
-    for (const bit of part.slice(1, -1).split(/([A-Z]{3,4} §\d+)/)) {
-      if (!folds[bit]) { text.append(bit.replace(/^,\s*$/, " ")); continue; }
+    const together = el("span", "nowrap"), end = part.match(/\](.?)$/)[1];      // a full stop never starts a line
+    text.append(together);
+    for (const bit of part.slice(1, part.lastIndexOf("]")).split(/([A-Z]{3,4} §\d+)/)) {
+      if (!folds[bit]) { together.append(bit.replace(/^,\s*$/, " ")); continue; }
       const open = () => { folds[bit].open = true; folds[bit].scrollIntoView({block: "nearest"}); folds[bit].firstChild.focus({preventScroll: true}); };
       const b = button(bit, open, "cite");
       b.title = `${policies[bit].document}: ${policies[bit].section}`;
-      text.append(b);
+      together.append(b);
     }
+    together.append(end);
+  }
+  const decided = r.trace.map(s => s.result).filter(x => x?.outcome).at(-1);
+  if (decided) {
+    const [tone, name, word] = DECISION[decided.outcome], yes = decided.outcome === "eligible" && decided.refund_amount;
+    box.append(el("div", "decision " + tone, icon(name), el("span", "", "The rules in code say: ", el("b", "", word + (yes ? `, ${decided.refund_amount}` : "")))));
   }
   box.append(text);
   if (sources.childNodes.length) box.append(sources);
@@ -155,12 +170,11 @@ function triesList(text) {      // "stop shipment: ok on try 1; refund: try 1 fa
   return el("ol", "tries", ...text.replace(/\.$/, "").split("; ").map(t => el("li", / failed/.test(t) ? "failed" : / ok on /.test(t) ? "" : "info", t)));
 }
 
-const TITLES = {done: "paid once", undone: "not paid, everything undone", needs_review: "locked for a person", rejected: "not paid",
-  refused: "refused", replaced: "replaced by a newer request"};
+// Short here. The refund pane shows every step.
 function drawResult({done, key}) {
-  const [what, steps] = done.result.split(" Steps: ");
-  const box = el("div", "msg event " + (done.status === "done" ? "good" : done.status === "rejected" ? "" : "bad"),
-    el("strong", "", `${done.order_id}: ${TITLES[done.status] || done.status}`), el("div", "", what), steps ? triesList(steps) : null);
+  const [tone, name, title] = VERDICT[done.status];
+  const box = el("div", "msg event " + tone, el("strong", "", icon(name), ` ${done.order_id}: ${title}`), el("div", "", outcome(done.result, title)),
+    button("See each step", () => { loadRecords(key); view("refund"); }));
   if (done.status === "done") box.append(button("Send the same confirmation again", () => repeat(key, done.order_id)));
   return box;
 }
@@ -206,13 +220,14 @@ async function decide(action) {
   const key = action.idempotency_key, yes = await ask(action);
   let askAgain = false;
   await work(yes ? "Refund is running. A failed step is tried up to 3 times" : "Saving your decision", async () => {
+    const watch = setInterval(() => loadRecords().catch(() => {}), 400);      // the refund pane follows each step
     try {
       const done = await api(`/api/actions/${key}/${yes ? "approve" : "reject"}`, {chaos: $("chaos").checked});
       if (done.status === "executing") throw new Error("another tab was faster");
       draw({type: "result", done, key});
     } catch (e) {
       if (e.status === 404) tell(e.message, "bad"); else askAgain = await settle(key);
-    }
+    } finally { clearInterval(watch); }
     await refresh(action.order_id);
   });
   if (askAgain) await decide(action);
@@ -246,16 +261,18 @@ async function refresh(current) {
   session = s.session;
   sessionStorage.setItem("session", session);
   $("loading").hidden = true;
+  await loadRecords();
   const small = (text, cls) => el("small", cls, text), words = t => t.replaceAll("_", " ");
-  fill($("orders"), [["Order", "id"], ["Item"], ["Price", "num"], ["Status"]], orders.map(o => ({
-    cls: o.id === current ? "current" : "",
-    cells: [[o.id, small(`${o.customer}, ${o.tier}`)], [o.item, small(money(o.item_paise), "price"), o.customer_notes ? small("Customer note: " + o.customer_notes, "customer") : null].filter(Boolean),
-      money(o.item_paise), [el("span", "tag " + o.status, words(o.status)), o.shipment === "delivered" ? "" : small("parcel " + words(o.shipment))]],
-  })));
-  fill($("refunds"), [["Order", "id"], ["Date", "date"], ["Amount", "num"]],
-    s.refunds.map(r => ({cls: r.order_id === current ? "current" : "", cells: [r.order_id, r.created_on, money(r.amount_paise)]})));
+  fill($("orders"), [["Order and customer", "id"], ["Item and price"], ["Status"]], orders.map(o => {
+    const [tone, name] = STATUS[o.status];
+    return {cls: o.id === current ? "current" : "", cells: [[o.id, small(`${o.customer}, ${o.tier}`)],
+      [o.item, small(money(o.item_paise), "nowrap"), o.customer_notes ? small("Customer note: " + o.customer_notes, "note") : null].filter(Boolean),
+      [el("span", "state " + tone, icon(name), words(o.status)), o.shipment === "stopped" ? small("parcel stopped") : ""]]};
+  }));
+  fill($("refunds"), [["Order", "id"], ["Amount", "num"]],
+    s.refunds.map(r => ({cls: r.order_id === current ? "current" : "", cells: [[r.order_id, small(day(r.created_on))], money(r.amount_paise)]})));
   $("payments").textContent = `sent in this demo: ${s.payments}`;
-  $("ticketCount").textContent = s.tickets.length || "";
+  $("ticketCount").textContent = $("ticketTab").textContent = s.tickets.length || "";
   $("tickets").replaceChildren(...s.tickets.length ? s.tickets.map(drawTicket) : [el("p", "empty", "None yet. The agent opens one when a person is needed.")]);
   const row = $("orders").querySelector(".current");
   if (row) row.closest(".scroll").scrollTop = row.offsetTop - row.closest("table").tHead.offsetHeight;
@@ -272,10 +289,11 @@ function drawTicket(t) {
 
 async function work(label, job) {
   busy = true;
-  document.querySelectorAll("#send, #cards button, #chips button, #reset, .event button").forEach(b => b.disabled = true);
+  document.querySelectorAll("#send, #cards button, #chips button, #reset, #chat .event button").forEach(b => b.disabled = true);
   const seconds = el("span", ""), wait = el("div", "msg event", el("span", "", label), seconds, el("span", "dots")), start = Date.now();
   seconds.ariaHidden = "true";
   $("welcome").hidden = true;
+  view("chat");
   $("log").append(wait);
   $("log").scrollTop = $("log").scrollHeight;
   const clock = setInterval(() => {
@@ -318,6 +336,13 @@ async function send(text) {
   if (matchMedia("(pointer:fine)").matches) $("text").focus({preventScroll: true});
 }
 
+function view(name) {       // on a phone only one of the four views is on the screen
+  document.body.dataset.view = name;
+  for (const tab of $("tabs").children) tab.ariaCurrent = tab.dataset.to === name ? "true" : null;
+}
+for (const tab of $("tabs").children) tab.onclick = () => view(tab.dataset.to);
+view("chat");
+
 function showChaos() {
   $("chaosText").textContent = $("chaos").checked ? "on" : "off";
   $("chaosNote").hidden = !$("chaos").checked;
@@ -331,7 +356,7 @@ function start(message, chaos) {
 
 for (const [label, about, message, chaos] of CASES) {
   const card = button("", () => start(message, chaos));
-  card.append(el("strong", "", label), el("span", "", about));
+  card.append(el("strong", "", label, chaos ? el("em", "", "turns Chaos on") : null), el("span", "", about));
   $("cards").append(card);
   $("chips").append(button(label, () => start(message, chaos)));
 }

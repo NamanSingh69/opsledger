@@ -5,38 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A support agent that answers from policy documents and refunds an order once, never twice.">
 <title>OpsLedger: refunds once, never twice</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c45'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315181c'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preload" href="/static/fonts/FiraSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body data-view="chat">
 <header>
-  <div class="name">
-    <h1>OpsLedger</h1>
-    <p>A support agent that answers from policy documents and refunds an order once, never twice. Fictional data, today is 30 December 2026.</p>
-  </div>
-  <label class="switch"><input type="checkbox" id="chaos" role="switch"><span class="track"></span>Chaos Mode <b id="chaosText">off</b></label>
+  <h1>OpsLedger</h1>
+  <p>Answers from policy. Refunds an order once, never twice.</p>
+  <span id="today">Demo data, 30 December 2026</span>
+  <label class="switch"><input type="checkbox" id="chaos" role="switch"><span class="track"></span><span>Chaos <span class="wide">Mode</span></span> <b id="chaosText">off</b></label>
   <button id="reset" type="button">Start over</button>
 </header>
+<p id="chaosNote" hidden>Chaos Mode is on. OL-1013 gets two 503 errors, then works. OL-1017 has its parcel stopped, then the payment provider never answers.</p>
+<nav id="tabs" aria-label="Views">
+  <button type="button" data-to="chat">Chat</button><button type="button" data-to="refund">Refund</button>
+  <button type="button" data-to="orders">Orders</button><button type="button" data-to="tickets">Tickets <span id="ticketTab"></span></button>
+</nav>
 <main>
   <section id="chat" aria-label="Chat">
     <div id="log" role="log" tabindex="0" aria-label="Conversation">
       <div id="welcome">
-        <h2>What do you want to test?</h2>
-        <p>Pick a case or write your own message. Each answer shows its sources and every step behind it. Money moves only after you confirm.</p>
+        <h2>Try to make it pay twice</h2>
+        <p>Six cases to start with, or write your own. The model talks, code decides, and money moves only after your click.</p>
         <div id="cards"></div>
       </div>
     </div>
-    <p id="chaosNote" hidden>Chaos Mode is on. OL-1013 gets two 503 errors, then works. OL-1017 has its shipment stopped, then the payment provider never answers.</p>
     <div id="chips" hidden aria-label="Example cases"></div>
     <form id="form">
       <input type="text" id="text" maxlength="1000" autocomplete="off" aria-label="Your message" placeholder="Ask about an order or a policy">
       <button class="main" id="send">Send</button>
     </form>
   </section>
+  <section id="refund" aria-label="Refund">
+    <h2>Refund</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Refund, step by step">
+      <div id="noRecord">
+        <p>No refund yet. This is the way each one goes, and every step will stand here with its time.</p>
+        <ol class="how">
+          <li><b>The rules work out the amount</b>The model cannot choose it.</li>
+          <li><b>You confirm or not</b>Nothing is paid before your click.</li>
+          <li><b>The parcel is stopped</b>Only if it is not delivered yet.</li>
+          <li><b>The payment is tried, at most 3 times</b>Always with the same key, so it can only be paid once.</li>
+          <li><b>No answer? The app asks and takes it back</b>If nobody can tell, the order is locked. A person gets a ticket.</li>
+        </ol>
+      </div>
+      <div id="record" aria-live="polite"></div>
+    </div>
+  </section>
   <div id="data">
-    <section><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders. The free server can need up to a minute to wake up.</p></div></section>
-    <section><h2>Refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
-    <section><h2>Tickets for people <small id="ticketCount"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Tickets"><div id="tickets"></div></div></section>
+    <section id="ordersBox"><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders. The free server can need up to a minute to wake up.</p></div></section>
+    <section id="refundsBox"><h2>Refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
+    <section id="ticketsBox"><h2>Tickets <small id="ticketCount"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Tickets"><div id="tickets"></div></div></section>
   </div>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogText">
@@ -48,6 +68,7 @@
   <p id="dialogKey"></p>
   <div class="row"><button id="no" type="button">Don't refund</button><button id="yes" type="button" class="main">Confirm</button></div>
 </dialog>
+<script src="/static/refund.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

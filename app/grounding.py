@@ -60,7 +60,7 @@ def _cited_only(evidence: str, cited: set[str]) -> str:
     """The evidence without the sections that the answer does not cite: "45 days [REF §1]" must be in REF §1, or in an order."""
     for sid, section in SECTIONS.items():
         if sid not in cited:
-            evidence = evidence.replace(section["text"], "")
+            evidence = evidence.replace(json.dumps(section["text"], ensure_ascii=False)[1:-1], "")
     return evidence
 
 
