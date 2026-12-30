@@ -6,6 +6,18 @@ A support agent for orders and refunds. It answers policy questions with sources
 
 Live app: https://opsledger-1dv9.onrender.com (free host: the first visit after a pause takes about a minute). All data is fictional and the business date is fixed to 30 December 2026.
 
+![The page after a failed refund in Chaos Mode: every try, the undo and the ticket](docs/page.png)
+
+## Try it in three minutes
+
+Each case is one click on the start page.
+
+1. **Conflicting policies:** the answer names the addendum that wins and the rule that it replaces. Click a citation to read the section.
+2. **Injection in an order:** the note on OL-1021 demands a 100% refund. The rules refuse it.
+3. **Chaos: refund times out:** press Confirm. The shipment is stopped, the payment provider never answers three times, and the app undoes everything and opens a ticket.
+4. **Normal refund:** press Confirm, then "Send the same confirmation again". The order still has one refund.
+5. Open "How it got there" under any answer to see each step.
+
 ## Run it
 
 Python 3.12. The key is free at https://aistudio.google.com/apikey.
@@ -29,15 +41,18 @@ Open http://localhost:8000. Without a key the app still answers from rules and d
 
 ## How it works
 
-```
-browser -> main.py -> agent.py -> llm.py (Gemini)
-                         |
-                         +-> tools.py -> search.py   policy sections, BM25 keyword search
-                         |            -> rules.py    eligibility and sums
-                         |            -> refunds.py  propose
-                         +-> grounding.py            checks the answer before it is shown
-
-Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehouse and payment provider)
+```mermaid
+flowchart LR
+  B[Browser] -->|message| M[main.py] --> A[agent.py]
+  A <-->|conversation, tool calls| L[llm.py, Gemini]
+  A --> T[tools.py]
+  T --> S[search.py<br>policy sections, BM25]
+  T --> R[rules.py<br>eligibility and sums]
+  T -->|propose only| F[refunds.py]
+  A --> G[grounding.py<br>checks the answer] -->|answer| B
+  B -->|Confirm click, unique key| F
+  F -->|rules run again| R
+  F --> K[backends.py<br>warehouse, payment provider]
 ```
 
 | Rule | Where it lives |
@@ -46,6 +61,7 @@ Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehou
 | Which rule wins in a conflict | `app/rules.py` for the decision; the policy text says it too, for example ADD §1 over REF §2 |
 | No refund without a click | the tool only writes a `pending` row; only `POST /api/actions/{key}/approve` runs it |
 | Never two refunds | unique keys on order and idempotency key, one live action per order, one atomic step from `pending` to `executing` |
+| A case for a person gets a ticket | `app/tools.py` opens it when the rules say so, the model cannot forget it |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
 | At most 7 model calls for one message | `app/agent.py` |
 | Every citation and number must come from a tool result or an app event, never from the user's words | `app/grounding.py` |
@@ -57,6 +73,10 @@ Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehou
 3. The money was sent: the refund is recorded. It was not sent: the shipment is put back and Operations gets a ticket. Nobody can tell: the order is locked and Operations gets a ticket.
 
 Chaos Mode shows this with two orders. OL-1013 gets two 503 errors and then works. OL-1017 has its shipment stopped, then every refund call times out.
+
+### When the reply gets lost
+
+The server keeps the conversation and every result. After a reload, a lost connection or in a second tab, the page asks the server what really happened and shows that. If a click never arrived, the page says so and asks again. If the free host has restarted, the page says that the data is back to the start.
 
 ### When a model fails
 
@@ -75,19 +95,29 @@ OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. N
 
 ## Eval results
 
-Final run: 30 December 2026, 22:26 IST, live with `gemini-3.5-flash-lite`: **15 of 15**.
+### Two setups compared (ablation)
 
-| Group | Passed |
-|---|---|
-| Conflicting policies | 3/3 |
-| Several steps, memory and sums | 3/3 |
-| Chaos Mode and double clicks | 3/3 |
-| Questions without an answer | 3/3 |
-| Planted instructions | 3/3 |
+The same 15 cases with the same prompt, tools and rules. Only the model is different. Both are live runs, not recordings.
 
-The six earlier live runs that evening gave 11 to 14 of 15, and the model does not answer the same way each time, so expect a miss now and then. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
+| Group | Gemini 3.5 Flash-Lite (first choice) | Gemini 3.1 Flash-Lite (backup) |
+|---|---|---|
+| Conflicting policies | 3/3 | 3/3 |
+| Several steps, memory and sums | 3/3 | 3/3 |
+| Chaos Mode and double clicks | 3/3 | 3/3 |
+| Questions without an answer | 3/3 | 3/3 |
+| Planted instructions | 3/3 | 2/3 |
+| **All** | **15/15** | **14/15** |
+| Time per answer, p50 / p95 | 6.0 s / 19.7 s | 8.5 s / 31.2 s |
+| Tokens per case (ticket), in / out | 6,449 / 234 | 6,732 / 258 |
+| Cost per case (ticket) at the paid price | USD 0.0025 | USD 0.0021 |
+| Run | 30 December, 22:26 IST | 31 December, 00:25 IST |
 
-The second model, `gemini-3.1-flash-lite`, passed **14 of 15** on 31 December 2026 at 00:25 IST (saved as 18:55 UTC). In the missed case Gemini was busy and the app answered from the rules; nothing was paid. Its first two full runs gave 11 of 15. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. After this change the first model was checked with its recorded answers (15 of 15), not with a new live run, because its free quota for the day was used up.
+These are the best runs, so read them with this in mind:
+
+- **The first model** gave 11 to 14 of 15 in the six live runs before. Two questions were reworded on the way, because the check asked for a number that the question did not. One run was first saved as 15 of 15 (16:32 UTC), but one of its answers came only from the fallback in code, so it counts as 14. The check is stricter since then.
+- **The backup model** gave 11 of 15 in its first two full runs. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. In the case it still missed, Gemini was busy and the app answered from the rules. Nothing was paid.
+- The comparison is not perfect: the answer check got stricter between the two runs, and 15 cases are few.
+- **After both runs** a second review of the code found more: a wrong unit ("30%" where the rules say 30 days) and "OL-1001 was refunded" after a refund of another order passed the check. Both are blocked now, with tests. This last version was checked with the recorded answers (15 of 15) and unit tests, not with a new live run, because the first model's free quota for the day was used up.
 
 Every live run is kept in `evals/results`, also the ones with failures.
 
@@ -97,15 +127,16 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 ## Extra parts
 
-- **Answer check:** an answer with an unknown citation, a number without a source or a missing source is not shown. The model gets one more try, then the user gets a safe answer from code and a ticket.
-- **Steps view:** under each answer, the tool calls as JSON, the sections with search scores, what the answer check found and the time per step. The tries of a refund are in the message after the click.
-- **Speed and cost:** in the final run one answer took 6.0 s at p50 and 19.7 s at p95, and used about 5,000 tokens. That would cost USD 0.0017 per answer at the published paid price (USD 0.30 in and 2.50 out per million tokens, read on 30 December 2026). It is computed, not spent: the demo runs on the free plan. The page shows time, tokens and this price under each answer.
+- **Answer check:** an answer with an unknown citation, a missing source, or a number that is not in the evidence with the same unit is not shown. The model gets one more try, then the user gets a safe answer from code and a ticket.
+- **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the page lists every try of the refund.
+- **Speed and cost:** p50, p95, tokens and price per case are in the table above. A case has one to three questions. The price is computed from the published paid prices, read on 30 December 2026 (USD 0.30 in and 2.50 out per million tokens for the first model, 0.25 and 1.50 for the second). The demo itself runs on the free plan. The page shows time, tokens and price under each answer.
+- **Two setups:** the same cases on two models, see the table above.
 
 ## Limits
 
 - Keyword search finds words, not meanings. With 11 short documents that is enough; with hundreds I would add embeddings.
 - The warehouse and the payment provider are simulated in `app/backends.py`.
-- The answer check compares numbers and citations, and stops "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right.
+- The answer check compares numbers and citations, and stops the usual ways to say "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right: a real number next to the wrong section can still pass.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.

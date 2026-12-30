@@ -250,7 +250,7 @@ async function refresh(current) {
   $("ticketCount").textContent = s.tickets.length || "";
   $("tickets").replaceChildren(...s.tickets.length ? s.tickets.map(drawTicket) : [el("p", "empty", "None yet. The agent opens one when a person is needed.")]);
   const row = $("orders").querySelector(".current");
-  if (row) row.closest(".scroll").scrollTop = row.offsetTop - 60;
+  if (row) row.closest(".scroll").scrollTop = row.offsetTop - row.closest("table").tHead.offsetHeight;
   return s;
 }
 

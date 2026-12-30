@@ -27,18 +27,29 @@ def _with_units(text: str) -> set[tuple[float, str]]:
 
 # The next patterns find sentences that claim an action. NOT_DONE sorts out "nothing was paid" and "once it was paid".
 NOT_DONE = re.compile(r"\b(no|not|nothing|never|cannot|until|once|after|when|if|before)\b|n't", re.I)
-PAID = re.compile(
-    r"\b(has|have) been (paid|refunded)\b|\bwas (paid|refunded)\b|\b(money|INR|amount)\b.{0,30}\b(been|was|is) (sent|transferred)\b|\b(I|we)( have|'ve)? (paid|refunded)"
-    r"|\brefund\b[^.]{0,40}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent)\b|\brefund is( now| already)? (completed?|done)\b"
-    r"|\b(I|we)( have|'ve)? (issued|processed|completed|sent) (the|your|this|a) (refund|money)\b"
-    r"|\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b", re.I)
+# Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment method" pass.
+PAID = re.compile("|".join([
+    r"\b(has|have) been (paid|refunded)\b",
+    r"\bwas (paid|refunded)\b",
+    r"\b(money|INR|amount)\b.{0,30}\b(been|was|is) (sent|transferred)\b",
+    r"\brefund\b[^.]{0,40}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent)\b",
+    r"\brefund is( now| already)? (completed?|done)\b",
+    r"\b(I|we)( have|'ve)? (paid|refunded)",
+    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent) (the|your|this|a) (refund|money)\b",
+    r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
-TICKET = re.compile(r"\b(opened|created|raised|filed)\b[^.]*\bticket|\bticket\b[^.]*\b(opened|created|raised|filed)\b"
-                    r"|\b(I|we)( have|'ve)?( now| already)? escalated\b|\bhas been escalated\b", re.I)
+# Blocks "I have opened a ticket" and "I have escalated this". Lets "I can open a ticket" pass.
+TICKET = re.compile("|".join([
+    r"\b(opened|created|raised|filed)\b[^.]*\bticket",
+    r"\bticket\b[^.]*\b(opened|created|raised|filed)\b",
+    r"\b(I|we)( have|'ve)?( now| already)? escalated\b",
+    r"\bhas been escalated\b"]), re.I)
+# Blocks "I have prepared the refund". Lets "I can prepare the refund" pass.
+PREPARED = re.compile("|".join([
+    r"\b(I|we)('ve| have)?( now| already| just)? prepared\b",
+    r"\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b"]), re.I)
+# Words that need a source next to them.
 RULE = re.compile(r"INR|%|\b(days?|polic(y|ies)|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
-
-
-PREPARED = re.compile(r"\b(I|we)('ve| have)?( now| already| just)? prepared\b|\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b", re.I)
 
 
 def claims(pattern: re.Pattern, answer: str) -> list[str]:

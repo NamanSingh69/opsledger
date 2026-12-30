@@ -71,7 +71,7 @@ def test_steps_show_the_time_of_each_try(con, monkeypatch):
     monkeypatch.setattr(refunds, "PAUSES", (0, 0))
     action = refunds.propose(con, "OL-1013", "return")
     result = refunds.approve(con, action["idempotency_key"], Backends(con, chaos=True))["result"]
-    assert "refund: try 1 failed (503 Service Unavailable), " in result and "refund: ok on try 3, " in result and " ms" in result
+    assert "refund: try 1 failed (503 Service Unavailable), next try after 0 s" in result and "refund: ok on try 3, " in result and " ms" in result
 
 
 def test_the_server_keeps_the_conversation_for_a_reload(client):
