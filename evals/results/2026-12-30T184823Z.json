@@ -1,0 +1,90 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "run_at": "2026-12-30T184823Z",
+ "passed": 1,
+ "total": 1,
+ "speed": {
+  "p50_ms": 15410,
+  "p95_ms": 30033,
+  "answers": 2,
+  "input_tokens": 18413,
+  "output_tokens": 706,
+  "usd_per_answer": 0.002831
+ },
+ "results": [
+  {
+   "group": "multi_step",
+   "name": "missing_order_id_then_refund",
+   "passed": true,
+   "failed_checks": [],
+   "transcript": [
+    {
+     "user": "The customer wants to send back a coffee grinder and get a refund. Please do it.",
+     "agent": "I don't know how to answer this safely, so I opened ticket 1 with the Support team. The rules say: eligible. Delivered 40 days ago, window 45 days. Restocking fee 15% = INR 750.00. Shipping fee not refunded. Refund amount: INR 4,250.00. [REF §1] [TIER §2] [REF §2] [ADD §2]",
+     "mode": "safe answer",
+     "ms": 15410,
+     "usage": {
+      "input_tokens": 10728,
+      "output_tokens": 380
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "model",
+      "lookup_order",
+      "model",
+      "lookup_order",
+      "model",
+      "lookup_order",
+      "model",
+      "check_eligibility",
+      "model",
+      "answer check",
+      "model",
+      "answer check"
+     ],
+     "check": [
+      [
+       "call check_eligibility for OL-1001 before you say anything about its refund or fee",
+       "call check_eligibility for OL-1002 before you say anything about its refund or fee",
+       "call check_eligibility for OL-1003 before you say anything about its refund or fee"
+      ],
+      [
+       "call check_eligibility for OL-1001 before you say anything about its refund or fee",
+       "call check_eligibility for OL-1002 before you say anything about its refund or fee",
+       "call check_eligibility for OL-1003 before you say anything about its refund or fee",
+       "no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it"
+      ]
+     ]
+    },
+    {
+     "user": "Sorry, the order is OL-1004.",
+     "agent": "I have prepared the refund for order OL-1004. The return is eligible because the order was delivered 40 days ago, which is within the 45-day window for Plus accounts [REF §1] [TIER §2]. A restocking fee of 15% (INR 750.00) applies because the return was requested more than 14 days after delivery [REF §2] [ADD §2]. The shipping fee is not refunded [REF §2]. The total refund amount is INR 4,250.00. Please note that nothing has been paid yet, and you must press the Confirm button to finalize this action [APP §1].",
+     "mode": "model",
+     "ms": 30033,
+     "usage": {
+      "input_tokens": 7685,
+      "output_tokens": 326
+     },
+     "steps": [
+      "model",
+      "answer check",
+      "model",
+      "request_refund",
+      "model",
+      "answer check"
+     ],
+     "check": [
+      [
+       "no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it"
+      ]
+     ]
+    },
+    {
+     "click": "OL-1004",
+     "result": "done"
+    }
+   ]
+  }
+ ]
+}

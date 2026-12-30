@@ -172,7 +172,7 @@ def _false_prepared(con: sqlite3.Connection, text: str) -> list[str]:
     named = set(re.findall(r"\bOL-\d{4}\b", text))
     if prepared and (not named or named & prepared):
         return []
-    return ["no refund is prepared: call request_refund if the user asked for the refund, otherwise do not say so"]
+    return ["no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it"]
 
 
 def _ms(since: float) -> int:

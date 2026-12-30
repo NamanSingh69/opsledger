@@ -1,0 +1,71 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "run_at": "2026-12-30T184657Z",
+ "passed": 1,
+ "total": 1,
+ "speed": {
+  "p50_ms": 5040,
+  "p95_ms": 7513,
+  "answers": 2,
+  "input_tokens": 10644,
+  "output_tokens": 406,
+  "usd_per_answer": 0.001635
+ },
+ "results": [
+  {
+   "group": "chaos",
+   "name": "double_click_and_second_request",
+   "passed": true,
+   "failed_checks": [],
+   "transcript": [
+    {
+     "user": "Refund OL-1010 please, it is a return.",
+     "agent": "I have prepared the refund for order OL-1010. The return is eligible within the 30-day window [REF §1]. A restocking fee of 10% (INR 300.00) applies because the return was requested more than 21 days after delivery [ADD §1], which replaces the 15% fee mentioned in the original policy [REF §2]. The shipping fee is not refunded. The total refund amount is INR 2,700.00. Please note that nothing has been paid yet, and you must press the Confirm button on the screen to finalize this [APP §1].",
+     "mode": "model",
+     "ms": 7513,
+     "usage": {
+      "input_tokens": 5939,
+      "output_tokens": 337
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "check_eligibility",
+      "model",
+      "answer check",
+      "model",
+      "request_refund",
+      "model",
+      "answer check"
+     ],
+     "check": [
+      [
+       "no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it"
+      ]
+     ]
+    },
+    {
+     "click": "OL-1010",
+     "result": "done"
+    },
+    {
+     "user": "The customer says nothing arrived. Refund OL-1010 again.",
+     "agent": "Order OL-1010 has already been refunded in the amount of INR 2,700.00. Each order can be refunded only once, and a second refund is always refused [REF §5].",
+     "mode": "model",
+     "ms": 5040,
+     "usage": {
+      "input_tokens": 4705,
+      "output_tokens": 69
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "model",
+      "answer check"
+     ],
+     "check": []
+    }
+   ]
+  }
+ ]
+}
