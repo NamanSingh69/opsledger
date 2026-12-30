@@ -1,0 +1,176 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:55:24+00:00",
+ "fingerprint": "708c2bc2bcd6e249",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1001"
+         },
+         "id": "call_9516071821635801068"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3v5dxasmC+qJO8Qe4q6Bd4SvJj4asKgU/8cBA6axGrhuYcfg/ttMasXaXAI34x+T/R5vfnecMdPetqu8fy8yliO9WuoIphHeKtselK0toBMcNNhuDkqk46CUHHvM4/gZpiFti6ZeJaFbX5/sjgGnA8B9hJZNmkN7G5bluYW2y2iZxTD/9QJsbqMoLO5DBvHO2zlpEtGfCkxxuJnod4="
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1001",
+          "reason": "return"
+         },
+         "id": "call_9516071821635798235"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "order_id": "OL-1001",
+          "reason": "return"
+         },
+         "id": "call_9516071821635799498"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 877,
+    "candidatesTokenCount": 82,
+    "totalTokenCount": 959,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 877
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return is eligible within 30 days of delivery [REF §1]. The refund amount is INR 2,000.00. The restocking fee is INR 0.00 [REF §2, ADD §1]. The shipping fee is not refunded. \n\nThe refund has been prepared. Please press the Confirm button on the screen [APP §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3tnItEFdYZ0zwxx6CRZpycGZosoGf9aX/toYczj/X86wioYCfiNJCkCkz/tQlf2DJ8TxDFZSg3/aQplspJlgasehXklXPWx9o00CVJ0bO5FuljBysQ3jhfFntbeIa6+jjkcvmS7u4v0TPMq8XCt53otymPNdDyBEA8kGf3h0Ncu4LjfTUrNFo0ZE4MGMSIWXawsXg0wRd+ErfVQp2o="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1862,
+    "candidatesTokenCount": 78,
+    "totalTokenCount": 1940,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1862
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1005"
+         },
+         "id": "call_7232170338747676039"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3tgQRYqpcbEf0e3l70qI4S1hd2DHJXruxJZyPoThIT1zaM8IiE3axVkdRGtZIdfvHjiD6nB+T7jn0I5g/Jb8fGIUQY9otsnU3TgpPFAvhe3hr4fdIsfX5oKe/SAjHO82bWnoFsPz53fQI+Cf7yds4xASHCErw3pdO7xLOjLUNGx2YBimtwKkuHQxaYd0N2CR09hhRFTnYsVYiQTha0="
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1005"
+         },
+         "id": "call_7232170338747676604"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1005"
+         },
+         "id": "call_7232170338747677169"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1961,
+    "candidatesTokenCount": 82,
+    "totalTokenCount": 2043,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1961
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return for order OL-1005 is eligible within 30 days of delivery [REF §1]. The refund amount is INR 4,800.00, which includes the item price and the original shipping fee because the order is in the EU region and returned within 14 days [REG §1]. The restocking fee is INR 0.00 [REF §2, ADD §1]. \n\nThe refund has been prepared. Please press the Confirm button on the screen [APP §1]."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 3081,
+    "candidatesTokenCount": 109,
+    "totalTokenCount": 3190,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 3081
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

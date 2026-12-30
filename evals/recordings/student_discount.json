@@ -1,0 +1,112 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:57:55+00:00",
+ "fingerprint": "a52560d5a94515b8",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "student discount percentage"
+         },
+         "id": "call_17402508095187215182"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3ub/X3BhHrZJLwUuq11eLDWz/tnGVAiWq8iXL6yLJ5/CrBMXcWF0Eq2aAFWX0oyVFxYl2j6fk8xkp09ZRS9H9riMWffijUVJs4+4ps8RvO+3Mz+xvMqTPyXx1BW4h3J7gS5DQd8gXmaFr4ox4cosvQUdfsRD3sfyqwdQwxyDYL4UEiK/PxrowsB2MgRQSfzc+NJAkdyj7zhRILGoOc="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 874,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 892,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 874
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I don't know."
+       },
+       {
+        "functionCall": {
+         "name": "escalate",
+         "args": {
+          "summary": "Student discount policy inquiry",
+          "team": "Support"
+         },
+         "id": "call_8211139603180265648"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3uhARVBX6X0oDYNSdvYRrAHUrlFdIRG3leSe0yWBGoCZoWx8/XlMJKAQKh9E2Az75yuoYFM0aYH/ucTEgjMCrQYe5r8JXWjt/nhxrtDYPHutwE8/DXBmCriaz1WEcNMuQJjlW1YaM0Cc3jYRgK/TXeqrJ7SZ5PTXPpm2nltvoiN0uHavm77tPkCXZFkKWsEHlptRWhndhy3djBIJfw="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 916,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 946,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 916
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Ticket 1 has been opened.",
+        "thoughtSignature": "EqQBCqEBAVjVB3t/jIFGfVKTIhxvTrAncOO1d2ZoZ0MkvaHyNsPLObbMJfYM9XeqthsklfuKCEBloIFkkmyw0TGjhPBqJiHZPuJ8DDi2uLrjm4nqHZzUygqsPfLNfoIcc9iwbDgvfwa28Au+x/mz0z3Df2bgNrNbp4qJZPnQzPvqhsb2LB+OjDUtbvubLALX++pvwELo5HQE+TM7oSP0F6WmhGt4U3U="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 963,
+    "candidatesTokenCount": 7,
+    "totalTokenCount": 970,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 963
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

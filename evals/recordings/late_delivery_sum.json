@@ -1,0 +1,147 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:55:42+00:00",
+ "fingerprint": "5f68660f79c0e683",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1002"
+         },
+         "id": "call_9559945573632255713"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sAN+bzm049hhNYYWAq7lE/AUtoIN9/gCLxtZoshfHo4f9EEX+HY7tBmyCjB6QCor+3XF3vQz7N+RSlVBOA0N2zD2s8SJeicntLzuH5zbIyIVQjkazPyvP4g2GqN+9pDeNie2fS/78E1k+bed0SORR/+dVAoAdvTy7giX7xf+UPZuEhO4Pd3wLGrMdoPd7eg2jFjT294WSTXtfuS/c="
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1002",
+          "reason": "return"
+         },
+         "id": "call_9559945573632257448"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 877,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 930,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 877
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer gets INR 7,200.00 for returning order OL-1002. This includes a refund of the product price and shipping fee, minus a restocking fee of INR 1,200.00 [REF §1, REF §2, ADD §2, SHP §2].",
+        "thoughtSignature": "EqQBCqEBAVjVB3vSghswgxd5bsBcGOB74gmvILx62ulqsympvg5ju0DaA30Bi+dbiy+U/bJ3slo75D5BsG0CHw2yMLzGW6L9Ku6ccddBZyAyAKAkcN65PF7MeAYu17Q7p7qNwNgtRLD6heN81hkPP+Gw7E04Nr8MZoLOBxHw6NWwgqBPrCQ5QEQ6AhB8I8QLiY9tRyEvjOA1HiM99xifRn664Wrvvvs="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1496,
+    "candidatesTokenCount": 68,
+    "totalTokenCount": 1564,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1496
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1002"
+         },
+         "id": "call_7520674009297820853"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3tfg0kHoU0bYWhRybGza+d5tFxB925amm8ddxWenIm7nlg6CgpGWTT2Afq2IbT7QdzW7M/YqGv1OwFr721PJWG1cWka5QUiV0R3yXyoIt87UzYAarTqIZ3gOIcRRkCjKMj0IIo8sXD4rsu15h1bgP+RmNG/8v99LDLxbeHjUAXXyU3QKGH9NRRzM/wFjBa4/EhlgtAn7a2EIYHTtRA="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1582,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1611,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1582
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The refunded shipping fee is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen [APP §1]."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2102,
+    "candidatesTokenCount": 48,
+    "totalTokenCount": 2150,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2102
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

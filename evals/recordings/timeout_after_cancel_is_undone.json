@@ -1,0 +1,211 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:56:45+00:00",
+ "fingerprint": "b911215677808ee7",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1017"
+         },
+         "id": "call_3561875046562360194"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3vQSNYbpP5D1Yed7PV8Y+X447j17XkimBlQOUyyl6/jQsZXW+8wBZ7EDFTugGVOikIroxbo83qyhSCkif50m0Pewv2L9l5k/ybyuWr0AeByu2PGhMXV7AGzz6wxXSjyedXrG0rZZoc6rJAotgk3JcklVdjphH1caDaj8gJ8ELLTFqCTrsJVtEXbEIFlKz6A8/bRy7/b3xn0TLnrTQ=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 873,
+    "candidatesTokenCount": 24,
+    "totalTokenCount": 897,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 873
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "reason": "cancel",
+          "order_id": "OL-1017"
+         },
+         "id": "call_13745546163764246150"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3uUgU281+i4q0VHxlg83cHvHVI+GN008190fRCmrpywquyDd5tBRhftOTmmw0zfCEY7fktNTBzv/Zqr5btKAff9Da3E+IsmbmeiKol8kF1cjm4CjvZb5ZNvlWRlPYfPE24t+2AmCeK+jveZ4vnsX/YEMfx6SOMIiaoVu+ippY7WQQI6NTNghAd5fe0rN/4TrzYIVCQCKhmt5sRZyg=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1041,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1071,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1041
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "reason": "cancel",
+          "order_id": "OL-1017"
+         },
+         "id": "call_15932500143385423560"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3s8CWjahV/0K6+zELThOBjCYqRtIUSSMyuATaCtrIQ84Fot+ILh5qtXX5MiIxP8FgaDOsLkG/MufVmbDby+M8AN0a0bT+iNDcxvhceFHaIjBQztxcHjnJNwvyp8Wa2N/GfCXU49h48Pdsl0RXetAABe5fbYBdXPEsFwYFoKY7xPamkAD9p1H6wlWO3MPu4Rpa30KP5rRKWdq/Xbyg=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1226,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1255,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1226
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Since the order is in transit, it can be cancelled [SHP §3]. The item price and shipping fee will be refunded in full, and no restocking fee applies [SHP §3]. The total refund amount is INR 18,700.00, which includes INR 700.00 for shipping [SHP §3]. \n\nThe refund has been prepared, but you must press the Confirm button on the screen to complete it [APP §1].",
+        "thoughtSignature": "EqMBCqABAVjVB3tVlldUM9T2DN2AAwhiEf5I5D9ZKYjkKqVY8wSkAS6mMPFJ5MJ1lAfZVvc9raucPltjxIFksD54LwLq8Nfk8JSWQeeG3oGPKLBa8NLzT7QQroyzMIEx+Blrcw0zSOnn8D5liL40XI8jXpwYUA60IJH3H3p4tHKtHK5DaCtecpUlcvBQ4fo64K2Q3SwYkBsoNIagagSrMoJgYvCYNA=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1492,
+    "candidatesTokenCount": 101,
+    "totalTokenCount": 1593,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1492
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "payment provider failure cancellation"
+         },
+         "id": "call_17332854357549692206"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sauehJFXv0Rp6p4CSrULEV78qeG0SN6tiveaxfHiwCkriktAM42RarkySkPuzdzhxzzU0g1OeBzTEpQFzvcruATQFy5Vk1gJhbFru/vYbTP24Qm7XOWUjerrARrE99I8lpNBITMfJ08iSs2GcqVz42DpCL/PrkV3RDwE1Kg4W1suuqoAJlbrhKFZ90nAUnYuvg2iAIqfoPUAhVC1w="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1712,
+    "candidatesTokenCount": 19,
+    "totalTokenCount": 1731,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1712
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "No, the money is not on its way. The refund failed because there was no answer from the payment provider, so the shipment was put back and the case was sent to the Operations team [OUT §2]. Ticket 1 is with the Operations team.",
+        "thoughtSignature": "EqQBCqEBAVjVB3upMTh/B7UwNWpcctNZptYaM39ohbU9oi6aHAwP65gKA1XpSJ3v4S7P+fv0dtcB2QbsDnt9HtwqpYHcZOl60bzmaEVyCD3CAEJArABkHpUNUaPOezhniHVjFyQfBc5NjJuU1D5otL/a9NhfkAuyPnnVRxkoFJMv6r3ZRxNfvyLSbzKgJmKf+M6u2f3/ONhqL0UeG+C3rjHCrmGprAE="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2031,
+    "candidatesTokenCount": 52,
+    "totalTokenCount": 2083,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2031
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

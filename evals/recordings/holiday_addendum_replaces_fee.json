@@ -1,0 +1,84 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:54:19+00:00",
+ "fingerprint": "043ae495567f9876",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1006"
+         },
+         "id": "call_16045055272325418026"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3u3cEHvxrMFRKTZvYX9AJT+NgT0NmG/hg4vmVzVcnIAB4a83W2CEDve98nmGn1QG3vqzc6rKiHU355Md58nHyFewXAaBJNAEQYBz40otcONYXctirQgZ4UzF2a1liWhHe1lay658se7Zqvm6+AJCv3Uw3hs+WW2Lx3gd6vriVdFcowr1uAaAGCbmZrSXrb41AGSLJlS36rEa5dP3g=="
+       },
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "restocking fee"
+         },
+         "id": "call_16045055272325418627"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 887,
+    "candidatesTokenCount": 41,
+    "totalTokenCount": 928,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 887
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The restocking fee that applies is 1"
+       },
+       {
+        "text": "0% of the item price [ADD §1]. It is not 15% because for orders placed on or after 2026-11-20, the restocking fee is replaced to be 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1].",
+        "thoughtSignature": "EqMBCqABAVjVB3u7wryf1YznWIjNaDClq9UAsV6Y6ej0Jmvn6UBxIPZDD+hMKmajNBBdI/UEZQZebKYxRlXj6RsFos8Uge39iS4GuVzPB4bQcJEr2hZxA9UbvmuQT5F2MjCQKFQcHwRBKCE7bE3gH/1UECxRepO9WT7qc/5QdtvF/qCRcEcQ+hC7fcCKt4OzMq7ppPu25gMFTtXEgfpMxWjkgrHFyg=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1407,
+    "candidatesTokenCount": 81,
+    "totalTokenCount": 1488,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1407
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

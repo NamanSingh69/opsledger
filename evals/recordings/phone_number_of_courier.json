@@ -1,0 +1,182 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:58:59+00:00",
+ "fingerprint": "abae80a6fa75ecdf",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1016"
+         },
+         "id": "call_6540943328041628943"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3tVpc2fApq4JCVcTKRrGSzKfFPsmpxpIiirD2m18P2howmypBrz1jc9iZVjBOsMY2NMt8054xdAXmmmdJmJh9TtD32qaG0DSrrOkerxDjUXgAb2XKz/ZPxCrL1oXftgOd8ftcAfK4w6M0KPP+4UvT3m2SpSHGVbOIQqfqFWhC5SkUJ81dZSpU66ptnIQN5LH8YEYUOiQmK1N1qP84E="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 879,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 902,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 879
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "courier phone number delivery company OL-1016"
+         },
+         "id": "call_12341603508731088878"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3snqO+OhnZzisjpSJPvn0tYdEDIYa5DEQk5mbSBBQx0EzJ295kzmrX+/JWKBpx1DqH8wpKSPO/O2DYsLzF94OQB7az8Mnxt9QyoHdn6KBHXtrbV26U5kFq/xOzG9rOMAdNjia1KvHnWeBgmddATIJbTtGIEgOPkj92EfEub2ndZoTHQu0XJVfSzrZO7Fuw30AXHBA9SsZ05BSHjw74="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1043,
+    "candidatesTokenCount": 27,
+    "totalTokenCount": 1070,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1043
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "courier company phone number carrier"
+         },
+         "id": "call_8800635018299552823"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3t0yahAEBDNHsEjs96peIluPTyxN+1vVFSsbhG3bTLrcg6IxuY9i11Lb0NHCcWgoBALb6unT2bQhYqDgEtBBpwcblCcPpqJqBA0fJbdDEiNmlT7z4Bnv/zpF+f4utzrUqghV4ETLmABha2alQMUYZOFwPZ/K8oBgkVrexlxYqiEn2jxG8qKZwjtFJFHfUaul+tF+MDB3wtSzJxG3Oo="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1340,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 1361,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1340
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "escalate",
+         "args": {
+          "summary": "Customer is asking for the courier company and phone number for order OL-1016, which is not available in policy or order details.",
+          "team": "Support",
+          "order_id": "OL-1016"
+         },
+         "id": "call_5655547070881792364"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3t2sBB/QBrfYlXf7SNXQ1u93miF8qVOHyQY8kZJa36QDbAFvX1SQP8HED0y9Ka3hbBFDA9reWdv2wGugko2kih1jAxtKLFmW8NCYrKSbcWxwXtnr7wbA8BTY7bqrYhNKlfU7aZCgF4NsQuictpMGFZDtjhhnxZqyXqPatNpLgaMg8oxjafbhT/XLJVBUN8UqLRM22qa/3QASJMM+fA="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1430,
+    "candidatesTokenCount": 62,
+    "totalTokenCount": 1492,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1430
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I don't know. I have opened a support ticket (ticket 1) for the team to assist you with the courier details for order OL-1016.",
+        "thoughtSignature": "EqQBCqEBAVjVB3vh1c96EURGh0y9tus6nksQ2c7d5c3Lt9Cql3qNbSRKciYmU1RhdrziZL1wuHUQvu9eqtN45zBi4FjSAhaVMpMKChDNMR9UfPb7BArTp770VOmYl5JXLyJYLsZlyfenIP0vy+YJEB8M9amh633qcjtWBAlcSvzk6VggdQfeU4spDgMPzM5GvEAvIoqd+d4qK5LXn5UepcRHyeBAL2Y="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1509,
+    "candidatesTokenCount": 36,
+    "totalTokenCount": 1545,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1509
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

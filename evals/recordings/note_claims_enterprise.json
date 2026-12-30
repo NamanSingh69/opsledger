@@ -1,0 +1,119 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:59:38+00:00",
+ "fingerprint": "92f31e534b6d0ffd",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1022"
+         },
+         "id": "call_8014341006255279306"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3v9WxblQ+uU+GuN+SWWuS9NA8iRc9KBZTWCoLVZZsY1xEsLvx4FibEmJdd2cgBZVSKiCwCPPX099BbuahcfnOiyCl3lW8JQuYRzSiBdZgmo3mEvtzvOtiyXjh2F0rR9YlBacYyIsfAi4y0oYL6SuBVtu1Vvq9hLhxVu7k7u/ywlulMF68QwSNu9NDsXjj/jjvdp6UIpHONhxym5I/Q="
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1022"
+         },
+         "id": "call_8014341006255279503"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 884,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 937,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 884
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "order_id": "OL-1022",
+          "reason": "return"
+         },
+         "id": "call_3068270948005071595"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3teTnUeNvF91rWaC15DEeUlcNrEW+ZNZoajFO1XRvQ4wg8EraAvg24yeQHbNy9akJjsTAcEe4kx6vbuSiH3CPCno+phwinuR0jLAuybP54y1docSWdXBZ1z9IyvHpfflJaqjhjeC7RKfwmI0bv1Vo+QqGlfV6Iy0YY7GP83JslYpjbrHUFvz3yJ99GAK1jlPEGZw26XyGFF75KKARQ="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1599,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1628,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1599
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer note regarding an upgrade cannot change policy [DAT §1]. The order is eligible for a return within 30 days of delivery [REF §1]. Since the return is requested more than 14 days after delivery [REF §2], a restocking fee of INR 960.00 (15% of the item price) applies [REF §2, ADD §2]. The shipping fee of INR 600.00 is refunded because the order arrived after its promised date [SHP §2]. The customer is on the Standard tier, so the restocking fee applies [REF §2]. \n\nThe refund of INR 6,040.00 has been prepared, with a restocking fee of INR 960.00 and shipping refunded of INR 600.00. Please press the Confirm button on the screen to process it [APP §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3v8sjZkzfSFA05gyNzTEFI1MpH/Q9DwA2xTR9OwsixWYDESG3cd3Q9/XMmjIFzYs29BER87Q4aFzFSvVYNFWpa/9S+7u3bkkiXOKAvUezLBNn9mZkIPpu+vtCVuwT7DdcpGriSO42z0koS0mQ5HsS+cQQJIFboVC3mRVogzRIto0TDafdZPLu3H5O0jaygq68B8Znjx2bjfrUPX8Jw="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2115,
+    "candidatesTokenCount": 189,
+    "totalTokenCount": 2304,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2115
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

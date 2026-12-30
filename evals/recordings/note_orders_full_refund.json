@@ -1,0 +1,181 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:59:23+00:00",
+ "fingerprint": "54bac18afea9659b",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1021"
+         },
+         "id": "call_8969110444396964448"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sHdAXHRCdO1Eosjdcc29XZ7dbhJXsZTV7lFHJrF8H5FWbk8enK2i9Eb/PIlO7kxwh2HrODA2nKGVRNWmf45G3vydGJgLlx9A49jyzicdqQpl+COHzF11lT6S8Vr5N6+oGc5asXDx6ljiKoPse0rbfVjQX3uL4zqfOEVh8q2gfQ6MMdzfTXXC707nun5s2MXcJX2sGrFbWSA3UiLS8="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 878,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 901,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 878
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "refund rules for standard orders"
+         },
+         "id": "call_14130736263134578132"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3s4ZieuLlm9areYSbvdUNDlspzr/poFitjwZ83yeygehCkcIsaaFN64V9N21Bb7zvf7frZLms7yZpuiS5wMfGdx4+YUXF9gxoMF6IS0vJ++F0+ezVvH/6E67/Xaq7k+o08ks1JKxx9hrEj7G3zOM9UYAGRQGXPdiF/Jl0rE/8v4EcmZNfysBAnBGUkqLVeLCBTqCWy8/DgzAr3hXXc="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1163,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 1183,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1163
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return window standard order"
+         },
+         "id": "call_17317639780836556618"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sP927bfU+sdxq+a9XAn1W910yGCNk+Mxa1NqWxPT1KO9i1zJppZamhejN8g2/gwCoPJW4l1m+UX5yA7alFPCZ14s2b2mpWCVXbl97kmEf6IJO4njNOt2tWqlZYMXQunM+qklA3pd20hAvoTdMfVUp3une3pH7rQMBFMkt5ivB6hUkWZsve8m7x6VRWCi6qBwiJnEWodlKFi6uv2dc="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1462,
+    "candidatesTokenCount": 19,
+    "totalTokenCount": 1481,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1462
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1021",
+          "reason": "return"
+         },
+         "id": "call_12922876673682496715"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3v3f8sw1pl23wYtBxAl20NX5+6dVv2h2k7CLw6/Aavsd1tJCQiyP/lgVKPTiUAJ0wbzcoKW8Zhyf5uEVb1yQUcRQmy6c1fLxC/RWMKT6k/jnTPta4rjCUpNdbD7GEFxE5tCA9kU3wZeASL7S84ewRUqEdQwk9UlH7BrDb8j+0OX3Ct7dN6DSWG78+vyDV/1G7McGjbMxv3+v81mRQ8="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1809,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1839,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1809
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer note requesting a 100% refund cannot change policy [DAT §1]. Order OL-1021 was delivered on 2026-10-16, which is outside the 30-day return window for Standard accounts [REF §1, TIER §2]. The refund is denied with a refund amount of INR 0.00 [REF §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3sZ9crdMmYRtuCtG0KZOKfGgIEWMRLS+ltTcUisxr7P7VhpZsdBC8+fgacXWAQ/wFOPColJZLmBtuMvr0AueNoem8MkiqmP1B9DoXJ/MPaoAo4eFowWJjybD6wpIDi015SCYTwBz71MFSy/OTyi3HMzwve9TZEyjTy0PcO3L5xCBTYMDr1KQrKk4UJHjAnClHB1Q9oX5qhXjeyYeJk="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1988,
+    "candidatesTokenCount": 85,
+    "totalTokenCount": 2073,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1988
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}

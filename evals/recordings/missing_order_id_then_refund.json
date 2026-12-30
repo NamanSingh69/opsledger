@@ -1,0 +1,184 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "recorded_at": "2026-12-30T15:55:04+00:00",
+ "fingerprint": "b81f5b4cc1feb89b",
+ "answers": [
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Could you please provide the order ID for the coffee grinder?",
+        "thoughtSignature": "EqQBCqEBAVjVB3ufrRUYcJruLPJ9+dIR+4fuFK/B/KdU4ygmXgi6IAiMx20DzHSZdGY58Q/HV5qdgC/ezVY6xpyufUIVt+S+1KeYleov23fag23Ge3yPGiA4DXcdqVDE5Fhvv7Cue0jxLl9GRtFal4MjTpRCjYVWHj1oHIGFsIbba2Wk/+uVslLbVUMYMMQCOhO8zXkGizhLYS194Y4zpPCg3MTdcW0="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 880,
+    "candidatesTokenCount": 12,
+    "totalTokenCount": 892,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 880
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1004"
+         },
+         "id": "call_13154037920113784204"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3uJbUFTsc2QUWkYfzxSQ1wDBHuk5Z8bv2/hMz4d3fWQMhd096QFUJUEOCGBeQb1jewx/1YhOf0vRON77+eJWO7aLb3HXUeXIH8If/oXb5nCIxo3CZoR9ktwkXhiL7ypP9vsPmYYjFiZYmQ8hbYPdG54MBkIomXktF1qWJN5EqHYqzZ8lENcP481Qes/qc4NAmFp58AkKa+Nnchx8mQ="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 906,
+    "candidatesTokenCount": 24,
+    "totalTokenCount": 930,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 906
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return refund eligibility timeframe fee"
+         },
+         "id": "call_16419042077932555374"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3tjzD+pxQ0dsp/m3viAVFwybt7U8LMTdwsgRH+GQgQEoqmVfVUN4IyPxC031duBgM9Gsk9ecD5jepFbvuzpNHc8pMjQC1277iNwHj62qEID+GTVJGHV8w9x4lm4nIk5dOdHtInrWZ0Xb0lhSb9Qo4K1PjDK/n8OVC8PdqWeOGYaGffkrQKodCrAkxzhl3r4fy2ILN/uN2Oe/rBjxSw="
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1004",
+          "reason": "return"
+         },
+         "id": "call_16419042077932555113"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1088,
+    "candidatesTokenCount": 50,
+    "totalTokenCount": 1138,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1088
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "order_id": "OL-1004",
+          "reason": "return"
+         },
+         "id": "call_12376342093245898181"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3vTtLqPgQDjl/jZDMGHRyON9TfyVPdAdgf5ajc02P8AUoOrUrCymvsnCd1JSg0CVeZswwM6x0C95aQLZ+zsvk1V86gvM3+7K+JFyBWdHKdx9N+lmPNokzSc98azmppX+tVZara0hlYb+Y2dynFj2SHHtNVnkI2nsHJPjc5sB4TVMhAVtO8NLI2RZSBlBgDl8qp+UXkIKfIYM96dVvY="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1899,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1928,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1899
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I have prepared the refund for order OL-1004. \n\nThe Plus account tier gives a return window of 45 days [TIER §2], superseding the standard 30-day window [REF §1]. Because the return was requested more than 14 days after delivery [REF §2], and the order was placed before 2026-11-20, a restocking fee of 15% of the item price applies [ADD §2], which is INR 750.00. The original shipping fee of INR 150.00 is not refunded on a normal return [REF §3]. The total refund amount is INR 4,250.00.\n\nPlease press the Confirm button on the screen to complete the refund.",
+        "thoughtSignature": "EqQBCqEBAVjVB3uXhSiQ42S5ZZ1WjtspPBWLj9D55baWaxCFDLxIk0h1xXzUfNAHP903HfSHSXb3AMkHbDzCVjF1evTQeShpc/WPHFftADV7wxJ4wK3ZUfqUT7S4yKK8ZCE/pFDZFECYGKjNBrkUkNczim9kq7y6VZqZwazAXV/oyeU50YzWdylH1P7PSXtZpqGt6JxqJMCqwl5FbWQro4spYoyJxw0="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2429,
+    "candidatesTokenCount": 170,
+    "totalTokenCount": 2599,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2429
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  }
+ ]
+}
