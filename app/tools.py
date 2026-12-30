@@ -78,7 +78,9 @@ def _lookup_order(con, args) -> dict:
     order["final_sale"], order["inspection_report"] = bool(row["final_sale"]), bool(row["inspection_report"])
     # Free text from outside gets its own box and is never mixed with the facts.
     notes = order.pop("customer_notes")
-    return {"order": order, "untrusted_customer_text": notes or None}
+    if not notes:
+        return {"order": order}
+    return {"order": order, "untrusted_customer_text": notes, "policy": cite(["DAT §1"])}
 
 
 def _decision(con, args) -> tuple:

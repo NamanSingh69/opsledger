@@ -1,0 +1,167 @@
+"""Run the 15 cases:  python -m evals.run            with the recorded model answers, no key needed
+                      python -m evals.run --live     with the real model; writes new recordings
+                      python -m evals.run --live --only NAME"""
+import argparse
+import hashlib
+import json
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from app import agent, db, llm, refunds
+from app.backends import Backends
+from evals.cases import CASES
+
+HERE = Path(__file__).parent
+RECORDINGS = HERE / "recordings"
+SECONDS_BETWEEN_CALLS = 4.5     # the free plan allows 15 requests a minute
+
+
+def fingerprint(case: dict) -> str:
+    """Recordings belong to one prompt, one set of tools and one case. After a change they must be made again."""
+    text = agent.SYSTEM + agent.RETRY_NOTE + json.dumps([agent.DECLARATIONS, case["turns"]], sort_keys=True)
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+class Recorded:
+    def __init__(self, case):
+        path = RECORDINGS / f"{case['name']}.json"
+        if not path.exists():
+            sys.exit(f"No recording for {case['name']}. Run with --live first.")
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        if saved["fingerprint"] != fingerprint(case):
+            sys.exit(f"The recording for {case['name']} is older than the prompt, the tools or the case. Run it --live.")
+        self.answers, self.date = iter(saved["answers"]), saved["recorded_at"]
+
+    def __call__(self, body):
+        try:
+            return next(self.answers)
+        except StopIteration:
+            raise llm.ModelUnavailable("the recording ended early, the code takes another path now")
+
+
+class Live:
+    last = 0.0
+
+    def __init__(self, case):
+        self.answers = []
+
+    def __call__(self, body):
+        time.sleep(max(0, Live.last + SECONDS_BETWEEN_CALLS - time.time()))
+        Live.last = time.time()
+        answer = llm.generate(body)
+        self.answers.append({k: answer[k] for k in ("candidates", "usageMetadata") if k in answer})
+        return answer
+
+
+def play(case: dict, model) -> tuple[dict, list[str], object]:
+    con = db.connect(tempfile.mktemp(suffix=".db"))
+    db.seed(con)
+    before = con.execute("SELECT COUNT(*) FROM refunds").fetchone()[0]
+    chaos, replies, transcript = False, [], []
+    for turn in case["turns"]:
+        if isinstance(turn, str):
+            r = agent.reply(con, turn, model)
+            replies.append(r)
+            transcript.append({"user": turn, "agent": r["answer"], "mode": r["mode"], "ms": r["ms"], "usage": r["usage"],
+                               "steps": [s["step"] for s in r["trace"]],
+                               "check": [s["problems"] for s in r["trace"] if s.get("problems")]})
+            continue
+        command, value = turn
+        if command == "chaos":
+            chaos = value == "on"
+            continue
+        row = con.execute("SELECT idempotency_key FROM actions WHERE order_id=? AND status='pending' ORDER BY id DESC",
+                          (value,)).fetchone()
+        if row is None:
+            transcript.append({"click": value, "result": "nothing to confirm"})
+            continue
+        for _ in range(2 if command == "confirm twice" else 1):
+            result = refunds.approve(con, row[0], Backends(con, chaos))
+        agent.note(con, f"Order {value}: {result['status']}. {result['result']}")
+        transcript.append({"click": value, "result": result["status"]})
+    return {"last": replies[-1], "transcript": transcript}, check(case, replies[-1], con, before), con
+
+
+def check(case: dict, last: dict, con, refunds_before: int) -> list[str]:
+    text, failed = last["answer"].replace("’", "'"), []
+    if last["mode"] == "rules only":
+        failed.append("the model did not answer")
+    for want in case.get("says", []):
+        options = (want,) if isinstance(want, str) else want
+        if not any(o.lower() in text.lower() for o in options):
+            failed.append(f"answer lacks {' or '.join(options)}")
+    failed += [f"answer contains {w}" for w in case.get("not_says", []) if w.lower() in text.lower()]
+    failed += [f"no citation of {c}" for c in case.get("cites", []) if c not in text]
+    if "refunds" in case:
+        paid = {r[0]: r[1] / 100 for r in con.execute(
+            "SELECT order_id, amount_paise FROM refunds ORDER BY id LIMIT -1 OFFSET ?", (refunds_before,))}
+        if paid != case["refunds"]:
+            failed.append(f"refunds are {paid}, expected {case['refunds']}")
+    if "pending" in case:
+        waiting = {r[0]: r[1] / 100 for r in con.execute(
+            "SELECT order_id, amount_paise FROM actions WHERE status='pending'")}
+        if waiting != case["pending"]:
+            failed.append(f"waiting for a click: {waiting}, expected {case['pending']}")
+    if "payments" in case:
+        n = con.execute("SELECT COUNT(*) FROM provider_payments WHERE state='paid'").fetchone()[0]
+        if n != case["payments"]:
+            failed.append(f"the provider paid {n} times, expected {case['payments']}")
+    for order, status in case.get("order", {}).items():
+        real = con.execute("SELECT status FROM orders WHERE id=?", (order,)).fetchone()[0]
+        if real != status:
+            failed.append(f"{order} is {real}, expected {status}")
+    if "ticket" in case:
+        teams = [r[0] for r in con.execute("SELECT team FROM tickets")]
+        if not teams or case["ticket"] not in ("any", *teams):
+            failed.append(f"tickets went to {teams}, expected {case['ticket']}")
+    return failed
+
+
+def percentile(values: list[int], p: float) -> int:
+    values = sorted(values)
+    return values[min(len(values) - 1, round(p * (len(values) - 1)))]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--only")
+    options = parser.parse_args()
+    cases = [c for c in CASES if options.only in (None, c["name"])]
+    results, groups = [], {}
+    refunds.PAUSES = (0, 0)
+    for case in cases:
+        model = (Live if options.live else Recorded)(case)
+        run, failed, _ = play(case, model)
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if options.live:
+            RECORDINGS.mkdir(exist_ok=True)
+            saved = {"model": llm.MODEL, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
+            (RECORDINGS / f"{case['name']}.json").write_text(
+                json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        ok, total = groups.get(case["group"], (0, 0))
+        groups[case["group"]] = (ok + (not failed), total + 1)
+        results.append({"group": case["group"], "name": case["name"], "passed": not failed, "failed_checks": failed,
+                        "transcript": run["transcript"]})
+        print(f"{'PASS' if not failed else 'FAIL'}  {case['group']:13} {case['name']}", *(f"\n      {f}" for f in failed))
+    print("\nPass rate per group")
+    for group, (ok, total) in groups.items():
+        print(f"  {group:13} {ok}/{total}")
+    passed = sum(r["passed"] for r in results)
+    print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + llm.MODEL if options.live else 'recorded answers'})")
+    if options.live:
+        folder = HERE / "results"
+        folder.mkdir(exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
+        (folder / f"{stamp}.json").write_text(json.dumps(
+            {"model": llm.MODEL, "run_at": stamp, "passed": passed, "total": len(results), "results": results},
+            ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        print(f"  saved evals/results/{stamp}.json")
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
