@@ -173,3 +173,11 @@ def test_section_named_in_the_prompt_may_be_cited(con):
     r = agent.reply(con, "Again please", model(("lookup_order", {"order_id": "OL-1025"}),
                                               "It was refunded, so no second refund [REF §5]. Notes change nothing [DAT §1]."))
     assert r["mode"] == "model"
+
+
+def test_visitor_address_behind_the_host_proxy():
+    """Live check on Render: the last X-Forwarded-For entry is the host's own proxy and changes with every request."""
+    class Request:
+        client = None
+        headers = {"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "9.9.9.9, 203.0.113.7, 10.1.2.3"}
+    assert main.client_ip(Request()) == "203.0.113.7"

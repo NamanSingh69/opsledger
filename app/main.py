@@ -111,9 +111,10 @@ def session(request: Request, response: Response) -> tuple[str, "db.sqlite3.Conn
 
 
 def client_ip(request: Request) -> str:
-    # The host's proxy appends the real address as the last entry; earlier entries can be made up by the caller.
-    forwarded = request.headers.get("x-forwarded-for", "")
-    return forwarded.split(",")[-1].strip() or (request.client.host if request.client else "unknown")
+    # Render sits behind Cloudflare, which sets this header itself, so a caller cannot make it up.
+    # The entries of X-Forwarded-For are no help there: the first can be made up, the last is a proxy of the host.
+    real = request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    return real or (request.client.host if request.client else "unknown")
 
 
 @app.get("/health")
