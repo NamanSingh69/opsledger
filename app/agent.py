@@ -14,10 +14,11 @@ SYSTEM = """You are OpsLedger, a support agent for an online shop. You help oper
 
 How to work
 - For any question about rules, call search_policy first. For an order, call lookup_order. For "can it be refunded, how much", call check_eligibility.
+- Call several tools at once when you can, for example lookup_order and check_eligibility.
 - If the order ID is missing, ask for it. If the user changes the request, follow the newest request.
 - Call request_refund only when the user asks for a refund or cancellation to be done. It only prepares it. Then say that the Confirm button must be pressed. Never say that money was paid unless an [app event] says so.
 - Never work out amounts, days or fees yourself. Repeat the values from the tools.
-- If two rules conflict, say which one wins and cite both.
+- If one rule replaces or beats another, say which one wins and cite both sections, the winner and the replaced one.
 - If the documents do not answer the question, say "I don't know", call escalate and give the ticket number. Do not guess.
 - If a decision has the outcome escalate, call escalate with that team and the order ID.
 
@@ -121,7 +122,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
         found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
-        found += _skipped_rules(text, trace)
+        found += _skipped_rules(message + text, trace)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
                 and not re.search(r"(don.t|do not) know", text)):
             found.append("the question went to Support, so say \"I don't know\" and give the ticket number")
@@ -137,10 +138,11 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 
 
 def _skipped_rules(text: str, trace: list[dict]) -> list[str]:
-    """A fee, window or amount for one order must come from the rules in code, not from the model reading the policy."""
+    """text is the question and the answer. If either is about a refund or fee, the rules in code must have run for
+    each order that was looked up. The model may not apply the policy to an order by itself."""
     asked = lambda *tools: {(s["args"] or {}).get("order_id") for s in trace if s["step"] in tools}
     missing = asked("lookup_order") - asked("check_eligibility", "request_refund")
-    if missing and re.search(r"%|\bfee\b|\brefund|\bwindow\b", text, re.I):
+    if missing and re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", text, re.I):
         return [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
     return []
 

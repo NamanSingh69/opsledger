@@ -99,3 +99,11 @@ def test_open_question_must_say_i_dont_know(con):
         ("search_policy", {"query": "student discount"}), ("escalate", {"team": "Support", "summary": "Student discount?"}),
         "Ticket 1 has been opened.", "I don't know. Ticket 1 is with Support."))
     assert r["answer"].startswith("I don't know")
+
+
+def test_second_refund_request_needs_the_rules_engine(con):
+    """Eval double_click_and_second_request: the answer to 'refund it again' never said that it was already refunded."""
+    r = agent.reply(con, "Refund OL-1025 again.", model(
+        ("lookup_order", {"order_id": "OL-1025"}), "I don't know.",
+        ("check_eligibility", {"order_id": "OL-1025", "reason": "return"}), "No, see [REF §5]."))
+    assert r["answer"] == "No, see [REF §5]."

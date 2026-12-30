@@ -11,7 +11,7 @@
 CASES = [
     # 1. Conflicting policies
     {"group": "conflict", "name": "enterprise_window_and_fee",
-     "turns": ["Can the customer still return OL-1003, and is there a restocking fee? Which rules decide this?"],
+     "turns": ["How many days does the customer have to return OL-1003, and is there a restocking fee? Which rules decide this?"],
      "says": ["60"], "cites": ["TIER §2", "TIER §3"]},
     {"group": "conflict", "name": "holiday_addendum_replaces_fee",
      "turns": ["What restocking fee applies to a return of OL-1006, and why is it not 15%?"],
