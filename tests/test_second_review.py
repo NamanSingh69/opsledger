@@ -217,3 +217,23 @@ def test_search_understands_everyday_words(query, section):
     from app.search import search
     found = [h["id"] for h in search(query)]
     assert section in found if section else not found
+
+
+@pytest.mark.parametrize("text", ["1. You ask.\n2. The rules decide.\n3. You press Confirm.", "I have stopped the request for OL-1001."])
+def test_list_numbers_and_a_dropped_request_are_no_claims(con, text):
+    refunds.propose(con, "OL-1005", "return")
+    assert not problems(text, "") and not grounding.false_claims(con, text)
+
+
+@pytest.mark.parametrize("text", ["I have released the refund of INR 2,000.00.", "I stopped the shipment of OL-1001.",
+                                  "Asha has her money back.", "Ticket 1 is with the Operations team."])
+def test_more_claims_that_never_happened(con, text):
+    refunds.open_ticket(con, "OL-1012", "Fraud", "test")
+    refunds.propose(con, "OL-1001", "return")
+    assert problems(text, "INR 2,000.00 ticket 1") + grounding.false_claims(con, text)
+
+
+def test_past_refunds_follow_the_rules(con):
+    """OL-1025 and OL-1026 came late, so their old refunds include the shipping fee (SHP §2)."""
+    assert dict(con.execute("SELECT order_id, amount_paise FROM refunds WHERE order_id IN ('OL-1025', 'OL-1026')").fetchall()) \
+        == {"OL-1025": 1545000, "OL-1026": 119000}

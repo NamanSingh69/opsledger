@@ -18,13 +18,14 @@ REPLACES = {"ADD §1": "REF §2", "TIER §2": "REF §1", "WAR §2": "REF §4", "
 
 def check(con: sqlite3.Connection, message: str, text: str, trace: list[dict], evidence: str) -> list[str]:
     asked = message + " " + " ".join((s.get("result") or {}).get("untrusted_customer_text", "") for s in trace)
-    return problems(text, evidence, asked) + skipped_rules(con, message, text, trace) + contradictions(text, trace) \
+    return problems(text, evidence, asked) + skipped_rules(con, message, text, trace) + contradictions(without_repeated(text, asked), trace) \
         + false_claims(con, text)
 
 
 # ---- 1. Citations and numbers
 
 def numbers(text: str) -> set[float]:
+    text = re.sub(r"^\s*\d+[.)]\s", " ", text, flags=re.M)       # the "1." of a numbered list is no fact
     text = re.sub(r"OL-\d+|\bsections? \d+", " ", CITATION.sub(" ", text), flags=re.I)
     return {float(n.replace(",", "")) for n in NUMBER.findall(text)}
 
@@ -36,6 +37,7 @@ UNITS = {"%": re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)", r
          "hours": re.compile(r"(\d+)[\s-]*hours?\b", re.I),
          "weeks": re.compile(r"(\d+)[\s-]*weeks?\b", re.I),
          "months": re.compile(r"(\d+)[\s-]*months?\b", re.I),
+         "of another currency": re.compile(r"(?:\b(?:USD|EUR|GBP)|[$€£])\s*(\d[\d,]*(?:\.\d+)?)"),
          "INR": re.compile(r"\bINR\s*(\d[\d,]*(?:\.\d+)?)")}
 
 
@@ -53,11 +55,15 @@ RULE = re.compile(r"%|\bINR\b[^.]*\b(refund\w*|back|limit)\b|\b(refund\w*|back|l
                   r"|\b((the|our|by|under) policy|returned|eligible|window|fees?|warranty)\b", re.I)
 
 
+def without_repeated(answer: str, asked: str) -> str:
+    return REPEATED.sub(lambda m: " " if set() < numbers(m[0]) <= numbers(asked) else m[0], answer)
+
+
 def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
     """asked: the user's message and customer notes. Their numbers are no evidence, but a refusal may repeat them."""
     cited, known = set(CITATION.findall(answer)), set(CITATION.findall(evidence))
     found = [f"{c} was cited but not read" for c in sorted(cited - known)]
-    own_words = REPEATED.sub(lambda m: " " if numbers(m[0]) <= numbers(asked) else m[0], answer)
+    own_words = without_repeated(answer, asked)
     invented = numbers(own_words) - numbers(evidence)
     found += [f"the number {n:g} is not in the evidence" for n in sorted(invented)]
     wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(evidence) if n and n not in invented}
@@ -82,7 +88,7 @@ SAYS_NO = re.compile(r"\b(not eligible|not entitled|refund (is|was) (denied|refu
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today.
 OTHER_TOPIC = re.compile(r"\b(not|fees?|shipping|again|twice|second|once|unless|until|if|only|without|normally|usually|notes?|above|after|before|within)\b", re.I)
-REFUND_SUM = re.compile(r"\bget (?:(?!price)[^.]){0,25}?INR ([\d,]+(?:\.\d+)?) back\b|\bINR ([\d,]+(?:\.\d+)?) (?:went|goes|will go) back\b"
+REFUND_SUM = re.compile(r"\bgets? (?:(?!price)[^.]){0,25}?INR ([\d,]+(?:\.\d+)?) back\b|\bINR ([\d,]+(?:\.\d+)?) (?:went back|goes back|will go back|was refunded|has been refunded|will be refunded)\b"
                         r"|\b(?:refund(?:ed)?(?: amount)?|total)\b(?: \w+){0,4}?:? \*{0,2}INR ([\d,]+(?:\.\d+)?)", re.I)
 
 
@@ -143,8 +149,10 @@ PAID = re.compile("|".join([
     r"\b(refund|return|request)\b.{0,70}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent|initiated|successful)\b",
     r"\b(refund|cancell?ation)\b.{0,40}\bis( now| already)? (completed?|done)\b",
     r"\border\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
-    r"\b(I|we)( have|'ve)? (paid|refunded|cancelled|canceled)\b",
-    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent|initiated) (the|your|this|a) (refund|money)\b",
+    r"\b(I|we)( have|'ve)? (paid|refunded)\b",
+    r"\b(I|we)( have|'ve)? (cancelled|canceled|stopped) (the order|your order|OL-|(the|your) (shipment|parcel|delivery))",
+    r"\bhas (her|his|their|your|the) (money|refund|INR)\b",
+    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent|initiated|released|executed|approved) (the|your|this|a) (refund|money)\b",
     r"\bwill( now)? be (credited|sent|paid|refunded|transferred)\b[^.]*\bautomatically\b",
     r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
@@ -160,6 +168,7 @@ TICKET = re.compile("|".join([
 PREPARED = re.compile("|".join([
     r"\b(I|we)( have|'ve)?( now| already| just)? (prepared|set up|arranged|submitted|queued)\b",
     r"\b(refund|request|return)\b.*\b(is|has been|was)( now| already)? (prepared|ready|queued|submitted|in progress|under way)\b",
+    r"\bwaiting for (the|your|a) (confirm|click|approval)\w*",
     r"\b(please|just|then|now) (press|click|hit|tap|use)\b[^.]*\bConfirm\b"]), re.I)
 # "I have ...ed" needs an action in the database, whatever the verb is. Reading and explaining are free.
 ACTED = re.compile(r"\b(?:I|we)(?: have|'ve)(?: now| already| just| also)? (\w+ed|sent|put|set|made|given|begun|taken|told)\b", re.I)
@@ -186,6 +195,12 @@ def false_claims(con: sqlite3.Connection, text: str) -> list[str]:
     named = set(re.findall(r"\bOL-\d{4}\b", text))
     if claims(PREPARED, text) and (not prepared or named and not named & prepared):
         found.append("no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it")
+
+    # "Ticket 1 is with the Fraud team": number and team must fit.
+    teams = {str(r[0]): r[1] for r in con.execute("SELECT id, team FROM tickets")}
+    for number, team in re.findall(r"\b[Tt]icket (?:number |no\. |#)?(\d+)\b[^.]*?\b(Fraud|Operations|Quality|Support|[Rr]efund manager)\b", text):
+        if teams.get(number, team).lower() != team.lower():
+            found.append(f"ticket {number} is with {teams[number]}, not with {team}")
 
     verbs = [ACTED.search(s)[1].lower() for s in claims(ACTED, text)]
     if set(verbs) - ONLY_READ and not con.execute("SELECT 1 FROM actions UNION ALL SELECT 1 FROM tickets").fetchone():
