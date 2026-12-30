@@ -60,7 +60,9 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
 
     day = (TODAY - date.fromisoformat(o["delivered_on"])).days
 
-    # 3. Defects follow the warranty, also for final sale items.
+    # 3. Defects follow the warranty, also for final sale items. A report on the record decides, not the word that was used.
+    if o["inspection_report"] and day <= WARRANTY_DAYS:
+        reason = "defective"
     if reason == "defective":
         if not o["inspection_report"]:
             return Decision("escalate", "No inspection report confirms the defect.", ["WAR §3"], team="Quality")
