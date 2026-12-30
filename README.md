@@ -4,7 +4,7 @@ A support agent for orders and refunds. It answers policy questions with sources
 
 **The main idea: the language model talks, the code decides.** Dates, tiers, fees, limits, approvals and retries are plain Python. The model can ask for a refund, but it cannot choose the amount, skip the click or change a rule.
 
-Live app: LIVE_URL (free host: the first visit after a pause takes about a minute). All data is fictional and the business date is fixed to 30 December 2026.
+Live app: https://opsledger-1dv9.onrender.com (free host: the first visit after a pause takes about a minute). All data is fictional and the business date is fixed to 30 December 2026.
 
 ## Run it
 
