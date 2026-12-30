@@ -13,6 +13,18 @@ def _numbers(text: str) -> set[float]:
     return {float(n.replace(",", "")) for n in NUMBER.findall(text)}
 
 
+NOT_DONE = re.compile(r"\b(no|not|nothing|never|cannot|until|once|after|when|if|before)\b|n't", re.I)
+PAID = re.compile(r"\b(has|have) been (paid|refunded|sent|transferred)|\bwas (paid|refunded|sent)\b|\b(I|we)( have|'ve)? (paid|refunded)", re.I)
+IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
+TICKET = re.compile(r"\b(opened|created|raised|filed)\b[^.]*\bticket|\bticket\b[^.]*\b(opened|created|raised|filed)\b", re.I)
+RULE = re.compile(r"INR|%|\b(days?|polic(y|ies)|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
+
+
+def _claims(pattern: re.Pattern, answer: str) -> bool:
+    """True when a sentence states it as a fact. 'Nothing has been paid' and 'once it was paid' do not."""
+    return any(pattern.search(s) and not NOT_DONE.search(s) for s in re.split(r"(?<=[.!?])\s+", answer))
+
+
 def problems(answer: str, evidence: str) -> list[str]:
     cited, known = set(CITATION.findall(answer)), set(CITATION.findall(evidence))
     found = [f"{c} was cited but not read" for c in sorted(cited - known)]
@@ -23,6 +35,10 @@ def problems(answer: str, evidence: str) -> list[str]:
     if re.search(r"replac|instead|priority|overrid|\bnot \d+%", answer, re.I):
         found += [f"cite {loser} as well, the rule that {winner} replaces" for winner, loser in REPLACES.items()
                   if winner in cited and loser not in cited and loser in known]
-    if not cited and re.search(r"INR|%|\bdays?\b|\bpolic(y|ies)\b", answer):
+    if _claims(PAID, answer) and not IS_PAID.search(evidence):
+        found.append("no refund was paid, only an [app event] can say so")
+    if _claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
+        found.append("no ticket was opened, call escalate first")
+    if not cited and RULE.search(answer) and not re.search(r"\?|(don.t|do not) know|order ID", answer):
         found.append("the answer states a rule or a number without a citation such as [REF §1]")
     return found

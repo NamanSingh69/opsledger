@@ -29,3 +29,15 @@ def test_replaced_rule_must_be_cited_with_its_replacement():
     assert problems("It is 10% instead of 15% [ADD §1].", evidence)
     assert problems("It is 10% [ADD §1] instead of 15% [REF §2].", evidence) == []
     assert problems("The fee is 10% [ADD §1].", evidence) == []
+
+
+def test_ticket_from_an_app_event_may_be_mentioned():
+    evidence = "[app event] Order OL-1017, refund undone. No money was sent. Ticket 1 is with the Operations team. [OUT §2]"
+    assert problems("Ticket 1 was opened with Operations [OUT §2].", evidence) == []
+    assert problems("I have opened a ticket with Support.", "")
+
+
+def test_paid_only_after_the_app_said_so():
+    assert problems("Nothing has been paid yet.", "") == []
+    assert problems("The money has been paid.", "")
+    assert problems("The money has been paid.", "[app event] Order OL-1001, refund done.") == []

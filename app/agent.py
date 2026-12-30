@@ -6,7 +6,6 @@ import time
 
 from app import llm, tools
 from app.grounding import problems
-from app.search import search
 
 MAX_MODEL_CALLS = 7     # hard limit for one user message
 
@@ -68,13 +67,13 @@ def note_result(con: sqlite3.Connection, action: dict) -> None:
 
 
 def _evidence(contents: list[dict]) -> str:
-    """What an answer may rely on: the user's words and the tool results, but never the untrusted text."""
+    """What an answer may rely on: tool results and app events. Not the user's words and not the untrusted text."""
     parts = []
     for part in (p for c in contents if c["role"] == "user" for p in c["parts"]):
         if "functionResponse" in part:
             result = {k: v for k, v in part["functionResponse"]["response"].items() if k != "untrusted_customer_text"}
             parts.append(json.dumps(result, ensure_ascii=False))
-        elif not part["text"].startswith("[app event] Your answer was not shown"):
+        elif part["text"].startswith("[app event]") and not part["text"].startswith("[app event] Your answer was not shown"):
             parts.append(part["text"])
     return "\n".join(parts)
 
@@ -83,7 +82,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
     """Answer one user message. generate can be replaced by recorded model answers in the tests."""
     generate = generate or llm.generate
     # A user cannot pretend to be the app.
-    message = message.replace("[app event]", "(app event)")
+    message = re.sub(r"\[\s*app\s*event\s*\]", "(app event)", message, flags=re.I)
     remember(con, {"role": "user", "parts": [{"text": message}]})
     trace, usage, started, checked = [], {"input_tokens": 0, "output_tokens": 0}, time.perf_counter(), False
 
@@ -113,7 +112,10 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
             results = []
             for call in calls:
                 t = time.perf_counter()
-                result = tools.run(con, call["name"], call.get("args") or {})
+                try:
+                    result = tools.run(con, call["name"], call.get("args") or {})
+                except Exception as error:      # the model must get an answer to every call, or the conversation breaks
+                    result = {"error": f"The tool failed ({type(error).__name__}). Nothing is known about the result."}
                 trace.append({"step": call["name"], "args": call.get("args"), "result": result, "ms": _ms(t)})
                 response = {"name": call["name"], "response": result} | ({"id": call["id"]} if "id" in call else {})
                 results.append({"functionResponse": response})
@@ -121,6 +123,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
             continue
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        text = _without_tool_names(text)
         found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
         found += _skipped_rules(message + text, trace)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
@@ -135,6 +138,12 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         note(con, RETRY_NOTE.removeprefix("[app event] ").format("; ".join(found)))
 
     return finish(_safe_answer(con, trace), "safe answer")
+
+
+def _without_tool_names(text: str) -> str:
+    """The model likes to cite tools and orders, such as [check_eligibility] or [OL-1006]. That is no source, so it goes."""
+    text = re.sub(r"\s*\[(%s)\]" % "|".join(tools.TOOLS), "", text, flags=re.I)
+    return re.sub(r"\[(OL-\d{4})\]", r"(\1)", text)
 
 
 def _skipped_rules(text: str, trace: list[dict]) -> list[str]:
@@ -168,23 +177,39 @@ def _decision_text(result: dict) -> str:
     return f"The rules say: {result['outcome']}. {result['explanation']}{amount} {cites}"
 
 
+PLAIN_ORDER = re.compile(r"^\s*(please\s+)?(refund|cancel)\b", re.I)
+NOT_PLAIN = re.compile(r"\?|\b(not|no|never|instead|unless|if|alone)\b|n.t\b", re.I)
+WEAK_SCORE = 4      # below this, a search hit shares only a common word with the question
+
+
 def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
-    """The language model is down or over its daily limit. Search and rules are plain code and still work."""
+    """The language model is down or over its limit. Search and rules are plain code and still work.
+    Code cannot understand a sentence, so a refund is prepared only for a plain order such as 'Refund OL-1001'."""
     intro = "The language model is not available right now, so this answer comes only from the rules and documents. "
-    order = re.search(r"\bOL-\d{4}\b", message.upper())
-    if order:
+
+    def use(name: str, args: dict) -> dict:
+        result = tools.run(con, name, args)
+        trace.append({"step": name, "args": args, "result": result, "ms": 0})
+        return result
+
+    orders = sorted(set(re.findall(r"\bOL-\d{4}\b", message.upper())))
+    if len(orders) > 1:
+        return f"{intro}Your message names {' and '.join(orders)}. Please write one request for one order. Nothing was changed."
+    if orders:
         low = message.lower()
         reason = ("cancel" if "cancel" in low else
                   "defective" if re.search(r"defect|broken|faulty|damaged", low) else "return")
-        name = "request_refund" if re.search(r"refund|return|cancel", low) else "check_eligibility"
-        result = tools.run(con, name, {"order_id": order.group(), "reason": reason})
-        trace.append({"step": name, "args": {"order_id": order.group(), "reason": reason}, "result": result, "ms": 0})
+        plain = PLAIN_ORDER.search(message) and not NOT_PLAIN.search(message)
+        result = use("request_refund" if plain else "check_eligibility", {"order_id": orders[0], "reason": reason})
         if "error" in result:
             return intro + result["error"]
         wait = " Press Confirm to pay it. Nothing has been paid yet." if result.get("action_id") else ""
-        return f"{intro}{order.group()}: {_decision_text(result)}{wait}"
-    hits = search(message, 2)
-    trace.append({"step": "search_policy", "args": {"query": message}, "result": {"sections": hits}, "ms": 0})
-    if hits:
+        if result["outcome"] == "escalate":
+            ticket = use("escalate", {"team": result["escalate_to"], "summary": result["explanation"], "order_id": orders[0]})
+            wait = f" I opened ticket {ticket['ticket']} with the {ticket['team']} team."
+        return f"{intro}{orders[0]}: {_decision_text(result)}{wait}"
+    hits = use("search_policy", {"query": message[:200].ljust(2)})["sections"][:2]
+    if hits and hits[0]["score"] >= WEAK_SCORE:
         return intro + "The closest sections are: " + " ".join(f"{h['text']} [{h['id']}]" for h in hits)
-    return intro + "I found nothing about this in the documents."
+    ticket = use("escalate", {"team": "Support", "summary": "Question without an answer in the documents: " + message[:200]})
+    return f"{intro}I don't know, the documents do not seem to answer this. I opened ticket {ticket['ticket']} with the Support team."
