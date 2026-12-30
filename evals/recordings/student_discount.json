@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:06:47+00:00",
- "fingerprint": "a52560d5a94515b8",
+ "recorded_at": "2026-12-30T16:15:56+00:00",
+ "fingerprint": "b42d2cca3f833cac",
  "answers": [
   {
    "candidates": [
@@ -14,9 +14,9 @@
          "args": {
           "query": "student discount"
          },
-         "id": "call_9959291962647291926"
+         "id": "call_8664044560799005069"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tFgia/tTs7kSJqOoJetaWMKfBxFjo5dztawjiq2V3hNfORr4yVVS0UjbaU//6YmM/EJ4gCjnLfvIP7v8OUY6yWDs6hEBB0ySmBU7QG59mbTL3U/KGeMuCvBWIGAOKj50gBcJJXUcMk+LNpEvbNnHjayBx/TjGlarYHfqsNoc8tkf6sMx8CZdTNaaEaXc7AEm/6WXJR5+rN7YVTSok="
+        "thoughtSignature": "EqQBCqEBAVjVB3s9Jhg9uMSBvjDOeLwgy7u2BJWu2b03ZA6JkkbQU7gMhGc4BLcnmxzX0qXT28tghdv6TpPud1CE+ijnfNulG/2wceAb4EHLALECTLdj+4WieXh8/mlu61c5xCiHwYcUtMBPkxb/m/qo7TGjyxd6mTcV6GZwN3x1W8bFmgduFLbnCnkXBiD0fj5DKpp6kQZfAuMTtd6aJC6xZeMGiIo="
        }
       ],
       "role": "model"
@@ -27,13 +27,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 874,
+    "promptTokenCount": 907,
     "candidatesTokenCount": 17,
-    "totalTokenCount": 891,
+    "totalTokenCount": 924,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 874
+      "tokenCount": 907
      }
     ],
     "serviceTier": "standard"
@@ -44,19 +44,16 @@
     {
      "content": {
       "parts": [
-       {
-        "text": "I don't know.\n\n"
-       },
        {
         "functionCall": {
          "name": "escalate",
          "args": {
-          "team": "Support",
-          "summary": "Inquiry about student discount and percentage"
+          "summary": "Student discount inquiry",
+          "team": "Support"
          },
-         "id": "call_15701639116319010036"
+         "id": "call_16480827854019118986"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3uc92/j13FVs0b5IehJ4GLNBeroxg4/k1l+Oi4AsLv5RVBcbPpcYgBhmqkmmOclBFgDhiqjqhOSQKNOI/WtLFReIU7sG98KPXFiNXNOy8vp7GDPtXr2hg1sUZey7l3GuiE9bhRwmVT6Zb0avk2gcvh7ZQxyf+MtSph4SYJnHVWrXobkOit3qO+OgGUABd7X4J4h1E6np6asTtT6VFo="
+        "thoughtSignature": "EqQBCqEBAVjVB3tRZvN4ZLl0YDU7DRam2cyuevKo9hCj9pQN+Jb/aqANjRW2TaZFy1RKlwzfgbWeVauTUc5hP+aBjJLND73Zh9J76SWDg2bO5PYmLGLzEfDiNSzOLWvLbrVYvScy4H4XriZ9cAMMOYXUsd5yebqWyyEvS204MeWzPWCNEv7SbkHBzy5/ZNUNXsxV8rgzoeBvC/4jeZwrCDE487FN2n8="
        }
       ],
       "role": "model"
@@ -67,13 +64,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 915,
-    "candidatesTokenCount": 34,
-    "totalTokenCount": 949,
+    "promptTokenCount": 948,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 971,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 915
+      "tokenCount": 948
      }
     ],
     "serviceTier": "standard"
@@ -85,8 +82,8 @@
      "content": {
       "parts": [
        {
-        "text": "I have created ticket number 1 for the Support team to assist you with this.",
-        "thoughtSignature": "EqQBCqEBAVjVB3u5AtEfnNKbuFAuM3yANO3KR7oiz6Hwn2IHMTljZJe6TLWCi1u1Nifg3I8rxLK/dREpQSUAsU0o5bqbRR0B3vvm2Xz1qj+OvA15SgW5LboZ80lN/cKJgwzt7vi/omAzrQ6NLzl7xKCgQuG41bcO/Wc4Mb7HfOvikgDJTbSPuue6MEZqy+X1EdtzqEXcLM78SCotkkrG0g8iW2/JF7E="
+        "text": "I don't know. I have opened a support ticket with the number 1.",
+        "thoughtSignature": "EqQBCqEBAVjVB3u473JrTQyfjh1OEfm7MvTkHst5Ssd6Ae/qYr8/KMojEJW5XJFaGtOSTVv91ft22Qf1nzAT9yKRBOQPvrV7hRPru9kEDmXekP1iqYAvN1e8X/uVIocmph93dk+Zm3nHljyKHMOQ9jcTRqIu0CWMMcdqJeUAbXTZu98iq9aiQ3us4QDKCPOSI2wg5jqJvJ9I0jVJ2PQZu6ghNSsfj+Y="
        }
       ],
       "role": "model"
@@ -96,42 +93,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 966,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 983,
+    "promptTokenCount": 988,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1006,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 966
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "I don't know. Ticket number: 1.",
-        "thoughtSignature": "EqQBCqEBAVjVB3ut0cMk2bggzIZbuvz1nbB6q1cGIVbQkPh0FDzO+82aFqi8hc63kC+oSuz2Dbcv67IHnRExJlA6qSfFxlepyqH7Fwdv/xcIr8IyTiYU225//Fs53xADCcmQdl/qWIU81uodbtR7a8svZ90hwKUDbgVSPkw0XlZh15uwbjagZQ4/xFbz4vbNNx6ePiqhdsPsWqHG7TuxewPUJPUop1M="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1036,
-    "candidatesTokenCount": 12,
-    "totalTokenCount": 1048,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1036
+      "tokenCount": 988
      }
     ],
     "serviceTier": "standard"

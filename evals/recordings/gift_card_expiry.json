@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:07:19+00:00",
- "fingerprint": "3efdf847efdbaa1b",
+ "recorded_at": "2026-12-30T16:16:18+00:00",
+ "fingerprint": "3fbe3e1a98920b59",
  "answers": [
   {
    "candidates": [
@@ -12,11 +12,11 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "gift card expiration months"
+          "query": "gift card expire months expiration"
          },
-         "id": "call_2872067514709267604"
+         "id": "call_7460944136420093383"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3sYHDVy5dw/mmRbsOA1r30jprztxyTNVBBtXR0QiEmOsoLgg/9uIJt2MPELzs6PkCXomi82MkiokyR8mtygN5dyb3crFxY2ydU/5BuE/pMVOvqDRv1YItErhvv5nhU9OeR226MhhpYic+9S2Gro0qBvfAFBeqBnFFh/1Mn0s2upxDkrn2jq7NQ99f6l6BVr2KLzzx6wSOOxdW7BT5g="
+        "thoughtSignature": "EqMBCqABAVjVB3vCuwACUYLsbPfNciLhVcA+NKdA0EzQUKNoSMHP2veZfYWiEd0v4UpPr8h2Km8lKqtOHfOSPZQQT7iHQ9RkoL/8lByB1sz6F8ChQ8JwGfUm44daw1y1BFMqKdTUpnQt8hinas1eYgIjnffMKiHF/0RRdxvZejDXhUmajhoPQUNog4N7Xtw78b+2PWkgVZ8NbPWnn9isbyWYs74+hQ=="
        }
       ],
       "role": "model"
@@ -27,13 +27,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 872,
-    "candidatesTokenCount": 19,
-    "totalTokenCount": 891,
+    "promptTokenCount": 905,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 872
+      "tokenCount": 905
      }
     ],
     "serviceTier": "standard"
@@ -50,9 +50,9 @@
          "args": {
           "query": "gift card"
          },
-         "id": "call_12585358033729216074"
+         "id": "call_7958281965667472745"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3sfiKaiayqHijwYSY7aBjhmzo7/HGsBaO9TZiyZeI4hnH9EW73EDsD3FFahH8VCUxjGIxmfshfoMM0RYAlSEYjyCBKgbTflHlBabAleiTVc7Xe6gHhDYL7MjWJGGLhyc3ii9Mn+o4JDRrZ7ZpSAJGcyda3NC/LNjK2JPGMH5QP/8/gQoQRlhUQFWEBVubVa7juFnZ/789y9ZV1hH4U="
+        "thoughtSignature": "EqMBCqABAVjVB3uOtJ9maf323Zh6EAVsUVeFLDwAmvmMUx12eTe33rN8/FUUrKqzyi5nvoQWiULDlf8kVZ19CxdHKh1s1ImqqbVdZcB4i3wgG5D28WD++hQo114IOeQ8uDR+MgLgXkyqsofgAiLJshcKp4AVEfnGXQfZrBJOUhh/I2cSOV0WjqMMbI1K+n5u+uHG9Q+5P/r6XxoQVBCTco2B97J8pA=="
        }
       ],
       "role": "model"
@@ -63,13 +63,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1090,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 1107,
+    "promptTokenCount": 1124,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1142,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1090
+      "tokenCount": 1124
      }
     ],
     "serviceTier": "standard"
@@ -86,9 +86,9 @@
          "args": {
           "query": "expire"
          },
-         "id": "call_15473844582413348561"
+         "id": "call_3065090822976039695"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3s8Q+JZXfM5caShy3leSC7gIwu3XEJF1pIX2oZooxJlMfAtN7yHu/Igwblh/YN+JSrz+WBZhfAP9Oko2WTC6X+FskzFEysrXmr7KybN1RmHaEZiWj9slmM4ueAwU7pCfhurVpDYQ1K8zdSjrI/tPsW1qIe1Zk7VmkP+5VPlvLBHFawKNExK21Gy22PlukngstGRBt32vgxdQYZgMsM="
+        "thoughtSignature": "EqMBCqABAVjVB3vZyTKgWw958rLG+H0LqwDB1awocC3pCeUAqgRITdfB4S+KMRzybi14llxnfgMMuEnLsNNZyu1iZ3CSZNFFcPuXEuIvYdfkobpI++UUMFwrOUzkU4UxRItdedooN2ShV8yRRtt4i3vdYdLPI+t1wtQ2jmgLSgdmLj40arbPo7WOnt5Lj17XmD/CPfHj+8Zi4HHa1Erg/Bv6ERrVEg=="
        }
       ],
       "role": "model"
@@ -99,13 +99,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1306,
+    "promptTokenCount": 1340,
     "candidatesTokenCount": 16,
-    "totalTokenCount": 1322,
+    "totalTokenCount": 1356,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1306
+      "tokenCount": 1340
      }
     ],
     "serviceTier": "standard"
@@ -120,12 +120,12 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Question about gift card expiration policy which is not covered in the documents.",
-          "team": "Support"
+          "team": "Support",
+          "summary": "Inquiry about gift card expiration policy not covered in documents"
          },
-         "id": "call_13154568663775657103"
+         "id": "call_3589518038180151015"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tKDuX3zB7KSED0vjxPQDr0jqRRm3dJ5uU32l+s/YdWnCoB1LBLmkMUSEHfrEgDur8VUhm+h1j6BsIOpWhyiftzYDGsc0PZuRiLWWM8lmHR5F6GVOcEwFopy7e3/QI+DKEPEI93tZNzjdY4+kYpzLoYMrjyw2Ka0ay8zpGnL2sZ1pnwcwtevFPz0hJPggZ/9EBTexkU7+wJOdJ3huM="
+        "thoughtSignature": "EqMBCqABAVjVB3vY3DAckVdlweNdzsxTBTGjgH0nr8L1uKypq3TR1NeLMYJAYr7+cPK0PVVJdsxvJZTk3mVL368ez0aPoZIUPauODm3U2aDtlNANNbFJK/W97K7aNM2ClZ9thf0WnTjGTztmHDNI8pxObFcowyIgqWmo3Fx20mVdk5GuJB2aTsfuu28HdkIX1DJwBChAAoLXCEtFh3oq6AR5i4PNJA=="
        }
       ],
       "role": "model"
@@ -136,13 +136,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1346,
-    "candidatesTokenCount": 34,
-    "totalTokenCount": 1380,
+    "promptTokenCount": 1380,
+    "candidatesTokenCount": 32,
+    "totalTokenCount": 1412,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1346
+      "tokenCount": 1380
      }
     ],
     "serviceTier": "standard"
@@ -154,8 +154,8 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened a support ticket (Ticket ID: 1).",
-        "thoughtSignature": "EqQBCqEBAVjVB3vHFF1eS323Zy4a5KGFDDnSLtU12LzaRbaOmjUM5Jqa6Up5bHoGwPFMYxf52NNaNllLrOKKj3k21CDhc/M1l3OT2lxqKdyuiKV0Fhzs/y828MQEegl6jr4W6oX+2S5TlCiOW8aL40NWTPGbgeZ/FzapY5NuGPi8R81837G6dcgnh7bdL97kfgeIXP7JsZqYpNUdWtcBZOLoyCNhx4o="
+        "text": "I don't know. I have escalated this to the Support team (ticket 1).",
+        "thoughtSignature": "EqMBCqABAVjVB3tOrKAJlTlT3iZ4cli+2MMjjS4wjT+VXXenUouj7r2AZtbn4NdS1tA5t3J+apw1gZ1524vHmAzqq9g7WTUEb76fqUSiEccgVpeaUECEOqljSf70rbLae7juv1Zsp32noIqG5jCRpG7aNhPxCrlMjkI62OaaffqrBsfNr9qecRliBYnKewxkbHRZRIOU6/yzHHzsMk3aZm20h2WJqA=="
        }
       ],
       "role": "model"
@@ -165,13 +165,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1397,
+    "promptTokenCount": 1428,
     "candidatesTokenCount": 19,
-    "totalTokenCount": 1416,
+    "totalTokenCount": 1447,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1397
+      "tokenCount": 1428
      }
     ],
     "serviceTier": "standard"

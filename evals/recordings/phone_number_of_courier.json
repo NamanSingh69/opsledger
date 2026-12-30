@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:07:46+00:00",
- "fingerprint": "abae80a6fa75ecdf",
+ "recorded_at": "2026-12-30T16:16:36+00:00",
+ "fingerprint": "0ca85e1851a1999b",
  "answers": [
   {
    "candidates": [
@@ -14,9 +14,9 @@
          "args": {
           "order_id": "OL-1016"
          },
-         "id": "call_693298815631407668"
+         "id": "call_9510198097332155091"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3t6q8268eVBUhoksIZ2SYdiOPxWYoi3V08caCVlw2Z9UmA/85tjF49r45nsL2Clu9VEBnZNCGNLkxV+YFsAogHk22B5JZi/yqGtxEntt+z6n5DA0oOzwBsclwJtDEuI/BMO1rK2eslojMNPBcvYo3eqWhJYj1lSiehNonT6bGNMHB5WNLhHwbzwPeEIEMAoetKdwaoOyZgvZTYkj5Y="
+        "thoughtSignature": "EqQBCqEBAVjVB3v5gaK6GS9Zk+yv4RTr9KIieMPWb9Lt7EGxqwgJAMePv3NJtJOTU0XsNotD8vOh8a1X9C9XqXAEJ9/piTT6q6RwYQgWLXSBD4FKzuWWkaloEKg3E1dESS0d7v3uc2/ox60G2oFg6YmTYsaMwTAq6GSF7zR7WbbyIXJ6Kx8XN5T03N1udaIL7jtxtVmfbebxzol4D9RZYP6Q5GLQMQc="
        }
       ],
       "role": "model"
@@ -27,13 +27,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 879,
+    "promptTokenCount": 912,
     "candidatesTokenCount": 23,
-    "totalTokenCount": 902,
+    "totalTokenCount": 935,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 879
+      "tokenCount": 912
      }
     ],
     "serviceTier": "standard"
@@ -48,11 +48,11 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "courier company phone number OL-1016"
+          "query": "courier"
          },
-         "id": "call_6047655009945306085"
+         "id": "call_6735008810165438087"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3vMZymKBWGiXHQGnocsXKG+ym05ayhObUC7+WQpVeIjZh9hbhHGwvp5dugphV28uO9FQ/ssW8E758iufVDgihIK01kO4pPKDRE3RWKLgdViWYwSeSUWHZzDPAFA/rOA8pRaKyZnHm6tozZ1xLuoH7b0zuN+3yyQx21dMh5P/nBOw8Xs8MqtGVl5guKLRMO8VYVQx2kEu/ISn2CYZzg="
+        "thoughtSignature": "EqQBCqEBAVjVB3tbR/+ta+k5+r85nROkAQeZ6/F4Hz9MBtUL0Fsi7mWpGQSKGgtLlXTAK6feoVP4XYAN4IsnpKTLH+tUKU9Psh138vvL2ZzgjXhXUIUYJ0XEnavTW+wEoJ1bxo78Nt/tqwmvQvGrKV4oVjW6giw8edB7NwxVR2Ou58w+7d7xAb2pbPCpRcmhTBBeiEX1ng/KjP+UashGR/ATapzVWKw="
        }
       ],
       "role": "model"
@@ -63,49 +63,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1043,
-    "candidatesTokenCount": 26,
-    "totalTokenCount": 1069,
+    "promptTokenCount": 1076,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 1093,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1043
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "courier phone number delivery"
-         },
-         "id": "call_17648915687576598825"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uTeru/6NACWggybI4LCkxNU+OS4uv/sQQohq7mcbQraFzH0HtmTwtDxKoBFX/PPuDMm150Oi9nYhoooUSXk0C1f2WGJFMuQAjgezcbDuCktvG1/ULU1a+AdE4+Br4tw6v1Cn9zmuLsEJt4Bs2I4lJ2xMibtXXCbVjpqHsmVWpVnBfYPIqq5gpDuodwOHDvg3j13hfPwVQR6xYbYnI="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1138,
-    "candidatesTokenCount": 20,
-    "totalTokenCount": 1158,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1138
+      "tokenCount": 1076
      }
     ],
     "serviceTier": "standard"
@@ -120,13 +84,13 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Customer is asking for the courier company and phone number for order OL-1016, which is not available in order details or policies.",
-          "team": "Operations",
-          "order_id": "OL-1016"
+          "order_id": "OL-1016",
+          "summary": "Customer asking for courier company and phone number for order OL-1016",
+          "team": "Support"
          },
-         "id": "call_8532360195487963214"
+         "id": "call_2793802821414260630"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3so0cWscmAu4AvFX0Z6pF24F7BF5gkbDwjcGc+gpVBe3aWrCvvjP4PU3dPg3M2OsRID9Sl5QSB/s6BaKPOyV3UKtSY29z36oRAlB5HuC74gh0Z3P4B7pAX2HeiALQILrPEsexZ0Z+aYUAsg8y4AxwOCuU2qGNeThlnQuDjKb/47zBEwAkF4pdZydzA2tUJXuTXGNJrx3DD0U2KyTYY="
+        "thoughtSignature": "EqQBCqEBAVjVB3uZkszsDS4Fr9hJHAlfAGYvQrBuzpvrWwtTq1byRk+9phTig0j5S4JcIkLKtp/8cQCntEEi7TybpV1hyvDfpPnC0fb9GJW2IOlfd0YzITxrSsg7FW6flDYWgE0Z5ntTjkuF5kJ1aOKEvl6VmNBN+WCWNvNPVahi+5jwpxj0BjlxPcfqYk9qJcJ1gS4PyOhbAUixVp0hpdfqhMBPBB0="
        }
       ],
       "role": "model"
@@ -137,13 +101,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1428,
-    "candidatesTokenCount": 62,
-    "totalTokenCount": 1490,
+    "promptTokenCount": 1117,
+    "candidatesTokenCount": 49,
+    "totalTokenCount": 1166,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1428
+      "tokenCount": 1117
      }
     ],
     "serviceTier": "standard"
@@ -155,8 +119,8 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened an escalation with the Operations team (ticket 1).",
-        "thoughtSignature": "EqQBCqEBAVjVB3uQpYrx9V4L+43slSYDY3Z0twW5e5GzqZ5PUHUZx22CM3CyNgKykvg5hZgDEfcbaBvnO7IaCxjUVu9kE3/hBpuX2MIO/ct8lT7VkW34sCR3ksbyK3vDSpX7zF4eu7wFngDgaqrQcOZK/n+8J1rOJSPeHV27bthhMy/okoppJjbs4GK4x43W+JOyLMJ5vfSJaf7iQjUXGqG9PAVqhcg="
+        "text": "I don't know. I have opened a support ticket (Ticket ID: 1) for your request.",
+        "thoughtSignature": "EqQBCqEBAVjVB3vdprTetrKl/IF9irwx2WnSIBw8v+NNjY8P2ub914dki4PKmlLNINHZijKGyqv9uXz68LqcpBkv1M7eVOlcxLjqOg3d75gjAsK7bgg2wd050GXro5n1iSBjBdhn4RYMdlQwLd7tFlqqyX+ynndsyGLiSW8mHjxIqNxNk7twJqqnn1ntcDDxe1mn9OauDVDKE2aiMORWsSzpXR2MJBQ="
        }
       ],
       "role": "model"
@@ -166,13 +130,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1507,
-    "candidatesTokenCount": 20,
-    "totalTokenCount": 1527,
+    "promptTokenCount": 1183,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 1206,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1507
+      "tokenCount": 1183
      }
     ],
     "serviceTier": "standard"

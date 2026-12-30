@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:04:38+00:00",
- "fingerprint": "97053e06df0a4ac2",
+ "recorded_at": "2026-12-30T16:14:31+00:00",
+ "fingerprint": "4f960c01ab932afe",
  "answers": [
   {
    "candidates": [
@@ -10,14 +10,23 @@
       "parts": [
        {
         "functionCall": {
+         "name": "lookup_order",
+         "args": {
+          "order_id": "OL-1013"
+         },
+         "id": "call_4777635081937340733"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3uTQhahXyaB6FHZZRy343VYdKIqqPz54xRUkDpQNIOcw333V4XqFswZ6P+seLr/apiENINevE/YXvJHJsSC/Ue2P1s3A7FRDrPOI54KHIyT/9uzbZsxa6zABWK1nnp7sxiJgPl5jlnHqshz5RP0KKnXfBKL5u+JyXsXNbMDiNiB8aPbdEYXeOFi/gK+975y/DM+KD3Ijx8+LHfU3P0="
+       },
+       {
+        "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1013",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1013"
          },
-         "id": "call_3560845739082567354"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tmzxn9zgoSZmUDqhyKatzm6zr17l+L7QtNbMpiLM2oTSam5+9BVji9C/pO98a9fVRaFJH8V07TE5YvX6EYi1jJdC02WmyjBAFOohMSClBuQQUV2Yo1w748VtHdL/Rp33d2y/WE2rhP1N0CherUJ8vvcn2/DiXzHw5QcRiGA32CDuCyj0EKTEpnh8jgIpfG5mKYMCTXzLjHY4a8eAc="
+         "id": "call_4777635081937341240"
+        }
        }
       ],
       "role": "model"
@@ -28,13 +37,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 876,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 906,
+    "promptTokenCount": 909,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 962,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 876
+      "tokenCount": 909
      }
     ],
     "serviceTier": "standard"
@@ -49,12 +58,12 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1013",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1013"
          },
-         "id": "call_16927570561684021447"
+         "id": "call_14123563636353885270"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tswi+RNKQF9+qAudmQCJIYxh/VebnitausPWGIKQfdNhq2CpdknQcM0MAJNZUKnax5sKrb8rEEanQcMPtr8H3dNRfr63KYNwvN7sFrb3bfIio6a1p9z4Ek65m/1IsdTe/qnOlHWOXkar15hg3LmyF1KBRpvTTyf4oS0uwWSDY5ucwMXZItVd8RBD4k3lMcIEFxGnxJ1tWtGXSz1mA="
+        "thoughtSignature": "EqQBCqEBAVjVB3teD7bis7+LSJUg2QY9MtSDV0HRJX/dL2GcOF21NXuyqQWcv0tPVQGd2Qor0VRCvjVVbTtCASVAB6e9HSH0YwNckOi9AwAdxB/fxWNF/5Mvp60OA+H/xtXjhzTUtE2GqNHI74Wlq5g766zqunSrvyxXt7G+IYBysETL+LoTWh5lM4o7HsLX5zjEGuGEmEs3/H6i6//u3Wc+uZrtslc="
        }
       ],
       "role": "model"
@@ -65,13 +74,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1228,
+    "promptTokenCount": 1440,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1257,
+    "totalTokenCount": 1469,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1228
+      "tokenCount": 1440
      }
     ],
     "serviceTier": "standard"
@@ -83,8 +92,8 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1013 is eligible [REF §1]. The refund amount is INR 1,500.00, with no restocking fee and the shipping fee not refunded [REF §1, REF §2]. \n\nThe refund has been prepared. Please press the Confirm button on the screen [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3tJufjZAoXwtkFmuYNurcQOJcs9HiziHATxfJfZCXfPH2yy4dGirmsNLEXCLq8CnBGr5AeA38lzXsCRykMOfHnuIHhk3iZadiNZdhyAj39v1oVHsg07s2g+DLlPN/hGvoLIlk9UwZy2NilCsm8b0ZxslK+L12LcV7GpgyGVsMexQ5hXoHVmmAc9AxtKeT/g2lxT/+bTCyUWMXlufi8="
+        "text": "The return for order OL-1013 is eligible [REF §1]. The refund amount is INR 1,500.00, with no restocking fee and no shipping refunded. \n\nPlease press the Confirm button on the screen to complete the request [APP §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3vNrC2b3X7Hx6bHBoKckAn7xtpv2pUUWxyiP+z2FQhwDzjE/F3udtorp8R6a8Mf7ijatvRZuMAI/3X4eb5XB/NozSqxTeQ8BuOmvgmfPOa9gcDKpweUMmgkRuhB/8KEaSRe1/dBY0i2QQvJJnPI6FjCyGkjtNyka+If0H+g0A6v12+BBwgoWV9mAgEzebmGXTHh0z1ORkTXvCSEGxw="
        }
       ],
       "role": "model"
@@ -94,13 +103,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1661,
-    "candidatesTokenCount": 72,
-    "totalTokenCount": 1733,
+    "promptTokenCount": 1873,
+    "candidatesTokenCount": 60,
+    "totalTokenCount": 1933,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1661
+      "tokenCount": 1873
      }
     ],
     "serviceTier": "standard"
@@ -112,8 +121,8 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked successfully on the third try [APP §2], and INR 1,500.00 has been refunded.",
-        "thoughtSignature": "EqQBCqEBAVjVB3uRIDefSa56VLNGpfpw58X7RaKAyz0B+3SVi6J8Ct4QN8EXh9DLDK1ahxfvlx60nd18PPHrRJpVIASpO6ZPQHr0zT2qy74KwpTiQBZEdQUrhOpz5MUDeMgum3jlzbNCz/0uMbWv1XCmcscyZsIDRpXiDdFyY36GoOBCycTFMXRgcKXGK3QAtmrn38j1Js8IQaPvcTvWa5tSk8NdCTs="
+        "text": "Yes, the refund for order OL-1013 worked after try 3, and INR 1,500.00 has been refunded.",
+        "thoughtSignature": "EqQBCqEBAVjVB3uHXMlvl+er8YxBgAWTNSEO5y/1GUPpib5MbFXiGpZ6DOl9GQrDxohkYBF3MJzL0DVea47G+6fIa76/lHtTU0nNdZQeaA+2I8zYTXD/tgldDQvaYGY3SGCl7bphx6ufE+fbJY+Je3sxZBDeIWHfdRi3kM+nDzsv7UXAz2kC368oxw2jN2gmZ5FuRYaQ8d8WEphqZnBBs7u9QqLvGsg="
        }
       ],
       "role": "model"
@@ -123,13 +132,42 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1816,
-    "candidatesTokenCount": 38,
-    "totalTokenCount": 1854,
+    "promptTokenCount": 2016,
+    "candidatesTokenCount": 33,
+    "totalTokenCount": 2049,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1816
+      "tokenCount": 2016
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Yes, the refund for order OL-1013 worked after try 3.",
+        "thoughtSignature": "EqQBCqEBAVjVB3usqHCOg24UdFe9eBe6AOIVFDqZIr4dauqKADSiwMG6x8XroskxTfY+vCB/EOeJ16ImRmz8I/Ub4rCFObVeMyYsPsrhccQH+OGqY2B2dJkqWX3MY3BMN+aDIA5Wz/xiR0UrFyXDsFBpOJ1VINAxnPQMfhmALVzT1B/5Q7DzPk8FS50gZ37qroPwBH1sa27XW9Jx2CHQrok7C77YZSs="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2083,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 2101,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2083
      }
     ],
     "serviceTier": "standard"
