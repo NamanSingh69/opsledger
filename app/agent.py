@@ -115,6 +115,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
         found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
+        found += _skipped_rules(text, trace)
         trace.append({"step": "answer check", "problems": found})
         if not found:
             return finish(text)
@@ -124,6 +125,15 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         note(con, RETRY_NOTE.removeprefix("[app event] ").format("; ".join(found)))
 
     return finish(_safe_answer(con, trace), "safe answer")
+
+
+def _skipped_rules(text: str, trace: list[dict]) -> list[str]:
+    """A fee, window or amount for one order must come from the rules in code, not from the model reading the policy."""
+    asked = lambda *tools: {(s["args"] or {}).get("order_id") for s in trace if s["step"] in tools}
+    missing = asked("lookup_order") - asked("check_eligibility", "request_refund")
+    if missing and re.search(r"%|\bfee\b|\brefund|\bwindow\b", text, re.I):
+        return [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
+    return []
 
 
 def _ms(since: float) -> int:

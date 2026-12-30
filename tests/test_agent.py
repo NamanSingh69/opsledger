@@ -67,3 +67,12 @@ def test_rules_still_answer_without_the_model(con):
 def test_documents_still_answer_without_the_model(con):
     r = agent.reply(con, "How long does a UPI refund take?", model(ModelUnavailable("no key")))
     assert "[PAY §2]" in r["answer"]
+
+
+def test_order_fee_needs_the_rules_engine(con):
+    """Eval holiday_addendum_replaces_fee: the model read the policy and worked out the fee for the order by itself."""
+    r = agent.reply(con, "Which fee applies to OL-1006?", model(
+        ("lookup_order", {"order_id": "OL-1006"}), ("search_policy", {"query": "restocking fee"}),
+        "The restocking fee is 10% [ADD §1].",
+        ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}), "The fee is INR 120.00 [ADD §1]."))
+    assert r["answer"] == "The fee is INR 120.00 [ADD §1]."
