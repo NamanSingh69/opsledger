@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:21:51+00:00",
+ "recorded_at": "2026-12-30T16:29:18+00:00",
  "fingerprint": "9773b5545073d2d3",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1002"
          },
-         "id": "call_10932800705228236355"
+         "id": "call_5814767266291786142"
         }
        },
        {
@@ -24,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1002"
          },
-         "id": "call_10932800705228237020"
+         "id": "call_5814767266291787319"
         }
        }
       ],
@@ -54,7 +54,10 @@
      "content": {
       "parts": [
        {
-        "text": "The customer gets a refund of INR 7,200.00 for returning order OL-1002. This includes a restocking fee of INR 1,200.00 [REF §2, ADD §2] and a refund of the shipping fee of INR 400.00 [SHP §2]."
+        "text": "For returning order OL-1002, the customer"
+       },
+       {
+        "text": " gets a refund amount of INR 7,200.00. This includes a restocking fee of INR 1,200.00 [REF §2, ADD §2] and a refund of the shipping fee of INR 400.00."
        }
       ],
       "role": "model"
@@ -65,8 +68,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1532,
-    "candidatesTokenCount": 73,
-    "totalTokenCount": 1605,
+    "candidatesTokenCount": 70,
+    "totalTokenCount": 1602,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -88,7 +91,7 @@
           "reason": "return",
           "order_id": "OL-1002"
          },
-         "id": "call_9884806591102756678"
+         "id": "call_8024907645833666482"
         }
        }
       ],
@@ -100,13 +103,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1623,
+    "promptTokenCount": 1620,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1652,
+    "totalTokenCount": 1649,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1623
+      "tokenCount": 1620
      }
     ],
     "serviceTier": "standard"
@@ -118,7 +121,7 @@
      "content": {
       "parts": [
        {
-        "text": "The shipping fee refunded is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen [APP §1]."
+        "text": "The shipping fee refunded is INR 400.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -128,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2143,
-    "candidatesTokenCount": 48,
-    "totalTokenCount": 2191,
+    "promptTokenCount": 2140,
+    "candidatesTokenCount": 35,
+    "totalTokenCount": 2175,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2143
+      "tokenCount": 2140
      }
     ],
     "serviceTier": "standard"

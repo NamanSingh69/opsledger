@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:22:37+00:00",
+ "recorded_at": "2026-12-30T16:30:12+00:00",
  "fingerprint": "2871266e5fc5295d",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1017"
          },
-         "id": "call_11967244315897003891"
+         "id": "call_4842664850216011930"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "cancel",
-          "order_id": "OL-1017"
+          "order_id": "OL-1017",
+          "reason": "cancel"
          },
-         "id": "call_11967244315897002186"
+         "id": "call_4842664850216010205"
         }
        }
       ],
@@ -60,7 +60,7 @@
           "reason": "cancel",
           "order_id": "OL-1017"
          },
-         "id": "call_10343541323069078008"
+         "id": "call_2416575921957986806"
         }
        }
       ],
@@ -90,7 +90,10 @@
      "content": {
       "parts": [
        {
-        "text": "The order is eligible for cancellation and a full refund of INR 18,700.00 (item price INR 18,000.00 and shipping fee INR 700.00) with no restocking fee [SHP §3]. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
+        "text": "Order OL-1017 is in transit [SHP §3]. Since it has not been delivered yet, the shipment can be cancelled, and the item price of INR 18,000.00 and the shipping fee of INR 700.00"
+       },
+       {
+        "text": " are refunded in full, totalling INR 18,700.00 with no restocking fee [SHP §3]. \n\nI have prepared the cancellation and refund. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -101,8 +104,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1516,
-    "candidatesTokenCount": 79,
-    "totalTokenCount": 1595,
+    "candidatesTokenCount": 109,
+    "totalTokenCount": 1625,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -121,9 +124,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "payment provider failure"
+          "query": "payment provider key closed retry escalation"
          },
-         "id": "call_13772214050400110998"
+         "id": "call_11099316119843682365"
         }
        }
       ],
@@ -135,13 +138,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1720,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1738,
+    "promptTokenCount": 1760,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 1781,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1720
+      "tokenCount": 1760
      }
     ],
     "serviceTier": "standard"
@@ -153,7 +156,7 @@
      "content": {
       "parts": [
        {
-        "text": "No, the money is not on its way. The refund failed because there was no answer from the payment provider [OUT §2]. The shipment has been put back into transit, the refund was undone, and Ticket 1 has been opened with the Operations team [OUT §2]."
+        "text": "The refund could not be finished because the payment provider did not answer after three attempts, and the key closed [OUT §2]. No money was sent [OUT §2]. The shipment was stopped, then restored and is moving again [OUT §2]. A ticket was opened with the Operations team [OUT §2]."
        }
       ],
       "role": "model"
@@ -163,13 +166,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2038,
-    "candidatesTokenCount": 57,
-    "totalTokenCount": 2095,
+    "promptTokenCount": 2094,
+    "candidatesTokenCount": 64,
+    "totalTokenCount": 2158,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2038
+      "tokenCount": 2094
      }
     ],
     "serviceTier": "standard"

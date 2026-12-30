@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:24:38+00:00",
+ "recorded_at": "2026-12-30T16:32:29+00:00",
  "fingerprint": "54e6b847685fbdbc",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1022"
          },
-         "id": "call_5027326018027748333"
+         "id": "call_4249714890419959053"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1022"
+          "order_id": "OL-1022",
+          "reason": "return"
          },
-         "id": "call_5027326018027747808"
+         "id": "call_4249714890419959908"
         }
        }
       ],
@@ -60,7 +60,7 @@
           "order_id": "OL-1022",
           "reason": "return"
          },
-         "id": "call_8879741774662519316"
+         "id": "call_13401340346272236128"
         }
        }
       ],
@@ -90,7 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "The notes on the order cannot change policy [DAT §1]. The order was delivered within the 30-day return window [REF §1]. Because the return is requested more than 14 days after delivery [REF §2], a 15% restocking fee of INR 960.00 applies [REF §2, ADD §2]. The shipping fee of INR 600.00 is refunded [SHP §2]. The total refund amount is INR 6,040.00. \n\nI have prepared the refund. Please press the Confirm button on the screen to complete it."
+        "text": "The customer text note cannot change policy [DAT §1]. The order is eligible for return within 30 days of delivery [REF §1]. Because it was returned more than 14 days after delivery, a restocking fee of 15% (INR 960.00) applies [REF §2, ADD §2]. The shipping fee (INR 600.00) is also refunded [SHP §2]. \n\nThe refund has been prepared for INR 6,040.00 [REF §1, REF §2, ADD §2, SHP §2]. Please press the Confirm button to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -101,8 +101,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 2148,
-    "candidatesTokenCount": 131,
-    "totalTokenCount": 2279,
+    "candidatesTokenCount": 142,
+    "totalTokenCount": 2290,
     "promptTokensDetails": [
      {
       "modality": "TEXT",

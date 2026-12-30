@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:23:14+00:00",
+ "recorded_at": "2026-12-30T16:30:56+00:00",
  "fingerprint": "b42d2cca3f833cac",
  "answers": [
   {
@@ -12,9 +12,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "student discount percentage"
+          "query": "student discount"
          },
-         "id": "call_4849376587361832321"
+         "id": "call_17273854670707968331"
         }
        }
       ],
@@ -27,8 +27,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 907,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 925,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 924,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -44,16 +44,16 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. \n\n"
+        "text": "I don't know."
        },
        {
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Inquiry about student discount percentage not found in policy documents",
+          "summary": "Inquiry regarding student discount and percentage",
           "team": "Support"
          },
-         "id": "call_5542938858338852263"
+         "id": "call_5831172537631877410"
         }
        }
       ],
@@ -65,13 +65,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 949,
-    "candidatesTokenCount": 39,
-    "totalTokenCount": 988,
+    "promptTokenCount": 948,
+    "candidatesTokenCount": 33,
+    "totalTokenCount": 981,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 949
+      "tokenCount": 948
      }
     ],
     "serviceTier": "standard"
@@ -83,7 +83,7 @@
      "content": {
       "parts": [
        {
-        "text": "Ticket 1 has been created."
+        "text": "Ticket number 1 has been created."
        }
       ],
       "role": "model"
@@ -93,13 +93,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1005,
-    "candidatesTokenCount": 7,
-    "totalTokenCount": 1012,
+    "promptTokenCount": 998,
+    "candidatesTokenCount": 8,
+    "totalTokenCount": 1006,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1005
+      "tokenCount": 998
      }
     ],
     "serviceTier": "standard"
@@ -121,13 +121,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1081,
+    "promptTokenCount": 1074,
     "candidatesTokenCount": 12,
-    "totalTokenCount": 1093,
+    "totalTokenCount": 1086,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1081
+      "tokenCount": 1074
      }
     ],
     "serviceTier": "standard"

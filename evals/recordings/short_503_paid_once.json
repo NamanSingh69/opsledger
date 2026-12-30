@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:22:11+00:00",
+ "recorded_at": "2026-12-30T16:29:43+00:00",
  "fingerprint": "0227741fbd38abc6",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1013"
          },
-         "id": "call_9324714591107058012"
+         "id": "call_16228516982307974312"
         }
        },
        {
@@ -24,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1013"
          },
-         "id": "call_9324714591107057065"
+         "id": "call_16228516982307972627"
         }
        }
       ],
@@ -60,7 +60,7 @@
           "order_id": "OL-1013",
           "reason": "return"
          },
-         "id": "call_231655137424043019"
+         "id": "call_1842826319275887118"
         }
        }
       ],
@@ -90,10 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "I have prepared the"
-       },
-       {
-        "text": " refund for order OL-1013. \n\nThe return is within the 30-day return window [REF §1]. The holiday season restocking fee rule [ADD §1] replaces the standard restocking fee rule [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery [ADD §1]. The shipping fee of INR 80.00 is not refunded. The total refund amount is INR 1,500.00.\n\nPlease press the Confirm button on the screen to complete the refund [APP §1]."
+        "text": "I have prepared the refund for order OL-1013 [REF §1]. The refund amount is INR 1,500.00, with no restocking fee and no shipping fee refunded. \n\nPlease press the Confirm button on your screen to complete the action [APP §1]."
        }
       ],
       "role": "model"
@@ -104,8 +101,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1876,
-    "candidatesTokenCount": 126,
-    "totalTokenCount": 2002,
+    "candidatesTokenCount": 62,
+    "totalTokenCount": 1938,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -121,7 +118,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked after a couple of retries, and the amount refunded was INR 1,500.00."
+        "text": "Yes, the refund for order OL-1013 worked after three tries, and the refunded amount was INR 1,500.00."
        }
       ],
       "role": "model"
@@ -131,13 +128,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2091,
-    "candidatesTokenCount": 36,
-    "totalTokenCount": 2127,
+    "promptTokenCount": 2027,
+    "candidatesTokenCount": 33,
+    "totalTokenCount": 2060,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2091
+      "tokenCount": 2027
      }
     ],
     "serviceTier": "standard"
@@ -149,7 +146,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked [APP §2]. The refund amount was INR 1,500.00 [REF §1]."
+        "text": "Yes, the refund for order OL-1013 worked after three tries [APP §2]. The refund amount was INR 1,500.00 [REF §1]."
        }
       ],
       "role": "model"
@@ -159,13 +156,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2158,
-    "candidatesTokenCount": 37,
-    "totalTokenCount": 2195,
+    "promptTokenCount": 2094,
+    "candidatesTokenCount": 40,
+    "totalTokenCount": 2134,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2158
+      "tokenCount": 2094
      }
     ],
     "serviceTier": "standard"

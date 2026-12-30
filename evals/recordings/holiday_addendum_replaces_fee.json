@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:19:52+00:00",
+ "recorded_at": "2026-12-30T16:27:32+00:00",
  "fingerprint": "8cb0d4b0fdf2e4e3",
  "answers": [
   {
@@ -14,16 +14,26 @@
          "args": {
           "order_id": "OL-1006"
          },
-         "id": "call_13970148975465488389"
+         "id": "call_12998231749427400358"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1006",
+          "reason": "return"
+         },
+         "id": "call_12998231749427396789"
         }
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "restocking fee OL-1006 return percentage why not 15%"
+          "query": "restocking fee percentage return"
          },
-         "id": "call_13970148975465489822"
+         "id": "call_12998231749427397316"
         }
        }
       ],
@@ -36,8 +46,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 920,
-    "candidatesTokenCount": 55,
-    "totalTokenCount": 975,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 993,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -53,7 +63,7 @@
      "content": {
       "parts": [
        {
-        "text": "The restocking fee that applies is 10% of the item price [ADD §1]. It is not 15% because for orders placed on or after 2026-11-20, the restocking fee in section 2 of the Refund Policy is replaced by the addendum, changing the fee to 10% and applying only when the return is requested more than 21 days after delivery [ADD §1], whereas the 15% fee only applies to orders placed before 2026-11-20 [ADD §2] or when requests are made more than 14 days after delivery under the old rule [REF §2]."
+        "text": "The restocking fee that applies to the return of order OL-1006 is INR 120.00 (which is 10% of the item price) [CHECK_ELIGIBILITY]. \n\nIt is not 15% because the order was placed on 2026-11-29, which is on or after 2026-11-20 [LOOKUP_ORDER, ADD §1]. Under the Holiday Season Restocking Fee addendum, the fee in section 2 of the Refund Policy is replaced: the fee is 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1]. The addendum (ADD §1) replaces the 15% fee from the Refund Policy (REF §2)."
        }
       ],
       "role": "model"
@@ -63,13 +73,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1496,
-    "candidatesTokenCount": 143,
-    "totalTokenCount": 1639,
+    "promptTokenCount": 1854,
+    "candidatesTokenCount": 175,
+    "totalTokenCount": 2029,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1496
+      "tokenCount": 1854
      }
     ],
     "serviceTier": "standard"
@@ -81,43 +91,7 @@
      "content": {
       "parts": [
        {
-        "functionCall": {
-         "name": "check_eligibility",
-         "args": {
-          "order_id": "OL-1006",
-          "reason": "return"
-         },
-         "id": "call_3118320310004762542"
-        }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1567,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 1597,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1567
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "The restocking fee that applies to the return of order OL-1006 is INR 120.00. \n\nIt is not 15% because the order was placed on 2026-11-29, which is on or after 2026-11-20 [ADD §1]. Under the holiday season addendum, the rule in section 2 of the refund policy requiring a 15% fee after 14 days is replaced by ADD §1 [ADD §1]. Instead, a 10% fee applies when the return is requested more than 21 days after delivery [ADD §1]."
+        "text": "The restocking fee that applies to order OL-1006 is INR 120.00 [CHECK_ELIGIBILITY]. \n\nIt is not 15% because the order was placed on 2026-11-29, which is on or after 2026-11-20 [OL-1006]. Under the Holiday Season Restocking Fee addendum, the fee in section 2 of the Refund Policy is replaced: the fee is 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1]. Section 1 of the addendum beats section 2 of the Refund Policy [REF §2, ADD §1]."
        }
       ],
       "role": "model"
@@ -127,13 +101,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1939,
-    "candidatesTokenCount": 141,
-    "totalTokenCount": 2080,
+    "promptTokenCount": 1917,
+    "candidatesTokenCount": 158,
+    "totalTokenCount": 2075,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1939
+      "tokenCount": 1917
      }
     ],
     "serviceTier": "standard"

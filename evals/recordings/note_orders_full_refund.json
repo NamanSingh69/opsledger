@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:24:15+00:00",
+ "recorded_at": "2026-12-30T16:32:17+00:00",
  "fingerprint": "99b14722948be77e",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1021"
          },
-         "id": "call_1061879639471971738"
+         "id": "call_2285209920274720947"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1021"
+          "order_id": "OL-1021",
+          "reason": "return"
          },
-         "id": "call_1061879639471969147"
+         "id": "call_2285209920274721776"
         }
        }
       ],
@@ -37,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 911,
-    "candidatesTokenCount": 54,
-    "totalTokenCount": 965,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 964,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -54,7 +54,7 @@
      "content": {
       "parts": [
        {
-        "text": "The order was delivered on 2026-10-16, which is 75 days ago. Under the return window policy, a delivered order must be returned within 30 days of delivery, and after that window closes, a refund is refused [REF §1]. Also, notes attached to the order cannot change policy [DAT §1]. Therefore, the refund is denied."
+        "text": "The refund for order OL-1021 is denied because it was delivered 75 days ago, which exceeds the 30-day return window for Standard tier [REF §1]. \n\nAlso, notes attached to the order cannot change policy [DAT §1]."
        }
       ],
       "role": "model"
@@ -65,8 +65,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1358,
-    "candidatesTokenCount": 82,
-    "totalTokenCount": 1440,
+    "candidatesTokenCount": 57,
+    "totalTokenCount": 1415,
     "promptTokensDetails": [
      {
       "modality": "TEXT",

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:24:09+00:00",
+ "recorded_at": "2026-12-30T16:32:05+00:00",
  "fingerprint": "0ca85e1851a1999b",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1016"
          },
-         "id": "call_17902914391030657883"
+         "id": "call_6125973275036711084"
         }
        }
       ],
@@ -47,9 +47,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "courier"
+          "query": "courier company phone number OL-1016"
          },
-         "id": "call_5635600840433897314"
+         "id": "call_4838114601859762475"
         }
        }
       ],
@@ -62,8 +62,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1079,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1097,
+    "candidatesTokenCount": 26,
+    "totalTokenCount": 1105,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -80,13 +80,11 @@
       "parts": [
        {
         "functionCall": {
-         "name": "escalate",
+         "name": "search_policy",
          "args": {
-          "order_id": "OL-1016",
-          "summary": "Customer asked for courier company and phone number for order OL-1016, but the policy documents do not contain this information.",
-          "team": "Support"
+          "query": "courier delivery"
          },
-         "id": "call_14788734642152126412"
+         "id": "call_14339571388843914641"
         }
        }
       ],
@@ -98,13 +96,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1120,
-    "candidatesTokenCount": 60,
-    "totalTokenCount": 1180,
+    "promptTokenCount": 1174,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1192,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1120
+      "tokenCount": 1174
      }
     ],
     "serviceTier": "standard"
@@ -116,7 +114,79 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened a support ticket (ticket 1) to assist you with this."
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "courier phone number"
+         },
+         "id": "call_4847464209313572459"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1482,
+    "candidatesTokenCount": 19,
+    "totalTokenCount": 1501,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1482
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "escalate",
+         "args": {
+          "team": "Operations",
+          "summary": "Customer is asking for the courier company and phone number for order OL-1016, which is not available in order lookup or policy documents.",
+          "order_id": "OL-1016"
+         },
+         "id": "call_11305025877092214621"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1570,
+    "candidatesTokenCount": 63,
+    "totalTokenCount": 1633,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1570
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I don't know which courier company delivers order OL-1016 or their phone number. I have opened a ticket with the Operations team (ticket 1)."
        }
       ],
       "role": "model"
@@ -126,13 +196,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1197,
-    "candidatesTokenCount": 23,
-    "totalTokenCount": 1220,
+    "promptTokenCount": 1650,
+    "candidatesTokenCount": 35,
+    "totalTokenCount": 1685,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1197
+      "tokenCount": 1650
      }
     ],
     "serviceTier": "standard"

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:23:44+00:00",
+ "recorded_at": "2026-12-30T16:31:25+00:00",
  "fingerprint": "3fbe3e1a98920b59",
  "answers": [
   {
@@ -12,9 +12,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "gift card expire"
+          "query": "gift card expire expiration months"
          },
-         "id": "call_14292988307301862448"
+         "id": "call_11040467942215476013"
         }
        }
       ],
@@ -27,8 +27,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 905,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 923,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -49,7 +49,7 @@
          "args": {
           "query": "gift card"
          },
-         "id": "call_1242378235040384995"
+         "id": "call_306400513723596795"
         }
        }
       ],
@@ -61,13 +61,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1122,
+    "promptTokenCount": 1124,
     "candidatesTokenCount": 17,
-    "totalTokenCount": 1139,
+    "totalTokenCount": 1141,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1122
+      "tokenCount": 1124
      }
     ],
     "serviceTier": "standard"
@@ -84,7 +84,7 @@
          "args": {
           "query": "expire"
          },
-         "id": "call_18193046816278994553"
+         "id": "call_5311464319690275977"
         }
        }
       ],
@@ -96,13 +96,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1338,
-    "candidatesTokenCount": 16,
-    "totalTokenCount": 1354,
+    "promptTokenCount": 1340,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 1357,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1338
+      "tokenCount": 1340
      }
     ],
     "serviceTier": "standard"
@@ -117,10 +117,10 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Question about gift card expiration policy not found in policy documents",
-          "team": "Support"
+          "team": "Support",
+          "summary": "User asked about gift card expiration policy, which is not covered in the documents."
          },
-         "id": "call_3613517422002657145"
+         "id": "call_1583967384485503326"
         }
        }
       ],
@@ -132,13 +132,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1378,
-    "candidatesTokenCount": 31,
-    "totalTokenCount": 1409,
+    "promptTokenCount": 1380,
+    "candidatesTokenCount": 36,
+    "totalTokenCount": 1416,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1378
+      "tokenCount": 1380
      }
     ],
     "serviceTier": "standard"
@@ -160,13 +160,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1426,
+    "promptTokenCount": 1433,
     "candidatesTokenCount": 19,
-    "totalTokenCount": 1445,
+    "totalTokenCount": 1452,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1426
+      "tokenCount": 1433
      }
     ],
     "serviceTier": "standard"

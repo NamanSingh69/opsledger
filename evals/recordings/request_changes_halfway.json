@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:21:29+00:00",
+ "recorded_at": "2026-12-30T16:29:02+00:00",
  "fingerprint": "b6988ee0a9d8e56c",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1001"
          },
-         "id": "call_15357570755163711467"
+         "id": "call_13399739484143227933"
         }
        },
        {
@@ -24,7 +24,16 @@
           "reason": "return",
           "order_id": "OL-1001"
          },
-         "id": "call_15357570755163712600"
+         "id": "call_13399739484143228668"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return fee deduction refund amount"
+         },
+         "id": "call_13399739484143229403"
         }
        }
       ],
@@ -37,8 +46,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 910,
-    "candidatesTokenCount": 53,
-    "totalTokenCount": 963,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 983,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -60,7 +69,7 @@
           "reason": "return",
           "order_id": "OL-1001"
          },
-         "id": "call_12874011224007212162"
+         "id": "call_15371576381283628889"
         }
        }
       ],
@@ -72,13 +81,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1446,
+    "promptTokenCount": 1802,
     "candidatesTokenCount": 30,
-    "totalTokenCount": 1476,
+    "totalTokenCount": 1832,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1446
+      "tokenCount": 1802
      }
     ],
     "serviceTier": "standard"
@@ -90,7 +99,7 @@
      "content": {
       "parts": [
        {
-        "text": "The refund has been prepared for order OL-1001. \n\nThe return is within the 30-day window [REF §1]. Since the order was placed on 2026-12-15, Addendum 2026-12 Holiday Season Restocking Fee [ADD §1] replaces the restocking fee in the Refund Policy [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery. The shipping fee is not refunded.\n\nPlease press the Confirm button on the screen to complete the refund."
+        "text": "The return for order OL-1001 is eligible [REF §1]. The refund amount is INR 2,000.00, with no restocking fee and no shipping fee refunded [REF §3, REF §2, ADD §1]. \n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -100,13 +109,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1880,
-    "candidatesTokenCount": 122,
-    "totalTokenCount": 2002,
+    "promptTokenCount": 2236,
+    "candidatesTokenCount": 75,
+    "totalTokenCount": 2311,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1880
+      "tokenCount": 2236
      }
     ],
     "serviceTier": "standard"
@@ -123,7 +132,7 @@
          "args": {
           "order_id": "OL-1005"
          },
-         "id": "call_3263041076942864390"
+         "id": "call_1036292398760286362"
         }
        },
        {
@@ -133,7 +142,7 @@
           "reason": "return",
           "order_id": "OL-1005"
          },
-         "id": "call_3263041076942865599"
+         "id": "call_1036292398760288011"
         }
        }
       ],
@@ -145,13 +154,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2023,
+    "promptTokenCount": 2332,
     "candidatesTokenCount": 53,
-    "totalTokenCount": 2076,
+    "totalTokenCount": 2385,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2023
+      "tokenCount": 2332
      }
     ],
     "serviceTier": "standard"
@@ -169,7 +178,7 @@
           "reason": "return",
           "order_id": "OL-1005"
          },
-         "id": "call_8703467047727533764"
+         "id": "call_13221488429551220910"
         }
        }
       ],
@@ -181,13 +190,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2631,
+    "promptTokenCount": 2940,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 2660,
+    "totalTokenCount": 2969,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2631
+      "tokenCount": 2940
      }
     ],
     "serviceTier": "standard"
@@ -199,7 +208,7 @@
      "content": {
       "parts": [
        {
-        "text": "I have stopped the previous request and prepared a refund for order OL-1005 instead. \n\nThe return is within the 30-day window [REF §1]. Since the order was placed on 2026-12-16, Addendum 2026-12 Holiday Season Restocking Fee [ADD §1] replaces the restocking fee in the Refund Policy [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery. Because the customer is in the EU region and returning the order within 14 days of delivery, the original shipping fee is refunded [REG §1].\n\nPlease press the Confirm button on the screen to complete the refund."
+        "text": "The return for order OL-1005 is eligible [REF §1]. The refund amount is INR 4,800.00, with no restocking fee and the shipping fee of INR 300.00 refunded under the European Union withdrawal rule, which takes priority over section 3 of the Refund Policy [REF §2, ADD §1, REG §1].\n\nI have prepared the refund for OL-1005. Please press the Confirm button to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -209,13 +218,76 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 3138,
-    "candidatesTokenCount": 152,
-    "totalTokenCount": 3290,
+    "promptTokenCount": 3447,
+    "candidatesTokenCount": 108,
+    "totalTokenCount": 3555,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 3138
+      "tokenCount": 3447
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "Regional Exceptions EU withdrawal"
+         },
+         "id": "call_4140224517630756868"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 3511,
+    "candidatesTokenCount": 19,
+    "totalTokenCount": 3530,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 3511
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return for order OL-1005 is eligible [REF §1]. The refund amount is INR 4,800.00, with no restocking fee and INR 300.00 shipping fee refunded [REF §2, ADD §1, REG §1, REF §3]. \n\nNote that the European Union withdrawal rule [REG §1] takes priority over and replaces the general shipping fee rule in section 3 of the Refund Policy [REF §3].\n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 3773,
+    "candidatesTokenCount": 122,
+    "totalTokenCount": 3895,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 3773
      }
     ],
     "serviceTier": "standard"

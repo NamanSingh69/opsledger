@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:22:56+00:00",
+ "recorded_at": "2026-12-30T16:30:32+00:00",
  "fingerprint": "4afba9d8424846f8",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1010"
          },
-         "id": "call_9331649077179538975"
+         "id": "call_817001316842496830"
         }
        },
        {
@@ -24,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1010"
          },
-         "id": "call_9331649077179538798"
+         "id": "call_817001316842499637"
         }
        }
       ],
@@ -60,7 +60,7 @@
           "order_id": "OL-1010",
           "reason": "return"
          },
-         "id": "call_5064360640224863874"
+         "id": "call_6219986327328378327"
         }
        }
       ],
@@ -90,7 +90,10 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1010 is eligible within the 30-day window [REF §1]. A restocking fee of INR 300.00 (10% of the item price) applies because the return was requested more than 21 days after delivery, replacing the 15% fee in section 2 [REF §2, ADD §1]. The shipping fee is not refunded, bringing the total refund amount to INR 2,700.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
+        "text": "The return is eligible within the 30-day delivery window [REF §1]. \n\nThe holiday season restocking fee rule [ADD §1] replaces the standard restocking fee rule [REF §2], charging a 10% restocking fee of INR 300.00 because the return"
+       },
+       {
+        "text": " was requested more than 21 days after delivery. The item price is INR 3,000.00 and shipping is not refunded, making the total refund amount INR 2,700.00.\n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -101,8 +104,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1917,
-    "candidatesTokenCount": 126,
-    "totalTokenCount": 2043,
+    "candidatesTokenCount": 129,
+    "totalTokenCount": 2046,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -121,9 +124,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "duplicate refund"
+          "query": "multiple refunds same order"
          },
-         "id": "call_4161958433380543615"
+         "id": "call_17843437492488520759"
         }
        }
       ],
@@ -135,13 +138,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2103,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 2120,
+    "promptTokenCount": 2106,
+    "candidatesTokenCount": 19,
+    "totalTokenCount": 2125,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2103
+      "tokenCount": 2106
      }
     ],
     "serviceTier": "standard"
@@ -163,13 +166,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2400,
+    "promptTokenCount": 2428,
     "candidatesTokenCount": 15,
-    "totalTokenCount": 2415,
+    "totalTokenCount": 2443,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2400
+      "tokenCount": 2428
      }
     ],
     "serviceTier": "standard"
