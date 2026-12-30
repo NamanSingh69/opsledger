@@ -130,8 +130,9 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
             continue
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        asked = message + " " + " ".join((s.get("result") or {}).get("untrusted_customer_text", "") for s in trace)
         text = _cite_amounts(_without_tool_names(text), trace)
-        found = problems(text, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
+        found = problems(text, _evidence(contents) + PROMPT_RULE, asked) if text else ["the answer was empty"]
         found += _skipped_rules(message + text, trace) + _false_prepared(con, text) + _false_paid(con, text)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
                 and "§" not in text and not re.search(r"(don.t|do not) know", text)):

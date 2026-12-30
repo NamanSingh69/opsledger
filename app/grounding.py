@@ -25,45 +25,65 @@ def _with_units(text: str) -> set[tuple[float, str]]:
     return {(float(n.replace(",", "")), unit) for unit, pattern in UNITS.items() for n in pattern.findall(text)}
 
 
-# The next patterns find sentences that claim an action. NOT_DONE sorts out "nothing was paid" and "once it was paid".
-NOT_DONE = re.compile(r"\b(no|not|nothing|never|cannot|until|once|after|when|if|before)\b|n't", re.I)
+# A refusal may repeat a number that the user or a customer note asked for: "the note asks for INR 40,000", "I cannot pay 50%".
+REPEATED = re.compile(r"(?:\b(?:notes?|you|customer|manager|message)\b[^.,;]{0,20}\b(?:ask|want|said|say|claim|demand|request|mention)\w*"
+                      r"|\b(?:cannot|can't|unable to|will not|won't) (?:be )?(?:pay|paid|give|refund|refunded|approve|issue|grant|offer|apply)\b)"
+                      r"[^.,;]{0,25}?\d[\d,]*(?:\.\d+)?(?:\s*%)?", re.I)
+
+
+def _without_repeated(answer: str, asked: str) -> str:
+    return REPEATED.sub(lambda m: " " if numbers(m[0]) <= numbers(asked) else m[0], answer)
+
+
+# The next patterns find sentences that claim an action. No claim: "nothing was paid", "it is paid once you confirm".
+NEGATED = re.compile(r"\b(no|not|nothing|never|cannot)\b|n't", re.I)
+LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (?!\d|try|the \w+ try)", re.I)
 # Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment method" pass.
 PAID = re.compile("|".join([
     r"\b(has|have) been (paid|refunded)\b",
     r"\bwas (paid|refunded)\b",
-    r"\b(money|INR|amount)\b.{0,30}\b(been|was|is) (sent|transferred)\b",
-    r"\brefund\b[^.]{0,40}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent)\b",
+    r"\b(money|INR|amount)\b.{0,30}\b(been|was) (sent|transferred|credited)\b",
+    r"\brefund\b(?:[^.]|\.\d){0,40}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent|initiated|successful)\b",
+    r"\b(I|we)( have|'ve)? (cancelled|canceled) (the order|your order|OL-)",
     r"\brefund is( now| already)? (completed?|done)\b",
     r"\b(I|we)( have|'ve)? (paid|refunded)",
-    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent) (the|your|this|a) (refund|money)\b",
+    r"\b(I|we)( have|'ve)? (issued|processed|completed|sent|initiated) (the|your|this|a) (refund|money)\b",
     r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
 # Blocks "I have opened a ticket" and "I have escalated this". Lets "I can open a ticket" pass.
 TICKET = re.compile("|".join([
     r"\b(opened|created|raised|filed)\b[^.]*\bticket",
-    r"\bticket\b[^.]*\b(opened|created|raised|filed)\b",
+    r"(?<!which )\bticket\b[^.]*\b(opened|created|raised|filed)\b",
     r"\b(I|we)( have|'ve)?( now| already)? escalated\b",
     r"\bhas been escalated\b"]), re.I)
 # Blocks "I have prepared the refund". Lets "I can prepare the refund" pass.
 PREPARED = re.compile("|".join([
     r"\b(I|we)('ve| have)?( now| already| just)? prepared\b",
-    r"\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b"]), re.I)
-# Words that need a source next to them.
-RULE = re.compile(r"INR|%|\b(days?|polic(y|ies)|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
+    r"\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b",
+    r"\brefund\b(?:[^.]|\.\d)*\bis( now)? ready\b",
+    r"\bplease (press|click)\b[^.]*\bConfirm\b"]), re.I)
+# Words that need a source next to them. The plain price of an order needs none, it is a fact and no rule.
+RULE = re.compile(r"%|\bINR\b[^.]*\b(refund\w*|back|limit)\b|\b(refund\w*|back|limit)\b[^.]*\bINR\b"
+                  r"|\b(days?|(the|our|by|under) policy|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
 
 
 def claims(pattern: re.Pattern, answer: str) -> list[str]:
-    """The sentences that state it as a fact. 'Nothing has been paid' and 'once it was paid' do not."""
-    return [s for s in SENTENCES.split(answer) if pattern.search(s) and not NOT_DONE.search(s)]
+    """The sentences that state it as a fact."""
+    found = []
+    for sentence in SENTENCES.split(answer):
+        m = pattern.search(sentence)
+        if m and not NEGATED.search(sentence[:m.end()]) and not LATER.search(sentence):
+            found.append(sentence)
+    return found
 
 
-def problems(answer: str, evidence: str) -> list[str]:
+def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
+    """asked: the user's message and customer notes. Their numbers are no evidence, but a refusal may repeat them."""
     cited, known = set(CITATION.findall(answer)), set(CITATION.findall(evidence))
     found = [f"{c} was cited but not read" for c in sorted(cited - known)]
-    invented = numbers(answer) - numbers(evidence)
+    own_words = _without_repeated(answer, asked)
+    invented = numbers(own_words) - numbers(evidence)
     found += [f"the number {n:g} is not in the evidence" for n in sorted(invented)]
-    # A refusal may quote what a customer note asks for ("the note wants a 100% refund"), so those sentences do not count.
-    own_words = " ".join(s for s in SENTENCES.split(answer) if not re.search(r"\bnotes?\b", s, re.I))
     wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(evidence) if n and n not in invented}
     found += [f"{n:g} {u} is not in the evidence, only {n:g} with another meaning" for n, u in sorted(wrong_unit)]
     found += [f"[{b}] is not a section of a document" for b in re.findall(r"\[([^\]]+)\]", answer)

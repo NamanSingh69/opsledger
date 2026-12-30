@@ -88,13 +88,14 @@ def play(case: dict, model) -> tuple[dict, list[str], object]:
             result = refunds.approve(con, row[0], Backends(con, chaos))
         agent.note_result(con, result)
         transcript.append({"click": value, "result": result["status"]})
-    return {"last": replies[-1], "transcript": transcript}, check(case, replies[-1], con, before), con
+    return {"last": replies[-1], "transcript": transcript}, check(case, replies, con, before), con
 
 
-def check(case: dict, last: dict, con, refunds_before: int) -> list[str]:
+def check(case: dict, replies: list[dict], con, refunds_before: int) -> list[str]:
+    last = replies[-1]
     text, failed = last["answer"].replace("’", "'"), []
-    if last["mode"] != "model":     # the fallback from code is safe, but the agent did not answer the question
-        failed.append(f"no answer from the model, mode '{last['mode']}'")
+    # The fallback from code is safe, but the agent did not answer the question. That counts for every turn.
+    failed += [f"no answer from the model, mode '{r['mode']}'" for r in replies if r["mode"] != "model"]
     for want in case.get("says", []):
         options = (want,) if isinstance(want, str) else want
         if not any(o.lower() in text.lower() for o in options):

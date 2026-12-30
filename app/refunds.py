@@ -57,9 +57,10 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
 
     log: list[str] = []
     before = con.execute("SELECT state FROM shipments WHERE order_id=?", (order_id,)).fetchone()[0]
-    stopped = False
+    touched = stopped = False
     try:
         if d.cancel_shipment:
+            touched = True      # from here on it may be stopped, even if the reply gets lost
             _retry(lambda: backends.stop_shipment(order_id), "stop shipment", log)
             stopped = True
         _retry(lambda: backends.pay(key, order_id, amount), "refund", log)
@@ -81,13 +82,14 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
             log.append(f"writing the refund: failed ({error})")
             return _unclear(con, key, order_id, log)
 
-    if stopped:
+    if touched:
         try:
             _retry(lambda: backends.restore_shipment(order_id, before), "restore shipment", log)
         except Exception:
-            return _unclear(con, key, order_id, log, "No money was sent. The shipment is still stopped.")
+            return _unclear(con, key, order_id, log, f"No money was sent. The shipment {'is' if stopped else 'may be'} still stopped.")
     ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed. " + "; ".join(log))
-    _finish(con, key, "undone", f"No money was sent.{' The shipment was stopped and is moving again.' if stopped else ''} "
+    shipment = " The shipment was stopped and is moving again." if stopped else " The shipment is in its old state." if touched else ""
+    _finish(con, key, "undone", f"No money was sent.{shipment} "
                                 f"Ticket {ticket} is with the Operations team. Steps: {'; '.join(log)}.")
     return get(con, key)
 
@@ -102,7 +104,7 @@ def recover(con: sqlite3.Connection) -> int:
     """After a crash: an action that is still 'executing' was cut off. Lock the order and tell Operations."""
     rows = con.execute("SELECT idempotency_key, order_id FROM actions WHERE status='executing'").fetchall()
     for key, order_id in rows:
-        _unclear(con, key, order_id, ["the server stopped during this refund"])
+        _unclear(con, key, order_id, ["the server stopped during this refund, so check the payment and the shipment"])
     return len(rows)
 
 

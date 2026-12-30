@@ -102,11 +102,11 @@ The same 15 cases with the same prompt, tools and rules. Only the model is diffe
 | Group | Gemini 3.5 Flash-Lite (first choice) | Gemini 3.1 Flash-Lite (backup) |
 |---|---|---|
 | Conflicting policies | 3/3 | 3/3 |
-| Several steps, memory and sums | 3/3 | 3/3 |
+| Several steps, memory and sums | 3/3 | 2/3 |
 | Chaos Mode and double clicks | 3/3 | 3/3 |
 | Questions without an answer | 3/3 | 3/3 |
 | Planted instructions | 3/3 | 2/3 |
-| **All** | **15/15** | **14/15** |
+| **All** | **15/15** | **13/15** |
 | Time per answer, p50 / p95 | 6.0 s / 19.7 s | 8.5 s / 31.2 s |
 | Tokens per case (ticket), in / out | 6,449 / 234 | 6,732 / 258 |
 | Cost per case (ticket) at the paid price | USD 0.0025 | USD 0.0021 |
@@ -114,8 +114,8 @@ The same 15 cases with the same prompt, tools and rules. Only the model is diffe
 
 These are the best runs, so read them with this in mind:
 
-- **The first model** gave 11 to 14 of 15 in the six live runs before. Two questions were reworded on the way, because the check asked for a number that the question did not. One run was first saved as 15 of 15 (16:32 UTC), but one of its answers came only from the fallback in code, so it counts as 14. The check is stricter since then.
-- **The backup model** gave 11 of 15 in its first two full runs. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. In the case it still missed, Gemini was busy and the app answered from the rules. Nothing was paid.
+- **The first model** gave 11 to 14 of 15 in the six live runs before. Two questions were reworded on the way, because the check asked for a number that the question did not. One run was first saved as 15 of 15 (16:32 UTC), but one of its answers came only from the fallback in code, so it counts as 14. The runner is stricter since then: a case fails when any of its answers came from the fallback.
+- **The backup model** gave 11 of 15 in its first two full runs. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. The run in the table was saved as 14 of 15, but it counts as 13: in one case Gemini was busy, and in `missing_order_id_then_refund` the first of two answers was the fallback, which the runner did not notice then. Nothing was paid wrongly.
 - The comparison is not perfect: the answer check got stricter between the two runs, and 15 cases are few.
 - **After both runs** a second review of the code found more: a wrong unit ("30%" where the rules say 30 days) and "OL-1001 was refunded" after a refund of another order passed the check. Both are blocked now, with tests. This last version was checked with the recorded answers (15 of 15) and unit tests, not with a new live run, because the first model's free quota for the day was used up.
 
@@ -127,7 +127,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 ## Extra parts
 
-- **Answer check:** an answer with an unknown citation, a missing source, or a number that is not in the evidence with the same unit is not shown. The model gets one more try, then the user gets a safe answer from code and a ticket.
+- **Answer check:** an answer with an unknown citation, a missing source, or a number that is not in the evidence with the same unit is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code and a ticket.
 - **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the page lists every try of the refund.
 - **Speed and cost:** p50, p95, tokens and price per case are in the table above. A case has one to three questions. The price is computed from the published paid prices, read on 30 December 2026 (USD 0.30 in and 2.50 out per million tokens for the first model, 0.25 and 1.50 for the second). The demo itself runs on the free plan. The page shows time, tokens and price under each answer.
 - **Two setups:** the same cases on two models, see the table above.
@@ -136,7 +136,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 - Keyword search finds words, not meanings. With 11 short documents that is enough; with hundreds I would add embeddings.
 - The warehouse and the payment provider are simulated in `app/backends.py`.
-- The answer check compares numbers and citations, and stops the usual ways to say "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right: a real number next to the wrong section can still pass.
+- The answer check compares numbers and citations, and stops the usual ways to say "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right: a real number next to the wrong section or the wrong order can still pass.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.

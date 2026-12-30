@@ -11,7 +11,7 @@ CREATE TABLE accounts(id TEXT PRIMARY KEY, name TEXT, tier TEXT CHECK(tier IN('S
 CREATE TABLE orders(id TEXT PRIMARY KEY, account_id TEXT REFERENCES accounts(id), item TEXT,
   item_paise INTEGER, shipping_paise INTEGER, payment_method TEXT, final_sale INTEGER DEFAULT 0,
   inspection_report INTEGER DEFAULT 0, placed_on TEXT, customer_notes TEXT DEFAULT '',
-  status TEXT CHECK(status IN('processing','in_transit','delivered','cancelled','refunded','locked')));
+  status TEXT CHECK(status IN('processing','in_transit','delivered','refunded','locked')));
 CREATE TABLE shipments(order_id TEXT PRIMARY KEY REFERENCES orders(id), speed TEXT, promised_on TEXT,
   delivered_on TEXT, state TEXT CHECK(state IN('preparing','moving','delivered','stopped')));
 -- UNIQUE(order_id) is the last line of defence: the database itself refuses a second refund.
