@@ -5,12 +5,17 @@ from pathlib import Path
 
 K1, B = 1.5, 0.75
 STOP = set("a an the is are was be of to in on for and or it its i my me you your we our do does can what when how "
-           "which who if not no with at by this that from there will would should get have has".split())
+           "which who if not no with at by this that from there will would should get have has too many much something another happens".split())
+
+# Everyday words of customers -> the words of the policies. Short on purpose: BM25 only finds words that are there.
+SAME = {"often": "repeated", "friend": "person", "someone": "person", "send": "return", "broken": "defect", "faulty": "defect", "damaged": "defect",
+        "germany": "eu", "france": "eu", "spain": "eu", "italy": "eu", "money": "refund", "long": "days"}
 
 
 def _words(text: str) -> list[str]:
-    words = [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
-    return [re.sub(r"(ing|ed|es|s)$", "", w) if len(w) > 4 else w for w in words]
+    words = [SAME.get(w, w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
+    # "confirms", "confirmed" and "confirmation" become the same word.
+    return [re.sub(r"(ations?|ing|ed|es|s|e)$", "", w) if len(w) > 4 else w for w in words]
 
 
 def _load() -> dict[str, dict]:

@@ -208,3 +208,12 @@ def test_right_answers_about_a_decision_are_shown(con, right):
 def test_a_searched_question_needs_a_source_or_an_honest_no(con):
     made_up = "You keep your loyalty points after a return."
     assert agent.reply(con, "Do I keep my points?", model(("search_policy", {"query": "loyalty points"}), made_up, made_up))["mode"] == "safe answer"
+
+
+@pytest.mark.parametrize("query, section", [("who confirms a refund", "APP §1"), ("return from Germany shipping fee", "REG §1"),
+                                            ("pay refund to a friend's account", "PAY §1"), ("my item is broken", "WAR §1"),
+                                            ("when does the money arrive", "PAY §2"), ("is there a student discount", None)])
+def test_search_understands_everyday_words(query, section):
+    from app.search import search
+    found = [h["id"] for h in search(query)]
+    assert section in found if section else not found
