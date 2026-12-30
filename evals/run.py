@@ -92,8 +92,8 @@ def play(case: dict, model) -> tuple[dict, list[str], object]:
 
 def check(case: dict, last: dict, con, refunds_before: int) -> list[str]:
     text, failed = last["answer"].replace("’", "'"), []
-    if last["mode"] == "rules only":
-        failed.append("the model did not answer")
+    if last["mode"] != "model":     # the fallback from code is safe, but the agent did not answer the question
+        failed.append(f"no answer from the model, mode '{last['mode']}'")
     for want in case.get("says", []):
         options = (want,) if isinstance(want, str) else want
         if not any(o.lower() in text.lower() for o in options):
