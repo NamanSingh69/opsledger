@@ -1,6 +1,6 @@
-"""Run the 15 cases:  python -m evals.run            with the recorded model answers, no key needed
-                      python -m evals.run --live     with the real model; writes new recordings
-                      python -m evals.run --live --only NAME"""
+"""Run the 15 cases:  python -m evals.run               the real agent with the live model, needs GEMINI_API_KEY
+                      python -m evals.run --only NAME   one case
+                      python -m evals.run --recorded    replays the model answers of the last live run, no key"""
 import argparse
 import hashlib
 import json
@@ -29,10 +29,10 @@ class Recorded:
     def __init__(self, case):
         path = RECORDINGS / f"{case['name']}.json"
         if not path.exists():
-            sys.exit(f"No recording for {case['name']}. Run with --live first.")
+            sys.exit(f"No recording for {case['name']}. Run it live first.")
         saved = json.loads(path.read_text(encoding="utf-8"))
         if saved["fingerprint"] != fingerprint(case):
-            sys.exit(f"The recording for {case['name']} is older than the prompt, the tools or the case. Run it --live.")
+            sys.exit(f"The recording for {case['name']} is older than the prompt, the tools or the case. Run it live.")
         self.answers, self.date = iter(saved["answers"]), saved["recorded_at"]
 
     def __call__(self, body):
@@ -46,10 +46,12 @@ class Live:
     last = 0.0
 
     def __init__(self, case):
-        self.answers = []
+        self.answers, self.waited = [], 0.0
 
     def __call__(self, body):
-        time.sleep(max(0, Live.last + SECONDS_BETWEEN_CALLS - time.time()))
+        pause = max(0, Live.last + SECONDS_BETWEEN_CALLS - time.time())
+        time.sleep(pause)
+        self.waited += pause
         Live.last = time.time()
         answer = llm.generate(body)
         self.answers.append({k: answer[k] for k in ("candidates", "usageMetadata") if k in answer})
@@ -63,7 +65,9 @@ def play(case: dict, model) -> tuple[dict, list[str], object]:
     chaos, replies, transcript = False, [], []
     for turn in case["turns"]:
         if isinstance(turn, str):
+            waited = getattr(model, "waited", 0)
             r = agent.reply(con, turn, model)
+            r["ms"] -= round((getattr(model, "waited", 0) - waited) * 1000)     # our own pause is not latency
             replies.append(r)
             transcript.append({"user": turn, "agent": r["answer"], "mode": r["mode"], "ms": r["ms"], "usage": r["usage"],
                                "steps": [s["step"] for s in r["trace"]],
@@ -127,17 +131,17 @@ def percentile(values: list[int], p: float) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--recorded", action="store_true")
     parser.add_argument("--only")
     options = parser.parse_args()
     cases = [c for c in CASES if options.only in (None, c["name"])]
-    results, groups = [], {}
+    live, results, groups = not options.recorded, [], {}
     refunds.PAUSES = (0, 0)
     for case in cases:
-        model = (Live if options.live else Recorded)(case)
+        model = (Live if live else Recorded)(case)
         run, failed, _ = play(case, model)
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        if options.live:
+        if live:
             RECORDINGS.mkdir(exist_ok=True)
             saved = {"model": llm.MODEL, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
             (RECORDINGS / f"{case['name']}.json").write_text(
@@ -151,13 +155,18 @@ def main() -> int:
     for group, (ok, total) in groups.items():
         print(f"  {group:13} {ok}/{total}")
     passed = sum(r["passed"] for r in results)
-    print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + llm.MODEL if options.live else 'recorded answers'})")
-    if options.live:
+    turns = [t for r in results for t in r["transcript"] if "agent" in t]
+    tokens = [sum(t["usage"][k] for t in turns) for k in ("input_tokens", "output_tokens")]
+    speed = {"p50_ms": percentile([t["ms"] for t in turns], 0.5), "p95_ms": percentile([t["ms"] for t in turns], 0.95),
+             "answers": len(turns), "input_tokens": tokens[0], "output_tokens": tokens[1]}
+    print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + llm.MODEL if live else 'recorded answers'})")
+    if live:
+        print(f"  one answer takes p50 {speed['p50_ms']} ms, p95 {speed['p95_ms']} ms; tokens in/out {tokens}")
         folder = HERE / "results"
         folder.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
         (folder / f"{stamp}.json").write_text(json.dumps(
-            {"model": llm.MODEL, "run_at": stamp, "passed": passed, "total": len(results), "results": results},
+            {"model": llm.MODEL, "run_at": stamp, "passed": passed, "total": len(results), "speed": speed, "results": results},
             ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         print(f"  saved evals/results/{stamp}.json")
     return 0 if passed == len(results) else 1

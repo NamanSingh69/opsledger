@@ -24,7 +24,7 @@ class Decision:
 
 
 def rupees(paise: int) -> str:
-    return f"INR {paise / 100:,.2f}"
+    return f"INR {paise / 100:,.2f}" if paise else "none"
 
 
 def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | None:
