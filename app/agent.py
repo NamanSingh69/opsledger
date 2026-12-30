@@ -60,6 +60,12 @@ def note(con: sqlite3.Connection, text: str) -> None:
     remember(con, {"role": "user", "parts": [{"text": f"[app event] {text}"}]})
 
 
+def note_result(con: sqlite3.Connection, action: dict) -> None:
+    """Tell the model how a confirmed refund ended, with the section that it can cite for it."""
+    section = {"undone": "OUT §2", "needs_review": "OUT §2"}.get(action["status"], "APP §2")
+    note(con, f"Order {action['order_id']}, refund {action['status']}. {action['result']} [{section}]")
+
+
 def _evidence(contents: list[dict]) -> str:
     """What an answer may rely on: the user's words and the tool results, but never the untrusted text."""
     parts = []
@@ -144,8 +150,10 @@ def _safe_answer(con, trace) -> str:
     """Used when the model does not get to a checked answer: only facts from code, and a ticket."""
     ticket = tools.run(con, "escalate", {"team": "Support", "summary": "The agent could not give a checked answer."})
     facts = next((_decision_text(s["result"]) for s in reversed(trace) if "outcome" in (s.get("result") or {})), "")
+    events = [p["text"] for c in history(con) for p in c["parts"] if p.get("text", "").startswith("[app event] Order")]
+    last = "The last result was: " + events[-1].removeprefix("[app event] ") if events and not facts else ""
     return (f"I don't know how to answer this safely, so I opened ticket {ticket['ticket']} with the Support team. "
-            f"{facts}").strip()
+            f"{facts}{last}").strip()
 
 
 def _decision_text(result: dict) -> str:

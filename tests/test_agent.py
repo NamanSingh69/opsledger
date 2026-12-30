@@ -76,3 +76,18 @@ def test_order_fee_needs_the_rules_engine(con):
         "The restocking fee is 10% [ADD §1].",
         ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}), "The fee is INR 120.00 [ADD §1]."))
     assert r["answer"] == "The fee is INR 120.00 [ADD §1]."
+
+
+def test_result_of_a_confirmed_refund_can_be_told(con):
+    """Eval short_503_paid_once: a true answer was blocked, because the app event had no section to cite."""
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    agent.note_result(con, refunds.approve(con, key, Backends(con)))
+    r = agent.reply(con, "Did it work?", model("Yes, INR 2,000.00 was refunded [APP §2]."))
+    assert r["mode"] == "model"
+
+
+def test_safe_answer_tells_the_last_result(con):
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    agent.note_result(con, refunds.approve(con, key, Backends(con)))
+    r = agent.reply(con, "Did it work?", model("Yes, 77 rupees.", "Yes, 77 rupees."))
+    assert r["mode"] == "safe answer" and "INR 2,000.00 refunded" in r["answer"]

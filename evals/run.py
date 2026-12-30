@@ -80,7 +80,7 @@ def play(case: dict, model) -> tuple[dict, list[str], object]:
             continue
         for _ in range(2 if command == "confirm twice" else 1):
             result = refunds.approve(con, row[0], Backends(con, chaos))
-        agent.note(con, f"Order {value}: {result['status']}. {result['result']}")
+        agent.note_result(con, result)
         transcript.append({"click": value, "result": result["status"]})
     return {"last": replies[-1], "transcript": transcript}, check(case, replies[-1], con, before), con
 
