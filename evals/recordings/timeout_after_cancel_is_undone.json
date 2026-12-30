@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:14:59+00:00",
+ "recorded_at": "2026-12-30T16:22:37+00:00",
  "fingerprint": "2871266e5fc5295d",
  "answers": [
   {
@@ -14,9 +14,8 @@
          "args": {
           "order_id": "OL-1017"
          },
-         "id": "call_15398565617588183210"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tsooXo+ZTiyzNF5r5L27U5IvegNCdx8HFV5j3x6IFNYZvut77kKg8x1mAuq8SyhqQzW0DJ4rEkeiK3Lptr470JU/y7v/++/65TR7MV0+LUPRrXGyxfGDYmmh75W/DM9+Op4WcYe8nVNdtWWg6wU6XT1+/lJKsnRakTZuIGCfkWjR/5k+gxQQ1in3XSWllVoeAsmgWDC51iR9b9Gu8="
+         "id": "call_11967244315897003891"
+        }
        },
        {
         "functionCall": {
@@ -25,7 +24,7 @@
           "reason": "cancel",
           "order_id": "OL-1017"
          },
-         "id": "call_15398565617588185497"
+         "id": "call_11967244315897002186"
         }
        }
       ],
@@ -58,12 +57,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1017",
-          "reason": "cancel"
+          "reason": "cancel",
+          "order_id": "OL-1017"
          },
-         "id": "call_399393564489509990"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uCgGS8ZBLhuRiLbDMVB6FKFaqEop9G5d/Gj/fNfiORp9GVRlEXLDtWWfm969YwS+Y9VQywV/sujdDGvZTKDnm0RlbdymteVdipdFqLgzFHoTyTvMWyUGZMRbcXxr4p1BME8JBxHBtEtGHiyxbquJtelaKoa6BIMCr1mr89HfNCVpLG4GLoo3cttEropfXK+Xh0vH+6CBkEuCSmMh0="
+         "id": "call_10343541323069078008"
+        }
        }
       ],
       "role": "model"
@@ -74,13 +72,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1252,
+    "promptTokenCount": 1255,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1281,
+    "totalTokenCount": 1284,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1252
+      "tokenCount": 1255
      }
     ],
     "serviceTier": "standard"
@@ -92,8 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "I have prepared the cancellation and refund for order OL-1017 [SHP §3]. The refund amount is INR 18,700.00, which includes the item price of INR 18,000.00 and the shipping fee of INR 700.00, with no restocking fee [SHP §3]. \n\nPlease press the Confirm button on the screen to complete the action [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3tOm2JvxZvdz6JDmLD0Eyb0TDxGyclG8O72F3apPhKRQ0EPl8iykxtFq34iiNwpKsyRl2QWQJDZRpDzkQjnAEl1DduZ1I5ViYlnrCwWX8GpTvp0VduN30qtEXTUSUbkncyRwGyTPLazzfaRovV1wcV+/I5Xv5usS5LZz4935OLBuK7QAefI/SQ4bCcpV/fSYNYxEsWVsAm9Ibd14K8="
+        "text": "The order is eligible for cancellation and a full refund of INR 18,700.00 (item price INR 18,000.00 and shipping fee INR 700.00) with no restocking fee [SHP §3]. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -103,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1513,
-    "candidatesTokenCount": 97,
-    "totalTokenCount": 1610,
+    "promptTokenCount": 1516,
+    "candidatesTokenCount": 79,
+    "totalTokenCount": 1595,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1513
+      "tokenCount": 1516
      }
     ],
     "serviceTier": "standard"
@@ -124,11 +121,10 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "payment failure retry escalation"
+          "query": "payment provider failure"
          },
-         "id": "call_4553374577280416221"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3vrh2MvZxcTFGTzbbHAM/mjj7GhoEDZbxEJYJI4UcXaiFlKcHq/Bz8Kb1bdApKcF1mN01F21vGqQBU8OHyEyfiE6YVy/RI5/bXFyib7Z3bHk8qV15K99bYspFCQ5ZXZ2NgVWV+eDsrXghpA2+tP6jg2S2k3mdcABB9rcQtyTSnlT2kGSq9ts5YpYOGRW1E1Mg0aFqMr3x9+Sa6d8Jk="
+         "id": "call_13772214050400110998"
+        }
        }
       ],
       "role": "model"
@@ -139,13 +135,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1735,
-    "candidatesTokenCount": 19,
-    "totalTokenCount": 1754,
+    "promptTokenCount": 1720,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1738,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1735
+      "tokenCount": 1720
      }
     ],
     "serviceTier": "standard"
@@ -157,44 +153,7 @@
      "content": {
       "parts": [
        {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "refund failure escalation ticket operations"
-         },
-         "id": "call_8522846257937309528"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uB/airFxY+zbTwzPmbQTiglbqPUGO8XD3RxOrJuZfe+7l/EQPY6ShEO9MeT6s1OBZuUuxzhZLAO+WmA73Oiw6SOWX8Oii2jZlVAVFY/amXz6LBo2K2P9cx4r8GmgQa09Koh5pO2B/KSxUaGaTM5IH7MZgcy3Wz4+3RbLBS6McvLTU88IY5oCmYxKXhAJThtc2u+FmrwpwKwVoUDOM="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2018,
-    "candidatesTokenCount": 20,
-    "totalTokenCount": 2038,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2018
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "No, the money is not on its way. \n\nThe payment provider did not answer after three attempts, so the refund was undone [OUT §2]. The shipment was put back and is moving again [OUT §2]. Ticket 1 has been opened with the Operations team [OUT §2].",
-        "thoughtSignature": "EqQBCqEBAVjVB3uQIVdUbXxF6QzBtBS1aPn5/OSlbEca15CDL3ILQg1ELWMafHXkxOQdyqLh6ALk+CSlMWd9JAVAIS5c5d8IcAnitdvH+GJQQB7TWSrJzBLF5cfuEUJKtMFFpqb3/d5Rhbwo4vsrucz35W/jVMNMDsqdZjz/23wsxoG+0QoQVuajH/Z/1ktCD9s1N58ByzjZewt8tOPBY+yDxU7v+Ko="
+        "text": "No, the money is not on its way. The refund failed because there was no answer from the payment provider [OUT §2]. The shipment has been put back into transit, the refund was undone, and Ticket 1 has been opened with the Operations team [OUT §2]."
        }
       ],
       "role": "model"
@@ -204,13 +163,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2331,
-    "candidatesTokenCount": 61,
-    "totalTokenCount": 2392,
+    "promptTokenCount": 2038,
+    "candidatesTokenCount": 57,
+    "totalTokenCount": 2095,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2331
+      "tokenCount": 2038
      }
     ],
     "serviceTier": "standard"

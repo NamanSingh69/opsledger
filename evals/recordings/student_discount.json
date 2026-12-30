@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:15:56+00:00",
+ "recorded_at": "2026-12-30T16:23:14+00:00",
  "fingerprint": "b42d2cca3f833cac",
  "answers": [
   {
@@ -12,11 +12,10 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "student discount"
+          "query": "student discount percentage"
          },
-         "id": "call_8664044560799005069"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3s9Jhg9uMSBvjDOeLwgy7u2BJWu2b03ZA6JkkbQU7gMhGc4BLcnmxzX0qXT28tghdv6TpPud1CE+ijnfNulG/2wceAb4EHLALECTLdj+4WieXh8/mlu61c5xCiHwYcUtMBPkxb/m/qo7TGjyxd6mTcV6GZwN3x1W8bFmgduFLbnCnkXBiD0fj5DKpp6kQZfAuMTtd6aJC6xZeMGiIo="
+         "id": "call_4849376587361832321"
+        }
        }
       ],
       "role": "model"
@@ -28,8 +27,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 907,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 924,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -45,15 +44,17 @@
      "content": {
       "parts": [
        {
+        "text": "I don't know. \n\n"
+       },
+       {
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Student discount inquiry",
+          "summary": "Inquiry about student discount percentage not found in policy documents",
           "team": "Support"
          },
-         "id": "call_16480827854019118986"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tRZvN4ZLl0YDU7DRam2cyuevKo9hCj9pQN+Jb/aqANjRW2TaZFy1RKlwzfgbWeVauTUc5hP+aBjJLND73Zh9J76SWDg2bO5PYmLGLzEfDiNSzOLWvLbrVYvScy4H4XriZ9cAMMOYXUsd5yebqWyyEvS204MeWzPWCNEv7SbkHBzy5/ZNUNXsxV8rgzoeBvC/4jeZwrCDE487FN2n8="
+         "id": "call_5542938858338852263"
+        }
        }
       ],
       "role": "model"
@@ -64,13 +65,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 948,
-    "candidatesTokenCount": 23,
-    "totalTokenCount": 971,
+    "promptTokenCount": 949,
+    "candidatesTokenCount": 39,
+    "totalTokenCount": 988,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 948
+      "tokenCount": 949
      }
     ],
     "serviceTier": "standard"
@@ -82,8 +83,7 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened a support ticket with the number 1.",
-        "thoughtSignature": "EqQBCqEBAVjVB3u473JrTQyfjh1OEfm7MvTkHst5Ssd6Ae/qYr8/KMojEJW5XJFaGtOSTVv91ft22Qf1nzAT9yKRBOQPvrV7hRPru9kEDmXekP1iqYAvN1e8X/uVIocmph93dk+Zm3nHljyKHMOQ9jcTRqIu0CWMMcdqJeUAbXTZu98iq9aiQ3us4QDKCPOSI2wg5jqJvJ9I0jVJ2PQZu6ghNSsfj+Y="
+        "text": "Ticket 1 has been created."
        }
       ],
       "role": "model"
@@ -93,13 +93,41 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 988,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1006,
+    "promptTokenCount": 1005,
+    "candidatesTokenCount": 7,
+    "totalTokenCount": 1012,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 988
+      "tokenCount": 1005
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I don't know. Ticket number: 1."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1081,
+    "candidatesTokenCount": 12,
+    "totalTokenCount": 1093,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1081
      }
     ],
     "serviceTier": "standard"

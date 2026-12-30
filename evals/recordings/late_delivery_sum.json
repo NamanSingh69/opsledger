@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:14:10+00:00",
+ "recorded_at": "2026-12-30T16:21:51+00:00",
  "fingerprint": "9773b5545073d2d3",
  "answers": [
   {
@@ -14,18 +14,17 @@
          "args": {
           "order_id": "OL-1002"
          },
-         "id": "call_12456053168814420631"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tSuazdVmoCKpuW9pG/wbeuHavyZDLGYDUYMOAGo5rgre0/khxveJQcFdyeGmJ9Y3OFVvJ8zlzFba2GV9t85EA33nCGJSz+rRYhI/kLs7PF+1Xnzs7XWFUNcncoFJO/P4eRiOxytXljlpWB0jggVlheh1+8F+bDbbALrw+j2jxzgljO3CDOXwHnD/yAthvoEYME4NC+L6766SOkc54="
+         "id": "call_10932800705228236355"
+        }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1002",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1002"
          },
-         "id": "call_12456053168814420712"
+         "id": "call_10932800705228237020"
         }
        }
       ],
@@ -55,8 +54,7 @@
      "content": {
       "parts": [
        {
-        "text": "For returning order OL-1002, the customer gets a total refund amount of INR 7,200.00. This includes the item price minus a restocking fee of INR 1,200.00 [REF §2, ADD §2], plus the refunded shipping fee of INR 400.00 [SHP §2]. The return is within the 30-day window [REF §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3sAdospRtcd0EAUlEMQR7DMnkHInlA9tXj+idFJMHpKIZE7uszotsCu3/H5y+i+to+CHsjJChWRI9DVB1sLSL3aIgSo9AQPWP8E0J6oHwXb7NloK57pOQtpUT6pgYJ31aJWmlAGg6ogZKhF+0NkzGHQ0shYjzS3Cvmzv9wHsrkhk5BjI62mFCAAC+JQpG4GYDrR4M+NROcDRxPT9pU="
+        "text": "The customer gets a refund of INR 7,200.00 for returning order OL-1002. This includes a restocking fee of INR 1,200.00 [REF §2, ADD §2] and a refund of the shipping fee of INR 400.00 [SHP §2]."
        }
       ],
       "role": "model"
@@ -66,13 +64,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1529,
-    "candidatesTokenCount": 94,
-    "totalTokenCount": 1623,
+    "promptTokenCount": 1532,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 1605,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1529
+      "tokenCount": 1532
      }
     ],
     "serviceTier": "standard"
@@ -87,12 +85,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1002",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1002"
          },
-         "id": "call_12046673855075503758"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uj2fP2dRsC5lyV+XrVN1a4kdbLdNWsNqDXyGq8XT/MeJd0oSalHEeH+7qV5/waf39CL6u1eVdPVxOCcmp6DE2psangwF1WlOt3Wta+YytSCgr5ua/MmAaRu01BjYfmmUFATkhQcqBI4a61dME7ZfEikYRCdKJUSqX2gfL+gAwEBj5Bz3zs2Imyiw7BNSY/A3DSj+j8Rcmb4PGiHr4="
+         "id": "call_9884806591102756678"
+        }
        }
       ],
       "role": "model"
@@ -103,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1641,
+    "promptTokenCount": 1623,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1670,
+    "totalTokenCount": 1652,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1641
+      "tokenCount": 1623
      }
     ],
     "serviceTier": "standard"
@@ -121,8 +118,7 @@
      "content": {
       "parts": [
        {
-        "text": "The shipping fee included in that refund is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button to complete it [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3s+TsK7jtMF3a7jmUBS5lJTPLbMFfOjK451DhDdp05m1Kdoxp/i7AR+3e6T3zpuPVgP5feewfaZRZMwtofNJ+heKlwS9nSIDxy37GsVJrIfmGjVB3uTsl6nRsRfd7CIDegslhk9gNKHGEIHfsLQNklrTQpR2nJQ5mK1Eil7x+cK8ETVazDD18qcGng0cSMzazAo5p3Qz4uzMi+aMQA="
+        "text": "The shipping fee refunded is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -132,13 +128,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2161,
-    "candidatesTokenCount": 51,
-    "totalTokenCount": 2212,
+    "promptTokenCount": 2143,
+    "candidatesTokenCount": 48,
+    "totalTokenCount": 2191,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2161
+      "tokenCount": 2143
      }
     ],
     "serviceTier": "standard"

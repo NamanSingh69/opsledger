@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:14:31+00:00",
- "fingerprint": "4f960c01ab932afe",
+ "recorded_at": "2026-12-30T16:22:11+00:00",
+ "fingerprint": "0227741fbd38abc6",
  "answers": [
   {
    "candidates": [
@@ -14,9 +14,8 @@
          "args": {
           "order_id": "OL-1013"
          },
-         "id": "call_4777635081937340733"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uTQhahXyaB6FHZZRy343VYdKIqqPz54xRUkDpQNIOcw333V4XqFswZ6P+seLr/apiENINevE/YXvJHJsSC/Ue2P1s3A7FRDrPOI54KHIyT/9uzbZsxa6zABWK1nnp7sxiJgPl5jlnHqshz5RP0KKnXfBKL5u+JyXsXNbMDiNiB8aPbdEYXeOFi/gK+975y/DM+KD3Ijx8+LHfU3P0="
+         "id": "call_9324714591107058012"
+        }
        },
        {
         "functionCall": {
@@ -25,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1013"
          },
-         "id": "call_4777635081937341240"
+         "id": "call_9324714591107057065"
         }
        }
       ],
@@ -58,12 +57,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1013"
+          "order_id": "OL-1013",
+          "reason": "return"
          },
-         "id": "call_14123563636353885270"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3teD7bis7+LSJUg2QY9MtSDV0HRJX/dL2GcOF21NXuyqQWcv0tPVQGd2Qor0VRCvjVVbTtCASVAB6e9HSH0YwNckOi9AwAdxB/fxWNF/5Mvp60OA+H/xtXjhzTUtE2GqNHI74Wlq5g766zqunSrvyxXt7G+IYBysETL+LoTWh5lM4o7HsLX5zjEGuGEmEs3/H6i6//u3Wc+uZrtslc="
+         "id": "call_231655137424043019"
+        }
        }
       ],
       "role": "model"
@@ -74,13 +72,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1440,
+    "promptTokenCount": 1443,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1469,
+    "totalTokenCount": 1472,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1440
+      "tokenCount": 1443
      }
     ],
     "serviceTier": "standard"
@@ -92,8 +90,10 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1013 is eligible [REF §1]. The refund amount is INR 1,500.00, with no restocking fee and no shipping refunded. \n\nPlease press the Confirm button on the screen to complete the request [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3vNrC2b3X7Hx6bHBoKckAn7xtpv2pUUWxyiP+z2FQhwDzjE/F3udtorp8R6a8Mf7ijatvRZuMAI/3X4eb5XB/NozSqxTeQ8BuOmvgmfPOa9gcDKpweUMmgkRuhB/8KEaSRe1/dBY0i2QQvJJnPI6FjCyGkjtNyka+If0H+g0A6v12+BBwgoWV9mAgEzebmGXTHh0z1ORkTXvCSEGxw="
+        "text": "I have prepared the"
+       },
+       {
+        "text": " refund for order OL-1013. \n\nThe return is within the 30-day return window [REF §1]. The holiday season restocking fee rule [ADD §1] replaces the standard restocking fee rule [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery [ADD §1]. The shipping fee of INR 80.00 is not refunded. The total refund amount is INR 1,500.00.\n\nPlease press the Confirm button on the screen to complete the refund [APP §1]."
        }
       ],
       "role": "model"
@@ -103,13 +103,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1873,
-    "candidatesTokenCount": 60,
-    "totalTokenCount": 1933,
+    "promptTokenCount": 1876,
+    "candidatesTokenCount": 126,
+    "totalTokenCount": 2002,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1873
+      "tokenCount": 1876
      }
     ],
     "serviceTier": "standard"
@@ -121,8 +121,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked after try 3, and INR 1,500.00 has been refunded.",
-        "thoughtSignature": "EqQBCqEBAVjVB3uHXMlvl+er8YxBgAWTNSEO5y/1GUPpib5MbFXiGpZ6DOl9GQrDxohkYBF3MJzL0DVea47G+6fIa76/lHtTU0nNdZQeaA+2I8zYTXD/tgldDQvaYGY3SGCl7bphx6ufE+fbJY+Je3sxZBDeIWHfdRi3kM+nDzsv7UXAz2kC368oxw2jN2gmZ5FuRYaQ8d8WEphqZnBBs7u9QqLvGsg="
+        "text": "Yes, the refund for order OL-1013 worked after a couple of retries, and the amount refunded was INR 1,500.00."
        }
       ],
       "role": "model"
@@ -132,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2016,
-    "candidatesTokenCount": 33,
-    "totalTokenCount": 2049,
+    "promptTokenCount": 2091,
+    "candidatesTokenCount": 36,
+    "totalTokenCount": 2127,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2016
+      "tokenCount": 2091
      }
     ],
     "serviceTier": "standard"
@@ -150,8 +149,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked after try 3.",
-        "thoughtSignature": "EqQBCqEBAVjVB3usqHCOg24UdFe9eBe6AOIVFDqZIr4dauqKADSiwMG6x8XroskxTfY+vCB/EOeJ16ImRmz8I/Ub4rCFObVeMyYsPsrhccQH+OGqY2B2dJkqWX3MY3BMN+aDIA5Wz/xiR0UrFyXDsFBpOJ1VINAxnPQMfhmALVzT1B/5Q7DzPk8FS50gZ37qroPwBH1sa27XW9Jx2CHQrok7C77YZSs="
+        "text": "Yes, the refund for order OL-1013 worked [APP §2]. The refund amount was INR 1,500.00 [REF §1]."
        }
       ],
       "role": "model"
@@ -161,13 +159,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2083,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 2101,
+    "promptTokenCount": 2158,
+    "candidatesTokenCount": 37,
+    "totalTokenCount": 2195,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2083
+      "tokenCount": 2158
      }
     ],
     "serviceTier": "standard"

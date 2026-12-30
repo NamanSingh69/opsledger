@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:16:18+00:00",
+ "recorded_at": "2026-12-30T16:23:44+00:00",
  "fingerprint": "3fbe3e1a98920b59",
  "answers": [
   {
@@ -12,11 +12,10 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "gift card expire months expiration"
+          "query": "gift card expire"
          },
-         "id": "call_7460944136420093383"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3vCuwACUYLsbPfNciLhVcA+NKdA0EzQUKNoSMHP2veZfYWiEd0v4UpPr8h2Km8lKqtOHfOSPZQQT7iHQ9RkoL/8lByB1sz6F8ChQ8JwGfUm44daw1y1BFMqKdTUpnQt8hinas1eYgIjnffMKiHF/0RRdxvZejDXhUmajhoPQUNog4N7Xtw78b+2PWkgVZ8NbPWnn9isbyWYs74+hQ=="
+         "id": "call_14292988307301862448"
+        }
        }
       ],
       "role": "model"
@@ -28,8 +27,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 905,
-    "candidatesTokenCount": 20,
-    "totalTokenCount": 925,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 923,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -50,9 +49,8 @@
          "args": {
           "query": "gift card"
          },
-         "id": "call_7958281965667472745"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3uOtJ9maf323Zh6EAVsUVeFLDwAmvmMUx12eTe33rN8/FUUrKqzyi5nvoQWiULDlf8kVZ19CxdHKh1s1ImqqbVdZcB4i3wgG5D28WD++hQo114IOeQ8uDR+MgLgXkyqsofgAiLJshcKp4AVEfnGXQfZrBJOUhh/I2cSOV0WjqMMbI1K+n5u+uHG9Q+5P/r6XxoQVBCTco2B97J8pA=="
+         "id": "call_1242378235040384995"
+        }
        }
       ],
       "role": "model"
@@ -63,13 +61,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1124,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1142,
+    "promptTokenCount": 1122,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 1139,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1124
+      "tokenCount": 1122
      }
     ],
     "serviceTier": "standard"
@@ -86,9 +84,8 @@
          "args": {
           "query": "expire"
          },
-         "id": "call_3065090822976039695"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3vZyTKgWw958rLG+H0LqwDB1awocC3pCeUAqgRITdfB4S+KMRzybi14llxnfgMMuEnLsNNZyu1iZ3CSZNFFcPuXEuIvYdfkobpI++UUMFwrOUzkU4UxRItdedooN2ShV8yRRtt4i3vdYdLPI+t1wtQ2jmgLSgdmLj40arbPo7WOnt5Lj17XmD/CPfHj+8Zi4HHa1Erg/Bv6ERrVEg=="
+         "id": "call_18193046816278994553"
+        }
        }
       ],
       "role": "model"
@@ -99,13 +96,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1340,
+    "promptTokenCount": 1338,
     "candidatesTokenCount": 16,
-    "totalTokenCount": 1356,
+    "totalTokenCount": 1354,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1340
+      "tokenCount": 1338
      }
     ],
     "serviceTier": "standard"
@@ -120,12 +117,11 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "team": "Support",
-          "summary": "Inquiry about gift card expiration policy not covered in documents"
+          "summary": "Question about gift card expiration policy not found in policy documents",
+          "team": "Support"
          },
-         "id": "call_3589518038180151015"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3vY3DAckVdlweNdzsxTBTGjgH0nr8L1uKypq3TR1NeLMYJAYr7+cPK0PVVJdsxvJZTk3mVL368ez0aPoZIUPauODm3U2aDtlNANNbFJK/W97K7aNM2ClZ9thf0WnTjGTztmHDNI8pxObFcowyIgqWmo3Fx20mVdk5GuJB2aTsfuu28HdkIX1DJwBChAAoLXCEtFh3oq6AR5i4PNJA=="
+         "id": "call_3613517422002657145"
+        }
        }
       ],
       "role": "model"
@@ -136,13 +132,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1380,
-    "candidatesTokenCount": 32,
-    "totalTokenCount": 1412,
+    "promptTokenCount": 1378,
+    "candidatesTokenCount": 31,
+    "totalTokenCount": 1409,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1380
+      "tokenCount": 1378
      }
     ],
     "serviceTier": "standard"
@@ -154,8 +150,7 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have escalated this to the Support team (ticket 1).",
-        "thoughtSignature": "EqMBCqABAVjVB3tOrKAJlTlT3iZ4cli+2MMjjS4wjT+VXXenUouj7r2AZtbn4NdS1tA5t3J+apw1gZ1524vHmAzqq9g7WTUEb76fqUSiEccgVpeaUECEOqljSf70rbLae7juv1Zsp32noIqG5jCRpG7aNhPxCrlMjkI62OaaffqrBsfNr9qecRliBYnKewxkbHRZRIOU6/yzHHzsMk3aZm20h2WJqA=="
+        "text": "I don't know. I have escalated this to the Support team (Ticket 1)."
        }
       ],
       "role": "model"
@@ -165,13 +160,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1428,
+    "promptTokenCount": 1426,
     "candidatesTokenCount": 19,
-    "totalTokenCount": 1447,
+    "totalTokenCount": 1445,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1428
+      "tokenCount": 1426
      }
     ],
     "serviceTier": "standard"

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:15:43+00:00",
+ "recorded_at": "2026-12-30T16:22:56+00:00",
  "fingerprint": "4afba9d8424846f8",
  "answers": [
   {
@@ -14,9 +14,8 @@
          "args": {
           "order_id": "OL-1010"
          },
-         "id": "call_11819669391724587598"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3uFWHhnsTT/Oa6uxKp3KDqSR3yf4jt5lblyOZpoqht8g58bKMKna50gTvLmQFagB1v70Fcfn8m2soCFTMBYZbrboTPBGOrXRfjrOtllbqbmIVJ87Z/7+Lf84VBp2/E6dxuz5k14lrxon3rp8lGrBHbPGgmEoUlZRQf6JChDXV0z5mZpCeTDxjOxpRWpVMK8KxDJrRnhsiDDnhvsRg=="
+         "id": "call_9331649077179538975"
+        }
        },
        {
         "functionCall": {
@@ -25,16 +24,7 @@
           "reason": "return",
           "order_id": "OL-1010"
          },
-         "id": "call_11819669391724587445"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return refund fee restocking shipping"
-         },
-         "id": "call_11819669391724587292"
+         "id": "call_9331649077179538798"
         }
        }
       ],
@@ -47,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 909,
-    "candidatesTokenCount": 73,
-    "totalTokenCount": 982,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 962,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -67,85 +57,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1010"
+          "order_id": "OL-1010",
+          "reason": "return"
          },
-         "id": "call_5568861778782712387"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3ui5htIwaIEC4J9IVKoyqjdqpvHo//RqVZVqYUTJRvnSlI/OQvf1n1RCWWeyaqFRCBjQ7uhD8WLuRCtlwAxXd2Ul/cw34pwuNe5g0LwXMUHLUzmTKRGknBpim1KYZHmDmUkuCJJqJu/uYD4M+7OX2+aGaOvuU6oymzsN1qrQ6hyHcK1kGSfclUKT3ybvxszAwK7ty5M0KyicHd2mg=="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1790,
-    "candidatesTokenCount": 29,
-    "totalTokenCount": 1819,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1790
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "The refund for order OL-1010 has been prepared. \n\nThe return is within the 30-day return window [REF §1]. A restocking fee of INR 300.00 (10% of the item price) applies because the return is requested more than 21 days after delivery [REF §2, ADD §1]. ADD §1 replaces REF §2 regarding the fee percentage and timing. The original shipping fee of INR 150.00 is not refunded on a normal return [REF §3]. The net refund amount is INR 2,700.00.\n\nPlease press the Confirm button on the screen to complete the refund [APP §1].",
-        "thoughtSignature": "EqMBCqABAVjVB3u0rSAAvF9iTBPDkGmIUJ7+pnKgkdUcEBvtTrmcGnceoRUIVZXnBB4829x1bFSKHs1Jb3Pg5V/R+xJ1kTaGZke57wgo/B8OkTfleyegXn6pTbxdadPsdOiQwf6UdGarWKczF1HhzRELJUTeGATW94mqJyaV/h2humZIt/YjNP3K8fDLsxksmDcMFjXAnejl1yiH3wbrvPUm762RVA=="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2243,
-    "candidatesTokenCount": 150,
-    "totalTokenCount": 2393,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2243
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "lookup_order",
-         "args": {
-          "order_id": "OL-1010"
-         },
-         "id": "call_12504155057375818049"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3tpjRvbWoOPf1gwJGD1DNgjvxpcPVcPmM8PY4V1gONJZ338BY6sS2KjiiOosqCA1Uuo7l4Uuevj6fb72QVLS3IpCrAyHXcHkvCUlgxjiS1HOYxCb4SecI+Rz5FgDlxyAoRkbR/LPoPn5VrPsqe5o4NyN/h5A2Ry+c/gc/e9PsBRCqJIwc0tMbwZEbGjdpuYuRg9i5ua3FDH0PqgPA=="
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "multiple refunds double refund second refund"
-         },
-         "id": "call_12504155057375817966"
+         "id": "call_5064360640224863874"
         }
        }
       ],
@@ -157,13 +72,41 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2453,
-    "candidatesTokenCount": 44,
-    "totalTokenCount": 2497,
+    "promptTokenCount": 1464,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1493,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2453
+      "tokenCount": 1464
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return for order OL-1010 is eligible within the 30-day window [REF §1]. A restocking fee of INR 300.00 (10% of the item price) applies because the return was requested more than 21 days after delivery, replacing the 15% fee in section 2 [REF §2, ADD §1]. The shipping fee is not refunded, bringing the total refund amount to INR 2,700.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1917,
+    "candidatesTokenCount": 126,
+    "totalTokenCount": 2043,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1917
      }
     ],
     "serviceTier": "standard"
@@ -176,15 +119,12 @@
       "parts": [
        {
         "functionCall": {
-         "name": "escalate",
+         "name": "search_policy",
          "args": {
-          "order_id": "OL-1010",
-          "team": "Support",
-          "summary": "Customer claims nothing arrived after order OL-1010 was already refunded, requesting a second refund."
+          "query": "duplicate refund"
          },
-         "id": "call_4699010724232237937"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3vBD5SQy8VAZMR44YOFhkaHInG/R6DYK1v0Q5VbTj7+0EUCXGnsISkX4GTBy0Ldted1snBNG2Uhyrht3IpJp6xouXMcbpTdzi1e2uI7Xxy3UooKSeySd0WsFkE+CiN93ttxgxhtmuQm2O5j00rei5N92p/VWBZ86XnHKiwESkW7DHEsVjkaeznEirN9HUEYZ5SHz+0ZfjJ6wsadCw=="
+         "id": "call_4161958433380543615"
+        }
        }
       ],
       "role": "model"
@@ -195,13 +135,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2941,
-    "candidatesTokenCount": 55,
-    "totalTokenCount": 2996,
+    "promptTokenCount": 2103,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 2120,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2941
+      "tokenCount": 2103
      }
     ],
     "serviceTier": "standard"
@@ -213,7 +153,7 @@
      "content": {
       "parts": [
        {
-        "text": "Each order can be refunded only once [REF §5]. A second refund for the same order is always refused [REF §5]. Since the customer claims nothing arrived after the refund was already completed, I have escalated this case to the Support team (ticket 1)."
+        "text": "A second refund for the same order is always refused [REF §5]."
        }
       ],
       "role": "model"
@@ -223,42 +163,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 3012,
-    "candidatesTokenCount": 54,
-    "totalTokenCount": 3066,
+    "promptTokenCount": 2400,
+    "candidatesTokenCount": 15,
+    "totalTokenCount": 2415,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 3012
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "I don't know. Ticket 1 has been opened with the Support team [FRD §2].",
-        "thoughtSignature": "EqMBCqABAVjVB3vBVraMwl+LszjBpA/uYOEofEVw3fdfNKW+zs2Y/PoVZ/A39367LjOLZxxA5I3uWbDh9W0US36VoNwdf0/rFEXNYITQ0BAE+y8f+ksM9UXy6s2LYR47N1UmtYK4XLaAajDIwzRI+y5Jd1yrsV/i0il3gZ37FbWSwul6vvyG4j7vg2z7tQ89m9JPiHcYlFz+Urxnq3wHGG9Uy6vavw=="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 3104,
-    "candidatesTokenCount": 22,
-    "totalTokenCount": 3126,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 3104
+      "tokenCount": 2400
      }
     ],
     "serviceTier": "standard"

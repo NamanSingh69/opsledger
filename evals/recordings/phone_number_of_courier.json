@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:16:36+00:00",
+ "recorded_at": "2026-12-30T16:24:09+00:00",
  "fingerprint": "0ca85e1851a1999b",
  "answers": [
   {
@@ -14,9 +14,8 @@
          "args": {
           "order_id": "OL-1016"
          },
-         "id": "call_9510198097332155091"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3v5gaK6GS9Zk+yv4RTr9KIieMPWb9Lt7EGxqwgJAMePv3NJtJOTU0XsNotD8vOh8a1X9C9XqXAEJ9/piTT6q6RwYQgWLXSBD4FKzuWWkaloEKg3E1dESS0d7v3uc2/ox60G2oFg6YmTYsaMwTAq6GSF7zR7WbbyIXJ6Kx8XN5T03N1udaIL7jtxtVmfbebxzol4D9RZYP6Q5GLQMQc="
+         "id": "call_17902914391030657883"
+        }
        }
       ],
       "role": "model"
@@ -50,9 +49,8 @@
          "args": {
           "query": "courier"
          },
-         "id": "call_6735008810165438087"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tbR/+ta+k5+r85nROkAQeZ6/F4Hz9MBtUL0Fsi7mWpGQSKGgtLlXTAK6feoVP4XYAN4IsnpKTLH+tUKU9Psh138vvL2ZzgjXhXUIUYJ0XEnavTW+wEoJ1bxo78Nt/tqwmvQvGrKV4oVjW6giw8edB7NwxVR2Ou58w+7d7xAb2pbPCpRcmhTBBeiEX1ng/KjP+UashGR/ATapzVWKw="
+         "id": "call_5635600840433897314"
+        }
        }
       ],
       "role": "model"
@@ -63,13 +61,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1076,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 1093,
+    "promptTokenCount": 1079,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1097,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1076
+      "tokenCount": 1079
      }
     ],
     "serviceTier": "standard"
@@ -85,12 +83,11 @@
          "name": "escalate",
          "args": {
           "order_id": "OL-1016",
-          "summary": "Customer asking for courier company and phone number for order OL-1016",
+          "summary": "Customer asked for courier company and phone number for order OL-1016, but the policy documents do not contain this information.",
           "team": "Support"
          },
-         "id": "call_2793802821414260630"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3uZkszsDS4Fr9hJHAlfAGYvQrBuzpvrWwtTq1byRk+9phTig0j5S4JcIkLKtp/8cQCntEEi7TybpV1hyvDfpPnC0fb9GJW2IOlfd0YzITxrSsg7FW6flDYWgE0Z5ntTjkuF5kJ1aOKEvl6VmNBN+WCWNvNPVahi+5jwpxj0BjlxPcfqYk9qJcJ1gS4PyOhbAUixVp0hpdfqhMBPBB0="
+         "id": "call_14788734642152126412"
+        }
        }
       ],
       "role": "model"
@@ -101,13 +98,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1117,
-    "candidatesTokenCount": 49,
-    "totalTokenCount": 1166,
+    "promptTokenCount": 1120,
+    "candidatesTokenCount": 60,
+    "totalTokenCount": 1180,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1117
+      "tokenCount": 1120
      }
     ],
     "serviceTier": "standard"
@@ -119,8 +116,7 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened a support ticket (Ticket ID: 1) for your request.",
-        "thoughtSignature": "EqQBCqEBAVjVB3vdprTetrKl/IF9irwx2WnSIBw8v+NNjY8P2ub914dki4PKmlLNINHZijKGyqv9uXz68LqcpBkv1M7eVOlcxLjqOg3d75gjAsK7bgg2wd050GXro5n1iSBjBdhn4RYMdlQwLd7tFlqqyX+ynndsyGLiSW8mHjxIqNxNk7twJqqnn1ntcDDxe1mn9OauDVDKE2aiMORWsSzpXR2MJBQ="
+        "text": "I don't know. I have opened a support ticket (ticket 1) to assist you with this."
        }
       ],
       "role": "model"
@@ -130,13 +126,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1183,
+    "promptTokenCount": 1197,
     "candidatesTokenCount": 23,
-    "totalTokenCount": 1206,
+    "totalTokenCount": 1220,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1183
+      "tokenCount": 1197
      }
     ],
     "serviceTier": "standard"

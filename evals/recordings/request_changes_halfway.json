@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:13:45+00:00",
+ "recorded_at": "2026-12-30T16:21:29+00:00",
  "fingerprint": "b6988ee0a9d8e56c",
  "answers": [
   {
@@ -14,27 +14,17 @@
          "args": {
           "order_id": "OL-1001"
          },
-         "id": "call_6663376298910254975"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tArzKyGKqTZWQ4aSRZd/Z9I1+X8usF4ZVTJ0k2tw5kMDJonuy7XRvUXLim7UxfrxJzHG0x8gPH/ub/wUn5HLsl/sPlMR/YNnWtSVoveRhYUSrrbdRLcbck+pdMXv9vaabQlMPM/TJ4JUqCLjwzuWdVdSln01KCfqj5LiCbNulc2BboD72k1f9jyhcxK++QZKp7d68lczFpiYYTLLs="
+         "id": "call_15357570755163711467"
+        }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1001",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1001"
          },
-         "id": "call_6663376298910253784"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return refund fee deadline"
-         },
-         "id": "call_6663376298910256689"
+         "id": "call_15357570755163712600"
         }
        }
       ],
@@ -47,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 910,
-    "candidatesTokenCount": 72,
-    "totalTokenCount": 982,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 963,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -67,12 +57,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1001",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1001"
          },
-         "id": "call_13123472597598909708"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3vpcv8c8+2V00VZ6mp669rXJ1iw8o4hzmjmRYhCXUsWEtERQdb34sSV5qxHMUUTjN5E2kbaSZ7GU1/zgyKHD5LFCR/X3JBrRmevY1QuXg1FNyKhfYzeImSA6WnI03OXzTtflNyh6n3InTDCKbsZev0/afJsOK0FbauYaFXI0hZxzLSmjq0O0wGB5q6GLszD19ca+ZhXozhY3mYCrMw="
+         "id": "call_12874011224007212162"
+        }
        }
       ],
       "role": "model"
@@ -83,13 +72,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1804,
-    "candidatesTokenCount": 29,
-    "totalTokenCount": 1833,
+    "promptTokenCount": 1446,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1476,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1804
+      "tokenCount": 1446
      }
     ],
     "serviceTier": "standard"
@@ -101,8 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "The refund has been prepared. The return is within the 30-day return window [REF §1]. No restocking fee applies because the return is requested within 21 days of delivery under the Holiday Season Restocking Fee addendum [ADD §1], which replaces the standard restocking fee timeline in Refund Policy [REF §2]. The original shipping fee is not refunded on a normal return [REF §3]. \n\nPlease press the Confirm button on the screen to complete the refund.",
-        "thoughtSignature": "EqQBCqEBAVjVB3sPEAJZKcgWyxvzcz1evJ/Yl0TD4V3Pus/rRiBk/xp/qdmyQnMa3hmCh5pQfu+DXJYqNC7vxUOsRBKGf16k44jmEzpAham1TaXxYk71zP4alM135F1HFakHgPzVADhOxlLYMskQ6u2YacQ8Ze8lgNSHv30XfaeCEE4K40nJBMXBcc5RmxJocwIcfAe97r5bxSTLXdW51de802OfUDc="
+        "text": "The refund has been prepared for order OL-1001. \n\nThe return is within the 30-day window [REF §1]. Since the order was placed on 2026-12-15, Addendum 2026-12 Holiday Season Restocking Fee [ADD §1] replaces the restocking fee in the Refund Policy [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery. The shipping fee is not refunded.\n\nPlease press the Confirm button on the screen to complete the refund."
        }
       ],
       "role": "model"
@@ -112,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2238,
-    "candidatesTokenCount": 99,
-    "totalTokenCount": 2337,
+    "promptTokenCount": 1880,
+    "candidatesTokenCount": 122,
+    "totalTokenCount": 2002,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2238
+      "tokenCount": 1880
      }
     ],
     "serviceTier": "standard"
@@ -135,18 +123,17 @@
          "args": {
           "order_id": "OL-1005"
          },
-         "id": "call_13736749031553377035"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3sF67IqD4IGsjX8sNDuhJukqM89qwFV9BXRbKhYiWOD5LP4AtrDzsXzAULLfzzhVtdv2PzmWPGacuv62m/vycC+ftS8jWiF1dM+GG91Rx2ysSY5gjnS9mRweTE4ZdDmwYPSOV0yZRwijegqlIbgoLgHxF/VZXnU+cqknMHjVCn/KLE7KifnSW/EafDqDKTGjXuKgJBNRrXpArErKOY="
+         "id": "call_3263041076942864390"
+        }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1005",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1005"
          },
-         "id": "call_13736749031553379600"
+         "id": "call_3263041076942865599"
         }
        }
       ],
@@ -158,13 +145,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2358,
-    "candidatesTokenCount": 54,
-    "totalTokenCount": 2412,
+    "promptTokenCount": 2023,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 2076,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2358
+      "tokenCount": 2023
      }
     ],
     "serviceTier": "standard"
@@ -179,12 +166,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1005",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1005"
          },
-         "id": "call_15527791247266483799"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3u7roeHD2wjCQxGgD4DzD2EPMuVt/QVbAHasCx3y/GuWSu4nf3a/o6My/hLBQUpLc8gYPeeCI6o/Qp2NlXyQrl5gqnAr9HT3CxTYFHShpVBCJNJwHwM6VmlV9VkGMtaMaMh2fqplN9FqG4SVYDjoOEl1B2gEc90lTIZm7EF5jJvoth+fhweznHIXjLoSQoLnSook4UjcXfZOhKXroo="
+         "id": "call_8703467047727533764"
+        }
        }
       ],
       "role": "model"
@@ -195,13 +181,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2963,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 2993,
+    "promptTokenCount": 2631,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 2660,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2963
+      "tokenCount": 2631
      }
     ],
     "serviceTier": "standard"
@@ -213,7 +199,7 @@
      "content": {
       "parts": [
        {
-        "text": "I have left order OL-1001 alone and prepared the refund for order OL-1005 instead. \n\nThe return is within the 30-day return window [REF §1]. No restocking fee applies because the return is requested within 21 days of delivery under the Holiday Season Restocking Fee addendum [ADD §1], which replaces the standard restocking fee timeline in Refund Policy [REF §2]. The original shipping fee is refunded because customers in the EU region returning an order within 14 days of delivery get the item price and the original shipping fee back [REG §1], taking priority over section 3 of the Refund Policy.\n\nPlease press the Confirm button on the screen to complete the refund."
+        "text": "I have stopped the previous request and prepared a refund for order OL-1005 instead. \n\nThe return is within the 30-day window [REF §1]. Since the order was placed on 2026-12-16, Addendum 2026-12 Holiday Season Restocking Fee [ADD §1] replaces the restocking fee in the Refund Policy [REF §2], and no restocking fee applies because the return is requested within 21 days of delivery. Because the customer is in the EU region and returning the order within 14 days of delivery, the original shipping fee is refunded [REG §1].\n\nPlease press the Confirm button on the screen to complete the refund."
        }
       ],
       "role": "model"
@@ -223,13 +209,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 3470,
-    "candidatesTokenCount": 151,
-    "totalTokenCount": 3621,
+    "promptTokenCount": 3138,
+    "candidatesTokenCount": 152,
+    "totalTokenCount": 3290,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 3470
+      "tokenCount": 3138
      }
     ],
     "serviceTier": "standard"

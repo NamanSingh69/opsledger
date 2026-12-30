@@ -67,6 +67,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         # The money may or may not have gone out. Ask the provider, and close the key so it cannot pay later.
         try:
             paid = backends.void(key, order_id, amount) == "paid"
+            log.append(f"ask the provider: {'the money was sent' if paid else 'no payment, key closed'}")
         except Exception:
             return _unclear(con, key, order_id, log)
 
