@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:28:06+00:00",
+ "recorded_at": "2026-12-30T16:46:11+00:00",
  "fingerprint": "898d9a9ffb6a8887",
  "answers": [
   {
@@ -9,7 +9,7 @@
      "content": {
       "parts": [
        {
-        "text": "To help you with the refund and return, could you please provide the order ID?"
+        "text": "Could you please provide the order ID for the coffee grinder?"
        }
       ],
       "role": "model"
@@ -20,8 +20,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 913,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 930,
+    "candidatesTokenCount": 12,
+    "totalTokenCount": 925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -42,17 +42,26 @@
          "args": {
           "order_id": "OL-1004"
          },
-         "id": "call_11523118016790380249"
+         "id": "call_2343514780928207741"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1004"
+          "order_id": "OL-1004",
+          "reason": "return"
          },
-         "id": "call_11523118016790379052"
+         "id": "call_2343514780928208100"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return refund coffee grinder"
+         },
+         "id": "call_2343514780928208459"
         }
        }
       ],
@@ -64,13 +73,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 944,
-    "candidatesTokenCount": 53,
-    "totalTokenCount": 997,
+    "promptTokenCount": 939,
+    "candidatesTokenCount": 72,
+    "totalTokenCount": 1011,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 944
+      "tokenCount": 939
      }
     ],
     "serviceTier": "standard"
@@ -85,10 +94,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1004",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1004"
          },
-         "id": "call_10045358218946721173"
+         "id": "call_16670765118573325069"
         }
        }
       ],
@@ -100,13 +109,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1571,
+    "promptTokenCount": 1873,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1600,
+    "totalTokenCount": 1902,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1571
+      "tokenCount": 1873
      }
     ],
     "serviceTier": "standard"
@@ -118,7 +127,7 @@
      "content": {
       "parts": [
        {
-        "text": "The return and refund have been prepared for order OL-1004. \n\nFor the return window, Plus accounts have a return window of 45 days counted from delivery [TIER §2]. This rule takes priority over and replaces section 1 of the Refund Policy, which states a 30-day window [REF §1]. Since the order was delivered 40 days ago, it is within the allowed window. \n\nA restocking fee of 15% of the item price, which is INR 750.00, applies because the return is requested more than 14 days after delivery [REF §2]. The shipping fee of INR 150.00 is not refunded. The total refund amount is INR 4,250.00.\n\nPlease press the Confirm button on the screen to complete the refund."
+        "text": "The return is eligible because the Plus account tier return window of 45 days [TIER §2] beats the standard return window of 30 days [REF §1]. Since the return is requested more than 14 days after delivery, a restocking fee of INR 750.00 applies [REF §2]. The original shipping fee is not refunded [REF §3]. The total refund amount will be INR 4,250.00. \n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -128,13 +137,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2096,
-    "candidatesTokenCount": 181,
-    "totalTokenCount": 2277,
+    "promptTokenCount": 2417,
+    "candidatesTokenCount": 119,
+    "totalTokenCount": 2536,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2096
+      "tokenCount": 2417
      }
     ],
     "serviceTier": "standard"

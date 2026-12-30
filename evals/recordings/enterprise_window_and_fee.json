@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:26:55+00:00",
+ "recorded_at": "2026-12-30T16:45:12+00:00",
  "fingerprint": "499740e0f9796ef3",
  "answers": [
   {
@@ -14,16 +14,16 @@
          "args": {
           "order_id": "OL-1003"
          },
-         "id": "call_4280769068016115483"
+         "id": "call_11111004950297814890"
         }
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "return window restocking fee OL-1003"
+          "query": "return period restocking fee"
          },
-         "id": "call_4280769068016115070"
+         "id": "call_11111004950297813877"
         }
        }
       ],
@@ -36,8 +36,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 923,
-    "candidatesTokenCount": 48,
-    "totalTokenCount": 971,
+    "candidatesTokenCount": 42,
+    "totalTokenCount": 965,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -53,7 +53,42 @@
      "content": {
       "parts": [
        {
-        "text": "The customer has 30 days from delivery to return order OL-1003 [REF §1]. \n\nThere is no restocking fee because the customer is on the Enterprise tier [REF §2, TIER §3]. \n\nThe return window is decided by REF §1. The restocking fee is decided by REF §2 and TIER §3, with ADD §2 confirming that exceptions for Enterprise accounts stay in force."
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return window days Enterprise IN region"
+         },
+         "id": "call_15759136550883636613"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1487,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 1508,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1487
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer has 60 days to return order OL-1003 [TIER §2]. There is no restocking fee because the customer is on the Enterprise tier [REF §2, TIER §3]. \n\nThe return window of 60 days is decided by [TIER §2], which takes priority over [REF §1]. The restocking fee rules are decided by [REF §2] and [TIER §3]."
        }
       ],
       "role": "model"
@@ -63,13 +98,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1459,
-    "candidatesTokenCount": 89,
-    "totalTokenCount": 1548,
+    "promptTokenCount": 1831,
+    "candidatesTokenCount": 92,
+    "totalTokenCount": 1923,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1459
+      "tokenCount": 1831
      }
     ],
     "serviceTier": "standard"
@@ -87,7 +122,7 @@
           "reason": "return",
           "order_id": "OL-1003"
          },
-         "id": "call_14760622074278814070"
+         "id": "call_12481951877735433361"
         }
        }
       ],
@@ -99,13 +134,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1530,
+    "promptTokenCount": 1902,
     "candidatesTokenCount": 30,
-    "totalTokenCount": 1560,
+    "totalTokenCount": 1932,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1530
+      "tokenCount": 1902
      }
     ],
     "serviceTier": "standard"
@@ -117,7 +152,10 @@
      "content": {
       "parts": [
        {
-        "text": "The customer has 60 days to return the order [TIER §2]. There is no restocking fee [REF §2, TIER §3]. \n\nThe rules that decide this are the Return window section of the Refund Policy [REF §1], the Longer return windows section of the Account Tier Rules [TIER §2] (which takes priority over section 1 of the Refund Policy), the Restocking fee section of the Refund Policy [REF §2], the Addendum 2026-12: Holiday Season Restocking Fee [ADD §2], and the Restocking fee for Enterprise section of the Account Tier Rules [TIER §3]."
+        "text": "The customer has 60 days to return order"
+       },
+       {
+        "text": " OL-1003 from delivery [TIER §2]. There is no restocking fee because the account is on the Enterprise tier [REF §2, TIER §3]. \n\nRegarding which rules decide this:\nFor the return window, Account Tier Rules section 2 [TIER §2] gives Enterprise accounts a 60-day return window, which takes priority over Refund Policy section 1 [REF §1]. \nFor the restocking fee, Refund Policy section 2 [REF §2] and Account Tier Rules section 3 [TIER §3] state that Enterprise accounts never pay a restocking fee."
        }
       ],
       "role": "model"
@@ -127,13 +165,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1836,
-    "candidatesTokenCount": 137,
-    "totalTokenCount": 1973,
+    "promptTokenCount": 2208,
+    "candidatesTokenCount": 139,
+    "totalTokenCount": 2347,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1836
+      "tokenCount": 2208
      }
     ],
     "serviceTier": "standard"

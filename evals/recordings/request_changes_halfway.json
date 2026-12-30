@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:29:02+00:00",
+ "recorded_at": "2026-12-30T16:46:39+00:00",
  "fingerprint": "b6988ee0a9d8e56c",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1001"
          },
-         "id": "call_13399739484143227933"
+         "id": "call_16138102742806702161"
         }
        },
        {
@@ -24,16 +24,7 @@
           "reason": "return",
           "order_id": "OL-1001"
          },
-         "id": "call_13399739484143228668"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return fee deduction refund amount"
-         },
-         "id": "call_13399739484143229403"
+         "id": "call_16138102742806703574"
         }
        }
       ],
@@ -46,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 910,
-    "candidatesTokenCount": 73,
-    "totalTokenCount": 983,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 963,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -69,7 +60,7 @@
           "reason": "return",
           "order_id": "OL-1001"
          },
-         "id": "call_15371576381283628889"
+         "id": "call_6951174747500952178"
         }
        }
       ],
@@ -81,13 +72,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1802,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 1832,
+    "promptTokenCount": 1446,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1475,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1802
+      "tokenCount": 1446
      }
     ],
     "serviceTier": "standard"
@@ -99,7 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1001 is eligible [REF §1]. The refund amount is INR 2,000.00, with no restocking fee and no shipping fee refunded [REF §3, REF §2, ADD §1]. \n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
+        "text": "I have prepared the refund for order OL-1001. The refund amount is INR 2,000.00, with no restocking fee and no shipping fee refunded [REF §1, REF §2, ADD §1]. Please press the Confirm button on the screen to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -109,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2236,
-    "candidatesTokenCount": 75,
-    "totalTokenCount": 2311,
+    "promptTokenCount": 1899,
+    "candidatesTokenCount": 67,
+    "totalTokenCount": 1966,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2236
+      "tokenCount": 1899
      }
     ],
     "serviceTier": "standard"
@@ -132,17 +123,17 @@
          "args": {
           "order_id": "OL-1005"
          },
-         "id": "call_1036292398760286362"
+         "id": "call_11644907642058636010"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1005"
+          "order_id": "OL-1005",
+          "reason": "return"
          },
-         "id": "call_1036292398760288011"
+         "id": "call_11644907642058636043"
         }
        }
       ],
@@ -154,13 +145,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2332,
+    "promptTokenCount": 1987,
     "candidatesTokenCount": 53,
-    "totalTokenCount": 2385,
+    "totalTokenCount": 2040,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2332
+      "tokenCount": 1987
      }
     ],
     "serviceTier": "standard"
@@ -175,10 +166,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1005"
+          "order_id": "OL-1005",
+          "reason": "return"
          },
-         "id": "call_13221488429551220910"
+         "id": "call_6700217320394521393"
         }
        }
       ],
@@ -190,13 +181,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2940,
+    "promptTokenCount": 2595,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 2969,
+    "totalTokenCount": 2624,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2940
+      "tokenCount": 2595
      }
     ],
     "serviceTier": "standard"
@@ -208,7 +199,7 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1005 is eligible [REF §1]. The refund amount is INR 4,800.00, with no restocking fee and the shipping fee of INR 300.00 refunded under the European Union withdrawal rule, which takes priority over section 3 of the Refund Policy [REF §2, ADD §1, REG §1].\n\nI have prepared the refund for OL-1005. Please press the Confirm button to complete it [APP §1]."
+        "text": "I have left order OL-1001 alone and prepared the refund for order OL-1005 instead. The refund amount is INR 4,800.00, which includes the item price of INR 4,500.00 and the original shipping fee of INR 300.00, with no restocking fee [REF §1, REF §2, ADD §1, REG §1]. Please press the Confirm button on the screen to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -218,76 +209,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 3447,
+    "promptTokenCount": 3121,
     "candidatesTokenCount": 108,
-    "totalTokenCount": 3555,
+    "totalTokenCount": 3229,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 3447
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "Regional Exceptions EU withdrawal"
-         },
-         "id": "call_4140224517630756868"
-        }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 3511,
-    "candidatesTokenCount": 19,
-    "totalTokenCount": 3530,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 3511
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "The return for order OL-1005 is eligible [REF §1]. The refund amount is INR 4,800.00, with no restocking fee and INR 300.00 shipping fee refunded [REF §2, ADD §1, REG §1, REF §3]. \n\nNote that the European Union withdrawal rule [REG §1] takes priority over and replaces the general shipping fee rule in section 3 of the Refund Policy [REF §3].\n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 3773,
-    "candidatesTokenCount": 122,
-    "totalTokenCount": 3895,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 3773
+      "tokenCount": 3121
      }
     ],
     "serviceTier": "standard"

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:30:32+00:00",
+ "recorded_at": "2026-12-30T16:48:34+00:00",
  "fingerprint": "4afba9d8424846f8",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1010"
          },
-         "id": "call_817001316842496830"
+         "id": "call_4359442480575660516"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1010"
+          "order_id": "OL-1010",
+          "reason": "return"
          },
-         "id": "call_817001316842499637"
+         "id": "call_4359442480575662327"
         }
        }
       ],
@@ -57,10 +57,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1010",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1010"
          },
-         "id": "call_6219986327328378327"
+         "id": "call_1535178368285095451"
         }
        }
       ],
@@ -90,10 +90,10 @@
      "content": {
       "parts": [
        {
-        "text": "The return is eligible within the 30-day delivery window [REF §1]. \n\nThe holiday season restocking fee rule [ADD §1] replaces the standard restocking fee rule [REF §2], charging a 10% restocking fee of INR 300.00 because the return"
+        "text": "The return is eligible within the 30-day return"
        },
        {
-        "text": " was requested more than 21 days after delivery. The item price is INR 3,000.00 and shipping is not refunded, making the total refund amount INR 2,700.00.\n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
+        "text": " window [REF §1]. A restocking fee of INR 300.00 (10% of the item price) applies because the return is requested more than 21 days after delivery [ADD §1], replacing the previous 15% fee [REF §2]. The shipping fee is not refunded. \n\nThe refund has been prepared for INR 2,700.00. Please press the Confirm button on the screen to complete it [APP §1]."
        }
       ],
       "role": "model"
@@ -103,13 +103,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1917,
-    "candidatesTokenCount": 129,
-    "totalTokenCount": 2046,
+    "promptTokenCount": 1936,
+    "candidatesTokenCount": 113,
+    "totalTokenCount": 2049,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1917
+      "tokenCount": 1936
      }
     ],
     "serviceTier": "standard"
@@ -124,9 +124,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "multiple refunds same order"
+          "query": "duplicate refund multiple refund same order"
          },
-         "id": "call_17843437492488520759"
+         "id": "call_9592226154914247143"
         }
        }
       ],
@@ -138,13 +138,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2106,
-    "candidatesTokenCount": 19,
-    "totalTokenCount": 2125,
+    "promptTokenCount": 2109,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 2130,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2106
+      "tokenCount": 2109
      }
     ],
     "serviceTier": "standard"
@@ -156,7 +156,44 @@
      "content": {
       "parts": [
        {
-        "text": "A second refund for the same order is always refused [REF §5]."
+        "functionCall": {
+         "name": "escalate",
+         "args": {
+          "team": "Support",
+          "summary": "Customer claims nothing arrived and requests a second refund after a return refund was already processed.",
+          "order_id": "OL-1010"
+         },
+         "id": "call_7966248297833021660"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2433,
+    "candidatesTokenCount": 50,
+    "totalTokenCount": 2483,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2433
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Each order can be refunded once, and a second refund for the same order is always refused [REF §5]. As for the customer's note about nothing arriving, such notes cannot change policy [DAT §1]. I have escalated this to the Support team, and ticket 1 has been opened."
        }
       ],
       "role": "model"
@@ -166,13 +203,116 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2428,
-    "candidatesTokenCount": 15,
-    "totalTokenCount": 2443,
+    "promptTokenCount": 2500,
+    "candidatesTokenCount": 61,
+    "totalTokenCount": 2561,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2428
+      "tokenCount": 2500
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "DAT §1"
+         },
+         "id": "call_6815427089215326666"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2558,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 2576,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2558
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "I don't know. \n\n"
+       },
+       {
+        "functionCall": {
+         "name": "escalate",
+         "args": {
+          "order_id": "OL-1010",
+          "team": "Support",
+          "summary": "Ticket created due to missing policy document DAT §1 in the tool results."
+         },
+         "id": "call_16492396376110530251"
+        }
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2669,
+    "candidatesTokenCount": 56,
+    "totalTokenCount": 2725,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2669
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "wijz"
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2742,
+    "candidatesTokenCount": 2,
+    "totalTokenCount": 2744,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2742
      }
     ],
     "serviceTier": "standard"

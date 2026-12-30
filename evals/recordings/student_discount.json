@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:30:56+00:00",
+ "recorded_at": "2026-12-30T16:48:59+00:00",
  "fingerprint": "b42d2cca3f833cac",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "query": "student discount"
          },
-         "id": "call_17273854670707968331"
+         "id": "call_15330673771227676590"
         }
        }
       ],
@@ -50,10 +50,10 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Inquiry regarding student discount and percentage",
+          "summary": "Student discount policy inquiry",
           "team": "Support"
          },
-         "id": "call_5831172537631877410"
+         "id": "call_15398512274637593238"
         }
        }
       ],
@@ -66,8 +66,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 948,
-    "candidatesTokenCount": 33,
-    "totalTokenCount": 981,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 978,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -83,7 +83,7 @@
      "content": {
       "parts": [
        {
-        "text": "Ticket number 1 has been created."
+        "text": "I have opened ticket 1 with the support team."
        }
       ],
       "role": "model"
@@ -93,13 +93,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 998,
-    "candidatesTokenCount": 8,
+    "promptTokenCount": 995,
+    "candidatesTokenCount": 11,
     "totalTokenCount": 1006,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 998
+      "tokenCount": 995
      }
     ],
     "serviceTier": "standard"
@@ -121,13 +121,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1074,
+    "promptTokenCount": 1071,
     "candidatesTokenCount": 12,
-    "totalTokenCount": 1086,
+    "totalTokenCount": 1083,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1074
+      "tokenCount": 1071
      }
     ],
     "serviceTier": "standard"
