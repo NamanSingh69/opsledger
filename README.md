@@ -87,7 +87,7 @@ Final run: 30 December 2026, 22:26 IST, live with `gemini-3.5-flash-lite`: **15 
 
 The six earlier live runs that evening gave 11 to 14 of 15, and the model does not answer the same way each time, so expect a miss now and then. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
 
-SECOND_MODEL
+The second model, `gemini-3.1-flash-lite`, passed **14 of 15** on 31 December 2026 at 00:25 IST (saved as 18:55 UTC). In the missed case Gemini was busy and the app answered from the rules; nothing was paid. Its first two full runs gave 11 of 15. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. After this change the first model was checked with its recorded answers (15 of 15), not with a new live run, because its free quota for the day was used up.
 
 Every live run is kept in `evals/results`, also the ones with failures.
 
@@ -105,7 +105,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 - Keyword search finds words, not meanings. With 11 short documents that is enough; with hundreds I would add embeddings.
 - The warehouse and the payment provider are simulated in `app/backends.py`.
-- The answer check compares numbers and citations, and stops "it was paid" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right.
+- The answer check compares numbers and citations, and stops "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
