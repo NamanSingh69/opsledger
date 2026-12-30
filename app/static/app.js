@@ -12,7 +12,9 @@ const CASES = [
   ["Normal refund", "The rules allow it, you confirm it.", "Refund OL-1001, it is a return.", false],
   ["Not in the documents", "The agent has to say that it does not know.", "Is there a student discount?", false],
 ];
-let busy = false, policies = {}, orders = [], entries = [];
+let busy = false, policies = {}, orders = [];
+let drawn = 0;          // how many entries of the server's log are on the page
+let session = null;     // changes when the server has lost the old data
 
 // Text from the server only ever goes in as text, never as HTML.
 function el(tag, cls, ...children) {
@@ -37,11 +39,13 @@ async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
     .catch(() => { throw new Error("No connection to the server. Please try again."); });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server did not answer. Please try again.");
+  // status: the app refused the request. Without it, nobody knows if the request arrived.
+  if (!r.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "The server did not answer. Please try again."),
+    {status: r.status < 500 || data.detail ? r.status : 0});
   return data;
 }
 
-/* ---- The conversation. Each entry is plain data, so a reload can draw it again. ---- */
+/* ---- The conversation. The server keeps the log, so a reload or a second tab shows the same. ---- */
 
 const DRAW = {
   user: e => el("div", "msg user text", e.text),
@@ -50,19 +54,30 @@ const DRAW = {
   result: e => drawResult(e),
 };
 
-function show(entry) {
-  entries.push(entry);
-  try { sessionStorage.setItem("entries", JSON.stringify(entries)); } catch { /* storage full or off: only a reload loses the text */ }
-  return draw(entry);
-}
 function draw(entry) {
   $("welcome").hidden = true;
   $("chips").hidden = false;
+  if (entry.type !== "event") drawn++;       // events are only on this page, not in the log
   const node = DRAW[entry.type](entry);
   $("log").append(node);
   // An answer starts at its question, everything else shows the newest line.
   $("log").scrollTop = entry.type === "answer" ? ([...document.querySelectorAll(".user")].at(-1) || node).offsetTop - 4 : $("log").scrollHeight;
   return node;
+}
+const tell = (text, tone) => draw({type: "event", text, tone});
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// After a reload or a lost reply: draw what the server has, until found(log) is true or the time is over.
+async function catchUp(found, seconds = 60) {
+  for (let i = 0; i < seconds / 1.5; i++) {
+    const log = await api("/api/log").catch(() => null);
+    if (log) {
+      log.slice(drawn).forEach(draw);
+      if (found(log)) return true;
+    }
+    await pause(1500);
+  }
+  return false;
 }
 
 function drawAnswer(r) {
@@ -140,7 +155,8 @@ function triesList(text) {      // "stop shipment: ok on try 1; refund: try 1 fa
   return el("ol", "tries", ...text.replace(/\.$/, "").split("; ").map(t => el("li", / failed/.test(t) ? "failed" : / ok on /.test(t) ? "" : "info", t)));
 }
 
-const TITLES = {done: "paid once", undone: "not paid, everything undone", needs_review: "locked for a person", rejected: "not paid", refused: "refused"};
+const TITLES = {done: "paid once", undone: "not paid, everything undone", needs_review: "locked for a person", rejected: "not paid",
+  refused: "refused", replaced: "replaced by a newer request"};
 function drawResult({done, key}) {
   const [what, steps] = done.result.split(" Steps: ");
   const box = el("div", "msg event " + (done.status === "done" ? "good" : done.status === "rejected" ? "" : "bad"),
@@ -154,7 +170,7 @@ async function repeat(key, order) {
   await work("Sending the same key a second time", async () => {
     await api(`/api/actions/${key}/approve`, {chaos: $("chaos").checked});
     const s = await refresh(order), rows = s.refunds.filter(r => r.order_id === order).length;
-    show({type: "event", tone: "good", text: `Same key, same result: nothing was paid again. ${order} has ${rows} refund. Payments sent in this demo: ${s.payments}.`});
+    tell(`Same key, same result: nothing was paid again. ${order} has ${rows} refund. Payments sent in this demo: ${s.payments}.`, "good");
   });
 }
 
@@ -162,7 +178,11 @@ function ask(action) {
   const o = orders.find(o => o.id === action.order_id);
   $("dialogTitle").textContent = `Refund order ${action.order_id}?`;
   $("dialogSum").textContent = money(action.amount_paise);
-  const facts = [["Item", `${o.item}, ${money(o.item_paise)}`], ["Customer", `${o.customer} (${o.tier})`], ["Reason", action.reason], ["Key", action.idempotency_key]];
+  const facts = [["Item", `${o.item}, ${money(o.item_paise)}`]];
+  if (action.fee_paise) facts.push(["Restocking fee", "minus " + money(action.fee_paise)]);
+  facts.push(["Shipping fee", action.shipping_paise ? "plus " + money(action.shipping_paise) : "not refunded"]);
+  if (action.stops_shipment) facts.push(["Also", "stops the shipment"]);
+  facts.push(["Customer", `${o.customer} (${o.tier})`], ["Reason", action.reason], ["Key", action.idempotency_key]);
   $("dialogFacts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
   return new Promise(done => {
     let choice = false;
@@ -176,11 +196,29 @@ function ask(action) {
 // The action carries its own key, so pressing twice or sending it twice cannot pay twice.
 async function decide(action) {
   const key = action.idempotency_key, yes = await ask(action);
+  let askAgain = false;
   await work(yes ? "Refund is running. A failed step is tried up to 3 times" : "Saving your decision", async () => {
-    const done = await api(`/api/actions/${key}/${yes ? "approve" : "reject"}`, {chaos: $("chaos").checked});
-    show({type: "result", done, key});
+    try {
+      const done = await api(`/api/actions/${key}/${yes ? "approve" : "reject"}`, {chaos: $("chaos").checked});
+      if (done.status === "executing") throw new Error("another tab was faster");
+      draw({type: "result", done, key});
+    } catch (e) {
+      if (e.status === 404) tell(e.message, "bad"); else askAgain = await settle(key);
+    }
     await refresh(action.order_id);
   });
+  if (askAgain) await decide(action);
+}
+
+// The reply to a click is missing. The server knows if the click arrived and how it ended. True: ask again.
+async function settle(key) {
+  await catchUp(() => true);          // wait until the server answers
+  if ((await refresh()).actions.some(a => a.idempotency_key === key)) {
+    tell("Your click did not reach the server. Nothing was paid.", "bad");
+    return true;
+  }
+  if (!await catchUp(log => log.some(e => e.key === key))) tell("The result is not known yet. Look at the orders and tickets.", "bad");
+  return false;
 }
 
 /* ---- The tables ---- */
@@ -193,6 +231,12 @@ function fill(table, heads, rows) {
 async function refresh(current) {
   const s = await api("/api/state");
   orders = s.orders;
+  if (session && session !== s.session) {
+    drawn = s.entries;
+    tell("The demo server has restarted. All data is back to the start, so messages above may not match the tables.", "bad");
+  }
+  session = s.session;
+  sessionStorage.setItem("session", session);
   $("loading").hidden = true;
   const small = (text, cls) => el("small", cls, text), words = t => t.replaceAll("_", " ");
   fill($("orders"), [["Order", "id"], ["Item"], ["Price", "num"], ["Status"]], orders.map(o => ({
@@ -233,7 +277,7 @@ async function work(label, job) {
   try {
     await job();
   } catch (e) {
-    show({type: "event", tone: "bad", text: e.message});
+    tell(e.message, "bad");
     return false;
   } finally {
     clearInterval(clock);
@@ -247,13 +291,19 @@ async function work(label, job) {
 async function send(text) {
   text = text.trim();
   if (busy || !text) return;
-  show({type: "user", text});
+  draw({type: "user", text});
   $("text").value = "";
   let state;
+  const order = (text.match(/OL-\d{4}/i) || [""])[0].toUpperCase(), before = drawn;
   const ok = await work("Reading the policies and the order", async () => {
-    const reply = await api("/api/chat", {message: text});
-    show({type: "answer", reply});
-    state = await refresh((text.match(/OL-\d{4}/i) || [""])[0].toUpperCase());
+    try {
+      draw({type: "answer", reply: await api("/api/chat", {message: text})});
+    } catch (e) {
+      const log = await api("/api/log").catch(() => []);
+      if (e.status || log.length < before) { drawn = log.length; throw e; }     // it never arrived, or it was refused
+      if (!await catchUp(log => log.length > before)) throw e;                  // the reply was lost on the way
+    }
+    state = await refresh(order);
   });
   if (!ok) $("text").value ||= text;
   if (state?.actions.length) await decide(state.actions.at(-1));
@@ -280,7 +330,7 @@ for (const [label, about, message, chaos] of CASES) {
 $("chaos").onchange = showChaos;
 $("form").onsubmit = e => { e.preventDefault(); send($("text").value); };
 $("reset").onclick = async () => {
-  try { await api("/api/reset", {}); sessionStorage.clear(); location.reload(); } catch (e) { show({type: "event", tone: "bad", text: e.message}); }
+  try { await api("/api/reset", {}); sessionStorage.clear(); location.reload(); } catch (e) { tell(e.message, "bad"); }
 };
 
 (async () => {
@@ -288,10 +338,14 @@ $("reset").onclick = async () => {
   showChaos();
   try {
     policies = await api("/api/policies");
-    const state = await refresh();
-    // The server remembers the conversation. Draw it again after a reload, but not when the server has started over.
-    entries = state.messages ? JSON.parse(sessionStorage.getItem("entries") || "[]") : [];
-    entries.forEach(draw);
+    session = sessionStorage.getItem("session");
+    let state = await refresh();
+    const log = await api("/api/log");
+    log.slice(drawn).forEach(draw);
+    // The page was closed or reloaded while the server was still working.
+    if (log.at(-1)?.type === "user") await work("The server is still working on this message", () => catchUp(l => l.at(-1).type !== "user"));
+    if (state.running.length) await work("Refund is running", () => settle(state.running[0].idempotency_key));
+    state = await refresh();
     if (state.actions.length) await decide(state.actions.at(-1));
-  } catch (e) { $("loading").textContent = e.message; }
+  } catch (e) { $("loading").hidden = false; $("loading").textContent = e.message; }
 })();

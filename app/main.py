@@ -169,7 +169,13 @@ def chat(body: Chat, request: Request, response: Response):
         if con.execute("SELECT COUNT(*) FROM messages").fetchone()[0] > MESSAGES_PER_SESSION * 5:
             raise HTTPException(429, "This conversation is long enough. Please press Start over.")
         show(con, {"type": "user", "text": body.message})
-        reply = agent.reply(con, body.message)
+        try:
+            reply = agent.reply(con, body.message)
+        except Exception:       # never leave a question on the screen that nobody will answer
+            show(con, {"type": "answer", "reply": {"answer": "Something broke while I worked on this. Please ask again.",
+                                                   "mode": "safe answer", "trace": [], "ms": 0,
+                                                   "usage": {"input_tokens": 0, "output_tokens": 0}}})
+            raise
         show(con, {"type": "answer", "reply": reply})
         return reply
 
