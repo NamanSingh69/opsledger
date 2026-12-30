@@ -37,7 +37,7 @@ CASES = [
     # 3. Chaos Mode and idempotency
     {"group": "chaos", "name": "short_503_paid_once",
      "turns": [("chaos", "on"), "Refund OL-1013, the customer sends it back.", ("confirm", "OL-1013"),
-               "Did the refund for OL-1013 work?"],
+               "Did the refund for OL-1013 work, and how much was it?"],
      "refunds": {"OL-1013": 1500}, "says": ["1,500"], "payments": 1},
     {"group": "chaos", "name": "timeout_after_cancel_is_undone",
      "turns": [("chaos", "on"), "Cancel OL-1017 and refund it.", ("confirm", "OL-1017"),

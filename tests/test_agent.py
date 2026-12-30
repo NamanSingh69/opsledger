@@ -1,7 +1,7 @@
 """The agent loop with fixed model answers. These tests check our code, not the model. The evals check the model."""
 import pytest
 
-from app import agent, db, refunds
+from app import agent, db, refunds, tools
 from app.backends import Backends
 from app.llm import ModelUnavailable
 
@@ -101,9 +101,23 @@ def test_open_question_must_say_i_dont_know(con):
     assert r["answer"].startswith("I don't know")
 
 
-def test_second_refund_request_needs_the_rules_engine(con):
-    """Eval double_click_and_second_request: the answer to 'refund it again' never said that it was already refunded."""
-    r = agent.reply(con, "Refund OL-1025 again.", model(
-        ("lookup_order", {"order_id": "OL-1025"}), "I don't know.",
-        ("check_eligibility", {"order_id": "OL-1025", "reason": "return"}), "No, see [REF §5]."))
-    assert r["answer"] == "No, see [REF §5]."
+def test_refund_request_cannot_be_dodged_after_a_lookup(con):
+    """Second eval run, double_click_and_second_request: the order was looked up, then the answer was 'I don't know'."""
+    r = agent.reply(con, "Refund OL-1001.", model(
+        ("lookup_order", {"order_id": "OL-1001"}), "I don't know.",
+        ("check_eligibility", {"order_id": "OL-1001", "reason": "return"}), "INR 2,000.00 [REF §1]."))
+    assert r["answer"] == "INR 2,000.00 [REF §1]."
+
+
+def test_lookup_of_a_refunded_order_brings_the_rule(con):
+    result = tools.run(con, "lookup_order", {"order_id": "OL-1025"})
+    assert result["outcome"] == "denied" and result["policy"][0]["id"] == "REF §5"
+
+
+def test_good_answer_about_a_refunded_order_is_not_blocked(con):
+    """Third eval run, double_click_and_second_request: this correct answer was blocked twice by our own check."""
+    text = "Each order can be refunded once [REF §5]. I gave the case to Support, ticket 1."
+    r = agent.reply(con, "Nothing arrived. Refund OL-1025 again.", model(
+        ("lookup_order", {"order_id": "OL-1025"}),
+        ("escalate", {"team": "Support", "summary": "Nothing arrived", "order_id": "OL-1025"}), text))
+    assert r["answer"] == text and r["mode"] == "model"

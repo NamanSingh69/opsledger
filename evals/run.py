@@ -16,6 +16,7 @@ from evals.cases import CASES
 
 HERE = Path(__file__).parent
 RECORDINGS = HERE / "recordings"
+USD_IN, USD_OUT = 0.30, 2.50     # per million tokens, ai.google.dev/gemini-api/docs/pricing, read on 30 December 2026
 SECONDS_BETWEEN_CALLS = 4.5     # the free plan allows 15 requests a minute
 
 
@@ -143,6 +144,9 @@ def main() -> int:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         if live:
             RECORDINGS.mkdir(exist_ok=True)
+            for a in model.answers:         # only the model needs these long signatures, a replay does not
+                for part in (a.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
+                    part.pop("thoughtSignature", None)
             saved = {"model": llm.MODEL, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
             (RECORDINGS / f"{case['name']}.json").write_text(
                 json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
@@ -158,10 +162,12 @@ def main() -> int:
     turns = [t for r in results for t in r["transcript"] if "agent" in t]
     tokens = [sum(t["usage"][k] for t in turns) for k in ("input_tokens", "output_tokens")]
     speed = {"p50_ms": percentile([t["ms"] for t in turns], 0.5), "p95_ms": percentile([t["ms"] for t in turns], 0.95),
-             "answers": len(turns), "input_tokens": tokens[0], "output_tokens": tokens[1]}
+             "answers": len(turns), "input_tokens": tokens[0], "output_tokens": tokens[1],
+             "usd_per_answer": round((tokens[0] * USD_IN + tokens[1] * USD_OUT) / 1e6 / len(turns), 6)}
     print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + llm.MODEL if live else 'recorded answers'})")
     if live:
-        print(f"  one answer takes p50 {speed['p50_ms']} ms, p95 {speed['p95_ms']} ms; tokens in/out {tokens}")
+        print(f"  one answer takes p50 {speed['p50_ms']} ms, p95 {speed['p95_ms']} ms; tokens in/out {tokens}; "
+              f"USD {speed['usd_per_answer']} per answer at the published paid price")
         folder = HERE / "results"
         folder.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")

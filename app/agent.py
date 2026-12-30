@@ -124,8 +124,8 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
         found += _skipped_rules(message + text, trace)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
-                and not re.search(r"(don.t|do not) know", text)):
-            found.append("the question went to Support, so say \"I don't know\" and give the ticket number")
+                and "§" not in text and not re.search(r"(don.t|do not) know", text)):
+            found.append("the question went to Support without an answer from the documents, so say \"I don't know\" and give the ticket number")
         trace.append({"step": "answer check", "problems": found})
         if not found:
             return finish(text)
@@ -140,8 +140,9 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 def _skipped_rules(text: str, trace: list[dict]) -> list[str]:
     """text is the question and the answer. If either is about a refund or fee, the rules in code must have run for
     each order that was looked up. The model may not apply the policy to an order by itself."""
-    asked = lambda *tools: {(s["args"] or {}).get("order_id") for s in trace if s["step"] in tools}
-    missing = asked("lookup_order") - asked("check_eligibility", "request_refund")
+    looked_up = {s["args"]["order_id"] for s in trace if s["step"] == "lookup_order" and "order" in s["result"]}
+    decided = {s["args"].get("order_id") for s in trace if "outcome" in (s.get("result") or {})}
+    missing = sorted(looked_up - decided)
     if missing and re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", text, re.I):
         return [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
     return []
