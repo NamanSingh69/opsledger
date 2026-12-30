@@ -69,7 +69,10 @@ def generate(body: dict) -> dict:
                     return answer | {"usedModel": model.name, "notUsed": not_used}
             if f"{model.name}: {problem}" not in not_used:
                 not_used.append(f"{model.name}: {problem}")
-        time.sleep(min(attempt + 1, max(0, end - time.monotonic())))
+        wait = max(attempt + 1, _free_in())
+        if attempt == ROUNDS - 1 or wait > end - time.monotonic():
+            break
+        time.sleep(wait)
     raise ModelUnavailable("; ".join(not_used))
 
 
@@ -84,6 +87,16 @@ def _reserve(model: Model) -> str:
             return "our own limit is reached"
         times.append(now)
     return ""
+
+
+def _free_in() -> float:
+    """Seconds until a model has room again under our limit for a minute. 0 when no model waits only for that."""
+    with lock:
+        now = time.time()
+        waits = [used[m.name][-m.per_minute] + 60 - now for m in MODELS
+                 if skip_until.get(m.name, 0) <= now and len(used.get(m.name, [])) < m.per_day
+                 and sum(t > now - 60 for t in used.get(m.name, [])) >= m.per_minute]
+    return max(0, min(waits, default=0)) + (0.1 if waits else 0)
 
 
 def _ask(model: Model, body: dict, key: str, seconds: float) -> tuple[dict | None, str]:

@@ -120,3 +120,16 @@ def test_failure_between_eligibility_and_answer(con, google):
     r = agent.reply(con, "What is the fee for OL-1006?")
     assert r["answer"] == "The fee is INR 120.00 [ADD §1]."
     assert [s["step"] for s in r["trace"]] == ["model", "check_eligibility", "model", "answer check"]
+
+
+def test_a_full_minute_is_waited_for_when_a_model_has_room_soon(google, monkeypatch):
+    """Seven quick messages in a row must not end in 'AI not available'. Found on the live app."""
+    google |= {FIRST: [(429, DAY_QUOTA)], SECOND: [text("b")]}
+    clock = [1000.0]
+    monkeypatch.setattr(llm.time, "time", lambda: clock[0])
+    monkeypatch.setattr(llm.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    for _ in range(llm.MODELS[1].per_minute):
+        assert llm.generate({})["usedModel"] == SECOND
+        clock[0] += 3
+    assert llm.generate({})["usedModel"] == SECOND
+    assert clock[0] - 1000 >= 60

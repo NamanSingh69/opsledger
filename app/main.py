@@ -153,7 +153,8 @@ def state(request: Request, response: Response):
 def log(request: Request, response: Response):
     _, con = session(request, response)
     with closing(con):
-        return [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
+        entries = [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
+        return [e | {"audit": refunds.audit(con, e["key"])} if e["type"] == "result" else e for e in entries]
 
 
 def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> None:
@@ -179,6 +180,14 @@ def chat(body: Chat, request: Request, response: Response):
             raise
         show(con, {"type": "answer", "reply": reply})
         return reply
+
+
+@app.get("/api/actions/{key}")
+def history(key: str, request: Request, response: Response):
+    """The audit rows of one refund. The page asks for them while the refund runs."""
+    _, con = session(request, response)
+    with closing(con):
+        return refunds.audit(con, key)
 
 
 @app.post("/api/actions/{key}/approve")

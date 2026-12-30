@@ -24,6 +24,8 @@ CREATE UNIQUE INDEX one_live_action ON actions(order_id) WHERE status IN('execut
 CREATE TABLE tickets(id INTEGER PRIMARY KEY, order_id TEXT, team TEXT, summary TEXT);
 -- What the payment provider itself has recorded. It stands for a system outside this app.
 CREATE TABLE provider_payments(idempotency_key TEXT PRIMARY KEY, order_id TEXT, amount_paise INTEGER, state TEXT);
+-- The history of each refund, one row for each thing that happened, written at that moment. The page draws it.
+CREATE TABLE audit(id INTEGER PRIMARY KEY, action_key TEXT, step TEXT, outcome TEXT, note TEXT, ms REAL, at REAL);
 CREATE TABLE messages(id INTEGER PRIMARY KEY, content TEXT);
 -- What the page shows, so that a reload or a second tab can draw it again. action_key: one result for one click.
 CREATE TABLE screen(id INTEGER PRIMARY KEY, entry TEXT, action_key TEXT UNIQUE);

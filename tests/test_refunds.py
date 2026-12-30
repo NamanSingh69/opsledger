@@ -176,3 +176,23 @@ def test_action_cut_off_by_a_crash_is_found_at_the_next_start(con):
     assert refunds.recover(con) == 1
     assert refunds.get(con, key)["status"] == "needs_review"
     assert one(con, "SELECT team FROM tickets WHERE order_id='OL-1001'") == "Operations"
+
+
+def test_every_step_is_written_down_at_the_moment_it_happens(con, monkeypatch):
+    seen_while_waiting = []
+    action = refunds.propose(con, "OL-1017", "cancel")
+    key = action["idempotency_key"]
+    monkeypatch.setattr(refunds.time, "sleep", lambda s: seen_while_waiting.append(len(refunds.audit(con, key))))
+    refunds.approve(con, key, Backends(con, chaos=True))
+    assert [(r["step"], r["outcome"]) for r in refunds.audit(con, key)] == [
+        ("prepared", "ok"), ("confirmed", "ok"), ("stop shipment", "ok"), ("refund", "failed"), ("refund", "failed"), ("refund", "failed"),
+        ("ask the provider", "ok"), ("answer of the provider", "info"), ("restore shipment", "ok"), ("ticket", "ok"), ("finished", "undone")]
+    assert seen_while_waiting == [4, 5]
+
+
+def test_after_a_crash_the_steps_before_it_are_known(con):
+    key = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    con.execute("UPDATE actions SET status='executing' WHERE idempotency_key=?", (key,))
+    refunds.record(con, key, "stop shipment", "ok", "ok on try 1")
+    refunds.recover(con)
+    assert "stop shipment: ok on try 1; server: stopped" in refunds.get(con, key)["result"]
