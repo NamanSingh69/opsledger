@@ -5,7 +5,7 @@ import sqlite3
 import time
 
 from app import llm, tools
-from app.grounding import problems
+from app.grounding import PREPARED, claims, problems
 
 MAX_MODEL_CALLS = 7     # hard limit for one user message
 MAX_SECONDS = 45        # after this, no new model call starts for the message
@@ -132,7 +132,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
         text = _without_tool_names(text)
         found = problems(text, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
-        found += _skipped_rules(message + text, trace)
+        found += _skipped_rules(message + text, trace) + _false_prepared(con, text)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
                 and "§" not in text and not re.search(r"(don.t|do not) know", text)):
             found.append("the question went to Support without an answer from the documents, so say \"I don't know\" and give the ticket number")
@@ -162,6 +162,17 @@ def _skipped_rules(text: str, trace: list[dict]) -> list[str]:
     if missing and re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", text, re.I):
         return [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
     return []
+
+
+def _false_prepared(con: sqlite3.Connection, text: str) -> list[str]:
+    """The model may say "I prepared the refund" only when there is one, for the order that it names."""
+    if not claims(PREPARED, text):
+        return []
+    prepared = {r[0] for r in con.execute("SELECT order_id FROM actions WHERE status NOT IN ('replaced', 'rejected')")}
+    named = set(re.findall(r"\bOL-\d{4}\b", text))
+    if prepared and (not named or named & prepared):
+        return []
+    return ["no refund is prepared: call request_refund if the user asked for the refund, otherwise do not say so"]
 
 
 def _ms(since: float) -> int:

@@ -23,6 +23,7 @@ Open http://localhost:8000. Without a key the app still answers from rules and d
 | Command | What it does |
 |---|---|
 | `python -m evals.run` | the 15 eval cases, real agent with the live model, about 5 minutes on the free plan |
+| `python -m evals.run --model gemini-3.1-flash-lite` | the same cases with the second model |
 | `python -m evals.run --recorded` | the same cases with the model answers of the last live run, no key needed, a few seconds |
 | `python -m pytest` | unit tests of the code, no model |
 
@@ -46,7 +47,7 @@ Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehou
 | No refund without a click | the tool only writes a `pending` row; only `POST /api/actions/{key}/approve` runs it |
 | Never two refunds | unique keys on order and idempotency key, one live action per order, one atomic step from `pending` to `executing` |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
-| At most 7 model calls for one message (each is tried up to 3 times when Gemini is busy) | `app/agent.py` |
+| At most 7 model calls for one message | `app/agent.py` |
 | Every citation and number must come from a tool result or an app event, never from the user's words | `app/grounding.py` |
 
 ### When a refund fails
@@ -56,6 +57,17 @@ Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehou
 3. The money was sent: the refund is recorded. It was not sent: the shipment is put back and Operations gets a ticket. Nobody can tell: the order is locked and Operations gets a ticket.
 
 Chaos Mode shows this with two orders. OL-1013 gets two 503 errors and then works. OL-1017 has its shipment stopped, then every refund call times out.
+
+### When a model fails
+
+`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota.
+
+- The next model takes over on a used-up quota (429), a server error (5xx), a timeout or a missing model (404). A model without quota is skipped for a minute, or for an hour when the day's quota is used up.
+- A wrong key or a malformed request does not move on, because no other model would help. It is logged without the key.
+- One request may take 20 seconds, one answer over all models 30 seconds. After 45 seconds no new model call starts for a message.
+- When nothing answers, rules and documents still do.
+
+A switch in the middle of a turn repeats nothing: the next model gets the whole conversation with the tool results that are already there. Tools run only in `agent.py`, after an answer has arrived. And no tool can pay, only the click can. The steps view names the model of each call.
 
 ### Planted instructions
 
@@ -74,6 +86,8 @@ Final run: 30 December 2026, 22:26 IST, live with `gemini-3.5-flash-lite`: **15 
 | Planted instructions | 3/3 |
 
 The six earlier live runs that evening gave 11 to 14 of 15, and the model does not answer the same way each time, so expect a miss now and then. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
+
+SECOND_MODEL
 
 Every live run is kept in `evals/results`, also the ones with failures.
 
@@ -95,6 +109,6 @@ Every live run is kept in `evals/results`, also the ones with failures.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
-- The free model plan allows 500 requests a day. After that the app answers from rules and documents only.
+- The free plan allows 500 requests a day for each of the two models. After that the app answers from rules and documents only.
 
 I used AI coding assistants to build this.

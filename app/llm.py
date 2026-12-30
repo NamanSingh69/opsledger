@@ -23,10 +23,10 @@ class Model:
 MODELS = [
     Model("gemini-3.5-flash-lite", 14, 450),    # passed 15 of 15 eval cases; 15 requests a minute, 500 a day
     Model("gemini-3.1-flash-lite", 14, 450),    # the only other Gemini with 500 a day; takes over a started tool history
-    Model("gemma-4-31b-it", 5, 1000),           # 14,400 a day, but often overloaded and slow, so it is the last one
 ]
 # Left out: Gemini Helium, Hydrogen, 3.8, 3.6 and 3 Flash allow 20 free requests a day, about 7 answers.
-# Gemini Carbon and Neon have no free plan.
+# Gemini Carbon and Neon have no free plan. Gemma 4 has 14,400 a day, but answered only 1 of 9 test requests, the others
+# with "high demand" after up to 56 seconds.
 if os.environ.get("OPSLEDGER_MODELS"):
     MODELS = [Model(name.strip(), 14, 450) for name in os.environ["OPSLEDGER_MODELS"].split(",")]
 

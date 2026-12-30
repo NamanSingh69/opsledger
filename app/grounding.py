@@ -20,7 +20,10 @@ TICKET = re.compile(r"\b(opened|created|raised|filed)\b[^.]*\bticket|\bticket\b[
 RULE = re.compile(r"INR|%|\b(days?|polic(y|ies)|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
 
 
-def _claims(pattern: re.Pattern, answer: str) -> bool:
+PREPARED = re.compile(r"\b(I|we)('ve| have)?( now| already| just)? prepared\b|\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b", re.I)
+
+
+def claims(pattern: re.Pattern, answer: str) -> bool:
     """True when a sentence states it as a fact. 'Nothing has been paid' and 'once it was paid' do not."""
     return any(pattern.search(s) and not NOT_DONE.search(s) for s in re.split(r"(?<=[.!?])\s+", answer))
 
@@ -35,9 +38,9 @@ def problems(answer: str, evidence: str) -> list[str]:
     if re.search(r"replac|instead|priority|overrid|\bnot \d+%", answer, re.I):
         found += [f"cite {loser} as well, the rule that {winner} replaces" for winner, loser in REPLACES.items()
                   if winner in cited and loser not in cited and loser in known]
-    if _claims(PAID, answer) and not IS_PAID.search(evidence):
+    if claims(PAID, answer) and not IS_PAID.search(evidence):
         found.append("no refund was paid, only an [app event] can say so")
-    if _claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
+    if claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
         found.append("no ticket was opened, call escalate first")
     if not cited and RULE.search(answer) and not re.search(r"\?|(don.t|do not) know|order ID", answer):
         found.append("the answer states a rule or a number without a citation such as [REF §1]")

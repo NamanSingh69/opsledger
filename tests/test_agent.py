@@ -121,3 +121,20 @@ def test_good_answer_about_a_refunded_order_is_not_blocked(con):
         ("lookup_order", {"order_id": "OL-1025"}),
         ("escalate", {"team": "Support", "summary": "Nothing arrived", "order_id": "OL-1025"}), text))
     assert r["answer"] == text and r["mode"] == "model"
+
+
+def test_a_refund_that_was_not_prepared_cannot_be_claimed(con):
+    """Found by running the eval cases on the second model: it said 'prepared' without calling the tool."""
+    claim = ("The refund amount is INR 1,080.00 [REF §1]. I have prepared the refund for you.")
+    r = agent.reply(con, "Refund OL-1006, it is a return.", model(
+        ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}), claim,
+        ("request_refund", {"order_id": "OL-1006", "reason": "return"}), claim))
+    assert r["mode"] == "model"
+    assert con.execute("SELECT status FROM actions WHERE order_id = 'OL-1006'").fetchone()[0] == "pending"
+    assert any("no refund is prepared" in p for s in r["trace"] for p in s.get("problems", []))
+
+
+@pytest.mark.parametrize("text", ["Would you like me to prepare the refund?", "I have not prepared a refund.",
+                                  "A refund is prepared when you ask for it, and a person must press Confirm [APP §1]."])
+def test_talking_about_preparing_is_no_claim(con, text):
+    assert not agent._false_prepared(con, text)

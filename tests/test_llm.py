@@ -9,7 +9,7 @@ from app import agent, llm, refunds
 from app.backends import Backends
 from tests.test_agent import con  # noqa: F401
 
-FIRST, SECOND, THIRD = "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it"
+FIRST, SECOND = "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"
 DAY_QUOTA = {"error": {"message": "quota", "details": [{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}}
 
 
@@ -45,7 +45,7 @@ def google(monkeypatch):
 
 
 def test_the_list_is_fixed_and_in_this_order():
-    assert [m.name for m in llm.MODELS] == [FIRST, SECOND, THIRD]
+    assert [m.name for m in llm.MODELS] == [FIRST, SECOND]
 
 
 def test_day_quota_moves_on_and_is_remembered(google):
@@ -63,10 +63,10 @@ def test_other_outages_move_on(google, failure):
 
 
 def test_all_models_down_ends_in_rules_and_documents(con, google):
-    google |= {FIRST: [(503, {})], SECOND: [httpx.ReadTimeout("slow")], THIRD: [(503, {})]}
+    google |= {FIRST: [(503, {})], SECOND: [httpx.ReadTimeout("slow")]}
     r = agent.reply(con, "What is the fee for OL-1006?")
     assert r["mode"] == "rules only" and "120.00" in r["answer"]
-    assert len(google["asked"]) <= 9
+    assert len(google["asked"]) == 6
 
 
 @pytest.mark.parametrize("status, body", [
@@ -89,7 +89,7 @@ def test_own_limit_of_a_model_moves_on(google):
 def test_total_time_is_limited(google, monkeypatch):
     clock = [0.0]
     monkeypatch.setattr(llm.time, "monotonic", lambda: clock.__setitem__(0, clock[0] + 9) or clock[0])
-    google |= {FIRST: [(503, {})], SECOND: [(503, {})], THIRD: [(503, {})]}
+    google |= {FIRST: [(503, {})], SECOND: [(503, {})]}
     with pytest.raises(llm.ModelUnavailable):
         llm.generate({})
     assert len(google["asked"]) <= 4
