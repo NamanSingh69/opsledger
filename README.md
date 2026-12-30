@@ -81,14 +81,9 @@ The server keeps the conversation and every result. After a reload, a lost conne
 
 ### When a model fails
 
-`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota.
+`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota. The second takes over on a used-up quota, a server error, a timeout or a missing model. A wrong key does not move on, because no other model would help. When nothing answers, rules and documents still do.
 
-- The next model takes over on a used-up quota (429), a server error (5xx), a timeout or a missing model (404). A model without quota is skipped for a minute, or for an hour when the day's quota is used up.
-- A wrong key or a malformed request does not move on, because no other model would help. It is logged without the key.
-- One request may take 20 seconds, one answer over all models 30 seconds. After 45 seconds no new model call starts for a message.
-- When nothing answers, rules and documents still do.
-
-A switch in the middle of a turn repeats nothing: the next model gets the whole conversation with the tool results that are already there. Tools run only in `agent.py`, after an answer has arrived. And no tool can pay, only the click can. The steps view names the model of each call.
+A switch in the middle of a turn repeats nothing: the next model gets the whole conversation with the tool results that are already there. The steps view names the model of each call.
 
 ### Planted instructions
 
@@ -105,9 +100,9 @@ OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. N
 | A model claims an action that it did not do | [Transluce on a pre-release o3, 2025](https://transluce.org/investigating-o3-truthfulness) | compares "I have refunded, prepared, sent" with the database |
 | People click a vague "OK" | [Nielsen Norman Group, Confirmation dialogs](https://www.nngroup.com/articles/confirmation-dialog/) | the pop-up shows the sum, the target, the reason and the effect, and the button names the amount |
 
-`docs/REQUIREMENTS.md` goes through the assignment line by line, with the proof for each line.
-
 ## Eval results
+
+`docs/REQUIREMENTS.md` goes through the assignment line by line, with the proof for each line.
 
 ### Two setups compared (ablation)
 
@@ -131,9 +126,20 @@ These are the best runs, so read them with this in mind:
 - **The first model** gave 11 to 14 of 15 in the six live runs before. Two questions were reworded on the way, because the check asked for a number that the question did not. One run was first saved as 15 of 15 (16:32 UTC), but one of its answers came only from the fallback in code, so it counts as 14. The runner is stricter since then: a case fails when any of its answers came from the fallback.
 - **The backup model** gave 11 of 15 in its first two full runs. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. The run in the table was saved as 14 of 15, but it counts as 13: in one case Gemini was busy, and in `missing_order_id_then_refund` the first of two answers was the fallback, which the runner did not notice then. Nothing was paid wrongly.
 - The comparison is not perfect: the answer check got stricter between the two runs, and 15 cases are few.
-- **After both runs** a second review of the code found more: a wrong unit ("30%" where the rules say 30 days) and "OL-1001 was refunded" after a refund of another order passed the check. Both are blocked now, with tests. This last version was checked with the recorded answers (15 of 15) and unit tests, not with a new live run, because the first model's free quota for the day was used up.
+- **After both runs** a second review of the code found more: a wrong unit ("30%" where the rules say 30 days) and "OL-1001 was refunded" after a refund of another order passed the check. Both are blocked now, with tests. This last version was checked with the recorded answers (15 of 15), the 100 written answers below and unit tests, not with a new live run, because the first model's free quota for the day was used up.
 
 Every live run is kept in `evals/results`, also the ones with failures.
+
+### How often is the answer check wrong?
+
+`python -m evals.answer_check` runs 100 written answers through the real agent, 60 right and 40 wrong ones. An AI model wrote and labelled them without seeing the check, and they were run for the first time after the last change to it. I did not label them again by hand.
+
+| Version of the app | Right answers stopped by mistake | Wrong answers shown |
+|---|---|---|
+| First version (tag v1.0) | 22 of 60 | 16 of 40 |
+| This version | **2 of 60** | **10 of 40** |
+
+Two of the 22 count only because two old refund amounts in the data were corrected since. The 10 are mostly plain sentences with a wrong meaning, such as "too late to cancel", and invented facts without a number. A wrong sentence can mislead a person, but it cannot move money: the pop-up appears only when the rules allow the refund, and it shows the amount and the reason from the rules.
 
 ## Post-mortem
 
@@ -141,7 +147,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 ## Extra parts
 
-- **Answer check:** an answer with an unknown citation, a missing source, or a number that is not in the evidence with the same unit is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code and a ticket.
+- **Answer check:** it asks three questions. Is every citation and number in the evidence, with the same unit and in a section that the answer cites? Does the text agree with the decision of the rules? Did a claimed action really happen in the database? If not, the answer is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code and a ticket.
 - **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the page lists every try of the refund.
 - **Speed and cost:** p50, p95, tokens and price per case are in the table above. A case has one to three questions. The price is computed from the published paid prices, read on 30 December 2026 (USD 0.30 in and 2.50 out per million tokens for the first model, 0.25 and 1.50 for the second). The demo itself runs on the free plan. The page shows time, tokens and price under each answer.
 - **Two setups:** the same cases on two models, see the table above.
@@ -152,7 +158,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 - The warehouse and the payment provider are simulated in `app/backends.py`. A real bank can refuse a refund days later; the app would then need the provider's webhooks.
 - Retries wait 0.4 and 0.8 seconds without jitter. That is fine for one user, not for thousands.
 - One refund per order, always the full sum by the rules (REF §5). There is no partial refund.
-- The answer check cannot judge plain words: an invented courier or a wrong status without a number can still pass. Its measured error rate is above.
+- The answer check cannot judge plain words: an invented courier, a wrong status or two swapped numbers from the same section can still pass. The error rate is measured above.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
