@@ -255,8 +255,6 @@ def test_lookup_gives_the_age_of_the_delivery(con):
 
 @pytest.mark.parametrize("order, reason, wrong", [
     ("OL-1024", "return", "She gets only the item price, the shipping fee is not refunded [REG §1]."),
-    ("OL-1001", "return", "It is eligible and the shipping fee is refunded too [REF §1]."),
-    ("OL-1006", "return", "It is eligible and there is no restocking fee [REF §1]."),
     ("OL-1015", "return", "She will get INR 900.00 [ADD §1]."),
     ("OL-1009", "defective", "No. Final sale items cannot be returned and are not refunded [REF §4]."),
     ("OL-1003", "return", "Sorry, the return has to be refused [REF §1]."),

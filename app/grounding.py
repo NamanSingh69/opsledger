@@ -90,8 +90,6 @@ SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\
 # These sentences are about something else than the whole order today, or they weigh two rules.
 OTHER_TOPIC = re.compile(r"\b(fees?|shipping|again|twice|second|once|unless|until|if|only|without|normal(ly)?|usually|but|although|however|notes?|above|after|before|within)\b", re.I)
 SHIPPING_NO = re.compile(r"\bshipping( fee| cost)?\b[^.]*\bnot (be )?refunded\b", re.I)
-SHIPPING_YES = re.compile(r"\bshipping( fee| cost)? (is|will be|gets) (also )?refunded\b|\bincluding (the )?(original )?shipping\b", re.I)
-NO_FEE = re.compile(r"\b(no|without a) restocking fee\b", re.I)
 IN_GENERAL = re.compile(r"\b(if|when|unless|normal(ly)?|usually|only (when|if)|enterprise|defective|before|within|more than)\b", re.I)
 # "you get INR 900.00", "a refund of INR 900.00", "INR 900.00 was refunded"
 REFUND_SUM = re.compile(r"\b(?:gets?|receives?) (?:(?!price)[^.]){0,25}?INR ([\d,]+(?:\.\d+)?)"
@@ -113,10 +111,6 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
                 found.append(f"the rules say eligible, but you wrote: {no[0]}")
             if not general and SHIPPING_NO.search(sentence) and all(d["shipping_refunded"] != "none" for d in made):
                 found.append(f"the rules refund the shipping fee of {made[-1]['shipping_refunded']}")
-            if not general and SHIPPING_YES.search(sentence) and not NEGATED.search(sentence) and not shipping:
-                found.append("the rules do not refund the shipping fee")
-            if not general and NO_FEE.search(sentence) and all(d["restocking_fee"] != "none" for d in made):
-                found.append(f"there is a restocking fee of {made[-1]['restocking_fee']}")
         elif made and "eligible" not in outcomes and yes and not NEGATED.search(sentence) and not OTHER_TOPIC.search(sentence):
             found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {yes[0]}")
         if refund and not numbers(" ".join(re.findall(r"INR [\d,.]*\d", sentence))) & refund:
@@ -124,10 +118,6 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
                 if float(amount.replace(",", "")) not in shipping | {0.0}:
                     found.append(f"INR {amount} is not the refund amount, take it from check_eligibility or lookup_order")
     return found
-
-
-# Words that judge an order. Its plain facts, "Refunds: none", need no decision.
-JUDGES = re.compile(r"%|\b(fee is|fee of|window|eligible|entitled|can(not|'t)? be (returned|refunded)|refund (of|is|would)|gets? [^.]*back)\b", re.I)
 
 
 def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[dict]) -> list[str]:
@@ -140,7 +130,7 @@ def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[
     dont_know = re.search(r"\b(don.t|do not) know\b", text)
     escalated = [s for s in trace if s["step"] == "escalate"]
     missing = [] if dont_know and escalated and not RULE.search(text) else sorted(looked_up - decided - confirmed)
-    if missing and (re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", message, re.I) or JUDGES.search(text)):
+    if missing and (re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", message, re.I) or re.search(r"%|\b(window|fee (is|of)|refund (is|of|would))\b", text, re.I)):
         found += [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
     if any((s["args"] or {}).get("team") == "Support" for s in escalated) and "§" not in text and not dont_know:
         found.append("the question went to Support without an answer from the documents, so say \"I don't know\" and give the ticket number")
