@@ -1,0 +1,160 @@
+import threading
+
+import pytest
+
+from app import db, refunds
+from app.backends import Backends
+
+
+@pytest.fixture
+def path(tmp_path):
+    p = str(tmp_path / "t.db")
+    con = db.connect(p)
+    db.seed(con)
+    con.close()
+    return p
+
+
+@pytest.fixture
+def con(path):
+    con = db.connect(path)
+    yield con
+    con.close()
+
+
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(refunds, "PAUSES", (0, 0))
+
+
+def one(con, sql, *args):
+    return con.execute(sql, args).fetchone()[0]
+
+
+def test_proposal_changes_nothing_until_the_click(con):
+    a = refunds.propose(con, "OL-1001", "return")
+    assert a["status"] == "pending" and a["amount_paise"] == 200000
+    assert one(con, "SELECT status FROM orders WHERE id='OL-1001'") == "delivered"
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 0
+
+
+def test_ineligible_order_gets_no_action(con):
+    assert refunds.propose(con, "OL-1007", "return") is None
+    assert one(con, "SELECT COUNT(*) FROM actions") == 0
+
+
+def test_second_click_returns_the_first_result(con):
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    first = refunds.approve(con, key, Backends(con))
+    second = refunds.approve(con, key, Backends(con))
+    assert first["status"] == "done" and second == first
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1
+
+
+def test_two_clicks_at_the_same_moment_pay_once(path):
+    con = db.connect(path)
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    barrier, results = threading.Barrier(8), []
+
+    def click():
+        c = db.connect(path)
+        barrier.wait()
+        results.append(refunds.approve(c, key, Backends(c))["status"])
+        c.close()
+
+    threads = [threading.Thread(target=click) for _ in range(8)]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert len(results) == 8 and set(results) <= {"done", "executing"}
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1
+    assert one(con, "SELECT COUNT(*) FROM refunds WHERE order_id='OL-1001'") == 1
+
+
+def test_two_different_actions_for_one_order_pay_once(path):
+    """Two proposals with different keys, approved at once: the database lets only one through."""
+    con = db.connect(path)
+    keys = [refunds.propose(con, "OL-1001", "return")["idempotency_key"] for _ in range(2)]
+    barrier = threading.Barrier(2)
+
+    def click(key):
+        c = db.connect(path)
+        barrier.wait()
+        refunds.approve(c, key, Backends(c))
+        c.close()
+
+    threads = [threading.Thread(target=click, args=(k,)) for k in keys]
+    [t.start() for t in threads]
+    [t.join() for t in threads]
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1
+    assert one(con, "SELECT COUNT(*) FROM refunds WHERE order_id='OL-1001'") == 1
+
+
+def test_database_itself_refuses_a_second_refund(con):
+    import sqlite3
+    con.execute("INSERT INTO refunds(order_id, amount_paise, idempotency_key) VALUES('OL-1001', 1, 'a')")
+    with pytest.raises(sqlite3.IntegrityError):
+        con.execute("INSERT INTO refunds(order_id, amount_paise, idempotency_key) VALUES('OL-1001', 1, 'b')")
+
+
+def test_short_503_is_retried_and_paid_once(con):
+    key = refunds.propose(con, "OL-1013", "return")["idempotency_key"]
+    r = refunds.approve(con, key, Backends(con, chaos=True))
+    assert r["status"] == "done" and "503" in r["result"]
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1
+
+
+def test_timeout_puts_the_shipment_back_and_tells_operations(con):
+    key = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    r = refunds.approve(con, key, Backends(con, chaos=True))
+    assert r["status"] == "undone"
+    assert one(con, "SELECT state FROM shipments WHERE order_id='OL-1017'") == "moving"
+    assert one(con, "SELECT status FROM orders WHERE id='OL-1017'") == "in_transit"
+    assert one(con, "SELECT COUNT(*) FROM refunds WHERE order_id='OL-1017'") == 0
+    assert one(con, "SELECT team FROM tickets WHERE order_id='OL-1017'") == "Operations"
+
+
+def test_after_an_undone_refund_a_new_try_works_and_the_old_key_does_not(con):
+    old = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    refunds.approve(con, old, Backends(con, chaos=True))
+    new = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    assert refunds.approve(con, new, Backends(con))["status"] == "done"
+    assert refunds.approve(con, old, Backends(con))["status"] == "undone"
+    assert one(con, "SELECT COUNT(*) FROM provider_payments WHERE state='paid'") == 1
+
+
+def test_lost_answer_but_money_sent_counts_as_paid(con):
+    """The provider paid, only its answer was lost. Undoing here would give away the goods and the money."""
+    class LostAnswer(Backends):
+        def pay(self, key, order_id, amount):
+            super().pay(key, order_id, amount)
+            raise TimeoutError("no answer")
+
+    key = refunds.propose(con, "OL-1018", "cancel")["idempotency_key"]
+    assert refunds.approve(con, key, LostAnswer(con))["status"] == "done"
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 1
+
+
+def test_unclear_state_locks_the_order(con):
+    class Dark(Backends):
+        def pay(self, key, order_id, amount):
+            raise TimeoutError("no answer")
+
+        def void(self, key, order_id, amount):
+            raise TimeoutError("no answer")
+
+    key = refunds.propose(con, "OL-1018", "cancel")["idempotency_key"]
+    assert refunds.approve(con, key, Dark(con))["status"] == "needs_review"
+    assert one(con, "SELECT status FROM orders WHERE id='OL-1018'") == "locked"
+    assert one(con, "SELECT COUNT(*) FROM tickets WHERE order_id='OL-1018'") == 1
+    assert refunds.propose(con, "OL-1018", "cancel") is None
+
+
+def test_rules_are_checked_again_at_the_click(con):
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    con.execute("UPDATE accounts SET fraud_flag = 1 WHERE id = 'A01'")
+    assert refunds.approve(con, key, Backends(con))["status"] == "refused"
+    assert one(con, "SELECT COUNT(*) FROM provider_payments") == 0
+
+
+def test_unknown_key(con):
+    assert refunds.approve(con, "no-such-key", Backends(con)) is None

@@ -19,6 +19,8 @@ CREATE TABLE refunds(id INTEGER PRIMARY KEY, order_id TEXT UNIQUE REFERENCES ord
   amount_paise INTEGER, idempotency_key TEXT UNIQUE, created_on TEXT);
 CREATE TABLE actions(id INTEGER PRIMARY KEY, order_id TEXT, reason TEXT, amount_paise INTEGER,
   idempotency_key TEXT UNIQUE, status TEXT DEFAULT 'pending', result TEXT DEFAULT '');
+-- One order can have only one action that is running, finished or unclear.
+CREATE UNIQUE INDEX one_live_action ON actions(order_id) WHERE status IN('executing','done','needs_review');
 CREATE TABLE tickets(id INTEGER PRIMARY KEY, order_id TEXT, team TEXT, summary TEXT);
 -- What the payment provider itself has recorded. It stands for a system outside this app.
 CREATE TABLE provider_payments(idempotency_key TEXT PRIMARY KEY, order_id TEXT, amount_paise INTEGER, state TEXT);

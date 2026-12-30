@@ -1,0 +1,120 @@
+"""Proposing and executing refunds. This is the only file that moves money or changes an order."""
+import sqlite3
+import time
+import uuid
+
+from app.backends import Backends, TemporaryError
+from app.db import TODAY
+from app.rules import evaluate, rupees
+
+PAUSES = (0.4, 0.8)     # seconds between the 3 tries of one step (OUT §1)
+
+
+def open_ticket(con: sqlite3.Connection, order_id: str | None, team: str, summary: str) -> int:
+    return con.execute("INSERT INTO tickets(order_id, team, summary) VALUES(?,?,?)", (order_id, team, summary)).lastrowid
+
+
+def propose(con: sqlite3.Connection, order_id: str, reason: str) -> dict | None:
+    """Write down a refund that waits for a click. None when the rules do not allow it."""
+    d = evaluate(con, order_id, reason)
+    if d is None or d.outcome != "eligible":
+        return None
+    key = uuid.uuid4().hex
+    con.execute("UPDATE actions SET status='replaced' WHERE order_id=? AND status='pending' AND reason<>?",
+                (order_id, reason))
+    con.execute("INSERT INTO actions(order_id, reason, amount_paise, idempotency_key) VALUES(?,?,?,?)",
+                (order_id, reason, d.amount_paise, key))
+    return get(con, key)
+
+
+def get(con: sqlite3.Connection, key: str) -> dict | None:
+    row = con.execute("SELECT * FROM actions WHERE idempotency_key=?", (key,)).fetchone()
+    return dict(row) if row else None
+
+
+def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | None:
+    """Run an action after the click. Calling it again with the same key only returns the first result."""
+    action = get(con, key)
+    if action is None:
+        return None
+    try:
+        # Only one caller can move the row from pending to executing. The index one_live_action in db.py
+        # also stops a second action for the same order.
+        won = con.execute("UPDATE actions SET status='executing' WHERE idempotency_key=? AND status='pending'",
+                          (key,)).rowcount
+    except sqlite3.IntegrityError:
+        _finish(con, key, "refused", "Another refund for this order is already running or finished. Nothing was paid.")
+        return get(con, key)
+    if not won:
+        return get(con, key)
+
+    order_id, amount = action["order_id"], action["amount_paise"]
+    d = evaluate(con, order_id, action["reason"])
+    if d.outcome != "eligible" or d.amount_paise != amount:
+        _finish(con, key, "refused", f"The rules no longer allow this refund. Nothing was changed. {d.explanation}")
+        return get(con, key)
+
+    log: list[str] = []
+    before = con.execute("SELECT state FROM shipments WHERE order_id=?", (order_id,)).fetchone()[0]
+    stopped = False
+    try:
+        if d.cancel_shipment:
+            _retry(lambda: backends.stop_shipment(order_id), "stop shipment", log)
+            stopped = True
+        _retry(lambda: backends.pay(key, order_id, amount), "refund", log)
+        paid = True
+    except Exception:
+        # The money may or may not have gone out. Ask the provider, and close the key so it cannot pay later.
+        try:
+            paid = backends.void(key, order_id, amount) == "paid"
+        except Exception:
+            return _unclear(con, key, order_id, log)
+
+    if paid:
+        return _paid(con, key, order_id, amount, d.cancel_shipment, log)
+
+    if stopped:
+        try:
+            _retry(lambda: backends.restore_shipment(order_id, before), "restore shipment", log)
+        except Exception:
+            return _unclear(con, key, order_id, log)
+    ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed. " + "; ".join(log))
+    _finish(con, key, "undone", f"No money was sent.{' The shipment was stopped and is moving again.' if stopped else ''} "
+                                f"Ticket {ticket} is with the Operations team. Steps: {'; '.join(log)}.")
+    return get(con, key)
+
+
+def _retry(step, name: str, log: list[str]) -> None:
+    for attempt in range(1, 4):
+        try:
+            step()
+            log.append(f"{name}: ok on try {attempt}")
+            return
+        except (TemporaryError, TimeoutError) as error:
+            log.append(f"{name}: try {attempt} failed ({error})")
+            if attempt == 3:
+                raise
+            time.sleep(PAUSES[attempt - 1])
+
+
+def _paid(con, key, order_id, amount, cancelled, log) -> dict:
+    con.execute("BEGIN IMMEDIATE")      # refund row, order status and action change together or not at all
+    con.execute("INSERT INTO refunds(order_id, amount_paise, idempotency_key, created_on) VALUES(?,?,?,?)",
+                (order_id, amount, key, TODAY.isoformat()))
+    con.execute("UPDATE orders SET status='refunded' WHERE id=?", (order_id,))
+    _finish(con, key, "done", f"{rupees(amount)} refunded.{' The shipment was stopped.' if cancelled else ''} "
+                              f"Steps: {'; '.join(log)}.")
+    con.execute("COMMIT")
+    return get(con, key)
+
+
+def _unclear(con, key, order_id, log) -> dict:
+    con.execute("UPDATE orders SET status='locked' WHERE id=?", (order_id,))
+    ticket = open_ticket(con, order_id, "Operations", "Refund result unclear, order locked. " + "; ".join(log))
+    _finish(con, key, "needs_review", "It is not clear whether money was sent. The order is locked and ticket "
+                                      f"{ticket} is with the Operations team. Steps: {'; '.join(log)}.")
+    return get(con, key)
+
+
+def _finish(con, key, status, result) -> None:
+    con.execute("UPDATE actions SET status=?, result=? WHERE idempotency_key=?", (status, result, key))
