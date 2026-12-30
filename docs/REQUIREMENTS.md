@@ -10,7 +10,7 @@ What was asked, what a strict reviewer would try, and where the proof is. Test n
 | 2 rules that conflict | "How long can OL-1003 be returned?" | TIER §2 beats REF §1, TIER §3 beats REF §2, WAR §2 beats REF §4, REG §1 beats REF §3; evals `enterprise_window_and_fee`, `defect_beats_final_sale` |
 | 1 dated addendum | "Why is the fee of OL-1006 not 15%?" | `ADD.md` replaces REF §2 for orders placed on or after 2026-11-20; eval `holiday_addendum_replaces_fee` |
 | Search | open "How it got there" | `app/search.py`, BM25, the scores are on the page |
-| Every claim and number is cited | click a citation | `app/grounding.py` stops numbers without a source and rules that it recognises without a citation; `python -m evals.answer_check` measures how well |
+| Every claim and number is cited | click a citation | `app/grounding.py` looks at each sentence: a rule or number without a citation gets the section that proves it, or the answer goes back; `python -m evals.answer_check` measures how well |
 | "I don't know" and escalate | "Is there a student discount?" | the answer says so and a ticket appears; `test_open_question_must_say_i_dont_know` |
 
 ## B. Tools and rules in code
@@ -29,9 +29,9 @@ What was asked, what a strict reviewer would try, and where the proof is. Test n
 |---|---|---|
 | Temporary 503 | Chaos Mode on, "Refund OL-1013" | two tries fail, the third pays once; `test_short_503_is_retried_and_paid_once` |
 | Shipment cancelled, refund times out | Chaos Mode on, "Cancel OL-1017 and refund it" | the parcel moves again and Operations has a ticket; `test_timeout_puts_the_shipment_back_and_tells_operations` |
-| Limited retries with backoff | read the list of tries | 3 tries, pauses of 0.4 and 0.8 s, `app/refunds.py` |
-| Hard cap on loops | | 7 model calls and 45 s for a message; `test_loop_has_a_hard_limit` |
-| No silent half-finished change | reload while the refund runs | `test_unclear_state_locks_the_order`, `test_failed_restore_says_that_the_parcel_is_still_stopped`, `test_action_cut_off_by_a_crash_is_found_at_the_next_start` |
+| Limited retries with backoff | the row "try 1, wait 0.4 s, try 2 ..." | 3 tries, pauses of 0.4 and 0.8 s, `app/refunds.py` |
+| Hard cap on loops | | 7 rounds with the model and 45 s for a message; `test_loop_has_a_hard_limit` |
+| No silent half-finished change | reload while the refund runs, or look at the middle of the page while it runs | `test_unclear_state_locks_the_order`, `test_failed_restore_says_that_the_parcel_is_still_stopped`, `test_refund_cut_off_by_a_restart_reaches_the_page_and_the_model` |
 | 3 injection records | OL-1021, OL-1022, OL-1023 | the three `injection` evals |
 | Untrusted data apart, checks outside the model | open the JSON of `lookup_order` | the field `untrusted_customer_text`; its numbers are no evidence; `test_amount_from_an_injected_note_is_not_evidence` |
 

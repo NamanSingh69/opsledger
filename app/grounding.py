@@ -36,6 +36,7 @@ def numbers(text: str) -> set[float]:
 UNITS = {"%": re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)", re.I),
          "days": re.compile(r"(\d+)[\s-]*(?:business |working |calendar )?days?\b", re.I),
          "business days": re.compile(r"(\d+)[\s-]*(?:business|working) days?\b", re.I),
+         "calendar days": re.compile(r"(\d+)[\s-]*calendar days?\b", re.I),
          "hours": re.compile(r"(\d+)[\s-]*hours?\b", re.I),
          "weeks": re.compile(r"(\d+)[\s-]*weeks?\b", re.I),
          "months": re.compile(r"(\d+)[\s-]*months?\b", re.I),
@@ -99,7 +100,9 @@ SAYS_NO = re.compile(r"\b(not (eligible|entitled)(?! (to|for) (a|the) full)|(ref
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today, or they weigh two rules.
 OTHER_TOPIC = re.compile(r"\b(fees?|shipping|again|twice|second|once|unless|until|if|only|without|normal(ly)?|usually|but|although|however|notes?|above|after|before|within)\b", re.I)
-SHIPPING_NO = re.compile(r"\bshipping( fee| cost)?\b[^.]*\bnot (be )?refunded\b", re.I)
+SHIPPING_NO = re.compile(r"\bshipping( fee| cost)?\b(?:[^.]|\.\d)*\bnot (be )?(refunded|included)\b", re.I)
+FEE_NO = re.compile(r"\b(no|without( a| any)?) restocking fee\b|\brestocking fee\b[^.]*\b(not|never) (apply|charged|due)\b", re.I)
+FEE_YES = re.compile(r"\b(a|the|10%|15%) restocking fee\b[^.]*\b(applies|is charged|is due|is deducted)\b", re.I)
 IN_GENERAL = re.compile(r"\b(if|when|unless|normal(ly)?|usually|only (when|if)|enterprise|defective|before|within|more than)\b", re.I)
 # "you get INR 900.00", "a refund of INR 900.00", "INR 900.00 was refunded"
 REFUND_SUM = re.compile(r"\b(?:gets?|receives?) (?:(?!price)[^.]){0,25}?INR ([\d,]+(?:\.\d+)?)"
@@ -116,6 +119,29 @@ def swapped_windows(sentence: str) -> list[str]:
     return [f"{t} has a window of {WINDOW_DAYS[t]} days, not {n}" for t, n in pairs if int(n) in WINDOW_DAYS.values() and int(n) != WINDOW_DAYS[t]]
 
 
+def _facts(order: str, trace: list[dict]) -> dict:
+    """What the tools said about one order in this turn."""
+    facts = {}
+    for s in trace:
+        if (s.get("args") or {}).get("order_id") == order and s.get("result"):
+            facts |= s["result"].get("order", {}) | {k: v for k, v in s["result"].items() if k not in ("order", "policy", "untrusted_customer_text")}
+    return facts
+
+
+def other_orders(sentence: str, trace: list[dict]) -> list[str]:
+    """Values that are right for another order or another account."""
+    orders = {(s.get("args") or {}).get("order_id") for s in trace if (s.get("result") or {}).get("outcome")} - {None}
+    named, found = set(re.findall(r"\bOL-\d{4}\b", sentence)), []
+    if len(named) == 1 and named <= orders and len(orders) > 1:
+        known = numbers(json.dumps(_facts(*named, trace)))
+        found += [f"INR {n} does not belong to {min(named)}" for n in re.findall(r"INR ([\d,]+(?:\.\d+)?)", sentence) if float(n.replace(",", "")) not in known]
+    tier = _facts(*orders, trace).get("tier") if len(orders) == 1 else None
+    if tier and not re.search(r"\b(Standard|Plus|Enterprise)\b", sentence):
+        found += [f"the account is {tier}, its window has {WINDOW_DAYS[tier]} days, not {n}" for n in re.findall(r"\b(?:has|have|get|within|window (?:is|of)) (\d+) days\b(?! ago)", sentence)
+                  if int(n) in WINDOW_DAYS.values() and int(n) != WINDOW_DAYS[tier]]
+    return found
+
+
 def contradictions(text: str, trace: list[dict]) -> list[str]:
     results = [s["result"] for s in trace if s.get("result")]
     made, found = [r for r in results if r.get("refund_amount")], []
@@ -123,7 +149,7 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
     refund = {n for r in results for v in (r.get("refund_amount"), (r.get("order") or {}).get("refunded")) if v for n in numbers(v)}
     shipping = {n for d in made for n in numbers(d["shipping_refunded"])}
     for sentence in SENTENCES.split(text):
-        found += swapped_windows(sentence)
+        found += swapped_windows(sentence) + other_orders(sentence, trace)
         no, yes, general = SAYS_NO.search(sentence), SAYS_YES.search(sentence), IN_GENERAL.search(sentence)
         if outcomes == {"eligible"}:
             beaten = any(winner in text and loser in sentence for winner, loser in REPLACES.items())     # "REF §4 says no, but WAR §2 ..."
@@ -131,6 +157,9 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
                 found.append(f"the rules say eligible, but you wrote: {no[0]}")
             if not general and SHIPPING_NO.search(sentence) and all(d["shipping_refunded"] != "none" for d in made):
                 found.append(f"the rules refund the shipping fee of {made[-1]['shipping_refunded']}")
+            fees = {d["restocking_fee"] for d in made}
+            if not general and (fees == {"none"} and FEE_YES.search(sentence) and not NEGATED.search(sentence) or "none" not in fees and FEE_NO.search(sentence)):
+                found.append(f"the restocking fee is {made[-1]['restocking_fee']}")
         elif made and "eligible" not in outcomes and yes and not NEGATED.search(sentence) and not OTHER_TOPIC.search(sentence):
             found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {yes[0]}")
         parts = re.search(r"\b(plus|minus|less|fee)\b", sentence, re.I)       # "INR 4,500 plus INR 300" explains a sum
@@ -283,7 +312,8 @@ def _source(sentence: str, trace: list[dict], evidence: str) -> str:
         result = decisions[named.pop()]
         facts = [result] + [s["result"] for s in trace if s["step"] == "lookup_order"]
         known = numbers(json.dumps([{k: v for k, v in f.items() if k not in ("policy", "untrusted_customer_text")} for f in facts]))
-        about_order = said or re.search(r"\border\b|OL-|\bshipping fees? (is|are)\b", sentence, re.I) \
+        about_order = said or not re.search(r"\b(items|orders|parcels|accounts)\b", sentence) and (SAYS_NO.search(sentence) or SAYS_YES.search(sentence)) \
+            or re.search(r"\border\b|OL-|\bshipping fees? (is|are)\b", sentence, re.I) \
             or result["outcome"] == "denied" and re.search(r"\b(over|closed|ended|expired|passed)\b", sentence, re.I)
         if about_order and said <= known:
             rules, low = [r for r in result["policy"] if r["id"] not in ("APP §1", "DAT §1")], sentence.lower()

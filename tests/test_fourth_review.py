@@ -77,3 +77,23 @@ def test_refund_cut_off_by_a_restart_reaches_the_page_and_the_model(client):
         assert "needs_review" in json.dumps(agent.history(c)[-1])
         assert client.get("/api/actions").json()[0]["audit"][-1]["outcome"] == "needs_review"
     c.close()
+
+
+def decided(*orders):
+    c = main.db.connect(":memory:")
+    main.db.seed(c)
+    return [{"step": name, "args": args, "result": agent.tools.run(c, name, args)} for o in orders
+            for name, args in (("lookup_order", {"order_id": o}), ("check_eligibility", {"order_id": o, "reason": "return"}))]
+
+
+@pytest.mark.parametrize("orders, text, wrong", [
+    (["OL-1001", "OL-1013"], "OL-1001: INR 1,500.00", True),                    # the amount of the other order
+    (["OL-1001", "OL-1013"], "OL-1001: INR 2,000.00", False),
+    (["OL-1014"], "Greta has 60 days to return it.", True),                      # Plus: 45 days
+    (["OL-1014"], "The 60 days are for Enterprise accounts only.", False),
+    (["OL-1001"], "A restocking fee applies to this order.", True),
+    (["OL-1006"], "There is no restocking fee.", True),
+    (["OL-1001"], "There is no restocking fee.", False),
+    (["OL-1015"], "The shipping fee of INR 60.00 is not refunded.", True)])       # it came late
+def test_values_of_another_order_or_account_are_stopped(orders, text, wrong):
+    assert bool(grounding.contradictions(text, decided(*orders))) == wrong

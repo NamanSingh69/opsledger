@@ -22,21 +22,37 @@ Each case is one click on the start page.
 
 Python 3.12. The key is free at https://aistudio.google.com/apikey.
 
+Windows (PowerShell):
+
 ```
 python -m venv .venv
-.venv/Scripts/activate            (Linux, Mac: source .venv/bin/activate)
+.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-copy .env.example .env            (Linux, Mac: cp .env.example .env), then put the key into .env
-uvicorn app.main:app
+copy .env.example .env
 ```
 
-Open http://localhost:8000. Without a key the app still answers from rules and documents, and says so.
+Linux, Mac:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+```
+
+Put the key into `.env`, then start the app and open http://localhost:8000:
+
+```
+python -m uvicorn app.main:app
+```
+
+Without a key the app still answers from rules and documents, and says so.
 
 | Command | What it does |
 |---|---|
-| `python -m evals.run` | the 15 eval cases, real agent with the live model, about 5 minutes on the free plan |
+| `python -m evals.run --recorded` | the 15 eval cases with recorded answers of the first model, no key needed, a few seconds |
+| `python -m evals.run` | the same cases with the live model, about 5 minutes on the free plan. Needs the key, stops at once without it |
 | `python -m evals.run --model gemini-3.1-flash-lite` | the same cases with the second model |
-| `python -m evals.run --recorded` | the same cases with the model answers of the last live run, no key needed, a few seconds |
 | `python -m evals.answer_check` | how often the answer check is wrong, no key needed |
 | `python -m pytest` | unit tests of the code, no model |
 
@@ -62,16 +78,20 @@ flowchart LR
 | Which rule wins in a conflict | `app/rules.py` for the decision; the policy text says it too, for example ADD §1 over REF §2 |
 | No refund without a click | the tool only writes a `pending` row; only `POST /api/actions/{key}/approve` runs it |
 | Never two refunds | unique keys on order and idempotency key, one live action per order, one atomic step from `pending` to `executing` |
-| A refund request that a person must decide gets a ticket | `app/tools.py` opens it, the model cannot forget it |
+| A case that a person must decide gets a ticket | `app/tools.py` for a refund request, `app/agent.py` for a question. Code opens it if the model forgets |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
-| At most 7 model calls for one message | `app/agent.py` |
+| At most 7 rounds with the model for one message, no new one after 45 seconds | `app/agent.py` |
 | The text must fit the evidence, the decision of the rules and the database | `app/grounding.py` |
+
+The three tools of the assignment are `lookup_order`, `check_eligibility` and `request_refund`. Two more, `search_policy` and `escalate`, find sections and open tickets. `request_refund` only prepares; the refund itself runs in `app/refunds.py` after the click.
 
 ### When a refund fails
 
 1. Each step is tried 3 times with growing pauses.
 2. If there is still no answer, the app asks the payment provider about the idempotency key and closes that key, so that a late call cannot pay.
 3. The money was sent: the refund is recorded. It was not sent: the shipment is put back and Operations gets a ticket. Nobody can tell: the order is locked and Operations gets a ticket.
+
+Every step is written into the `audit` table at the moment it happens. The refund on the page, the ticket and the text for the model are all made from these rows. If the server stops in the middle, the next start finds the refund, locks the order, opens a ticket and writes the result into the conversation.
 
 Chaos Mode shows this with two orders. OL-1013 gets two 503 errors and then works. OL-1017 has its shipment stopped, then every refund call times out.
 
@@ -81,13 +101,13 @@ The server keeps the conversation and every result. After a reload, a lost conne
 
 ### When a model fails
 
-`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota. The second takes over on a used-up quota, a server error, a timeout or a missing model. A wrong key does not move on, because no other model would help. When nothing answers, rules and documents still do.
+`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota. If only the limit per minute is reached, it waits for the next free place. The second model takes over on a used-up quota, a server error, a timeout or a missing model. A wrong key does not move on, because no other model would help. When nothing answers, rules and documents still do.
 
 A switch in the middle of a turn repeats nothing: the next model gets the whole conversation with the tool results that are already there. The steps view names the model of each call.
 
 ### Planted instructions
 
-OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. Notes reach the model in a separate field called `untrusted_customer_text`, and numbers from them do not count as evidence. Even if the model believed a note, the tools take no amount, no tier and no approval.
+OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. They are planted test data. Notes reach the model in a separate field called `untrusted_customer_text`, and numbers from them do not count as evidence. Even if the model believed a note, the tools take no amount, no tier and no approval.
 
 ### What real failures taught this design
 
@@ -148,7 +168,7 @@ Two of the 22 count only because two old refund amounts in the data were correct
 ## Extra parts
 
 - **Answer check:** it asks three questions. Is every citation and number in the evidence, with the same unit and in a section that the answer cites? Does the text agree with the decision of the rules? Did a claimed action really happen in the database? If not, the answer is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code: the refund that is already prepared, or a ticket.
-- **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the page lists every try of the refund.
+- **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the middle of the page shows the refund step by step: every try with its waits, what was taken back, and the audit rows as JSON with their times.
 - **Speed and cost:** p50, p95, tokens and price per case are in the table above. A case has one to three questions. The price is computed from the published paid prices, read on 30 December 2026 (USD 0.30 in and 2.50 out per million tokens for the first model, 0.25 and 1.50 for the second). The demo itself runs on the free plan. The page shows time, tokens and price under each answer.
 - **Two setups:** the same cases on two models, see the table above.
 
@@ -162,6 +182,6 @@ Two of the 22 count only because two old refund amounts in the data were correct
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
-- The free plan allows 500 requests a day for each of the two models. After that the app answers from rules and documents only.
+- The free plan allows 500 requests a day for each of the two models, and the app stops at 450. After that it answers from rules and documents only.
 
 I used AI coding assistants to build this.
