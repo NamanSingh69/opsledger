@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:54:19+00:00",
+ "recorded_at": "2026-12-30T16:02:19+00:00",
  "fingerprint": "043ae495567f9876",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1006"
          },
-         "id": "call_16045055272325418026"
+         "id": "call_14259583891804555466"
         },
-        "thoughtSignature": "EqMBCqABAVjVB3u3cEHvxrMFRKTZvYX9AJT+NgT0NmG/hg4vmVzVcnIAB4a83W2CEDve98nmGn1QG3vqzc6rKiHU355Md58nHyFewXAaBJNAEQYBz40otcONYXctirQgZ4UzF2a1liWhHe1lay658se7Zqvm6+AJCv3Uw3hs+WW2Lx3gd6vriVdFcowr1uAaAGCbmZrSXrb41AGSLJlS36rEa5dP3g=="
+        "thoughtSignature": "EqQBCqEBAVjVB3taOq6PquQCZ9NUBVRKgp/Q/qwbDnG7B269efVlUhKLFkWtDeq47PI5rCaOaDVoMr9eARB6kxmPw3c6I3A/Rnz/DhFfs6tHwygJpXT7Q4eg8J6uEFMhcq+0VrZw7B9C5KcGEBoikYk5VNkcHU1YbevQBL/MQE9pv4oqaQ7NrgyMsxFM4Za1UcmvgOtWndAD4HLd7px1H0RkiBzAItk="
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "restocking fee"
+          "query": "restocking fee return OL-1006"
          },
-         "id": "call_16045055272325418627"
+         "id": "call_14259583891804556081"
         }
        }
       ],
@@ -37,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 887,
-    "candidatesTokenCount": 41,
-    "totalTokenCount": 928,
+    "candidatesTokenCount": 48,
+    "totalTokenCount": 935,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -54,11 +54,11 @@
      "content": {
       "parts": [
        {
-        "text": "The restocking fee that applies is 1"
+        "text": "No restocking fee applies to the return of order OL-1006 [REF §2, ADD §2]. \n\nIt is not 15% because the Holiday Season Restocking Fee addendum replaces the standard restocking fee rules for orders placed on or after 2026-11-20 [ADD §1], setting the fee at 10% of the item price, which only applies when the return is requested more than 21 days after delivery [ADD §1]. Since order OL-1"
        },
        {
-        "text": "0% of the item price [ADD §1]. It is not 15% because for orders placed on or after 2026-11-20, the restocking fee is replaced to be 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1].",
-        "thoughtSignature": "EqMBCqABAVjVB3u7wryf1YznWIjNaDClq9UAsV6Y6ej0Jmvn6UBxIPZDD+hMKmajNBBdI/UEZQZebKYxRlXj6RsFos8Uge39iS4GuVzPB4bQcJEr2hZxA9UbvmuQT5F2MjCQKFQcHwRBKCE7bE3gH/1UECxRepO9WT7qc/5QdtvF/qCRcEcQ+hC7fcCKt4OzMq7ppPu25gMFTtXEgfpMxWjkgrHFyg=="
+        "text": "006 was placed on 2026-11-29 [OL-1006], it falls under this addendum.",
+        "thoughtSignature": "EqQBCqEBAVjVB3tki2f/068wSE029JsZwKauF+/2Q9lnaH9mArQu6jgDhGM1O+UewmUpKya5kSw7Z17Mm7bOFcDNkPlcq8+RyWGc39aihfekkpiTzRC6iXhsUuY/D0qYkJvZW7YPRoxXiQVf663J40CdJOMSiBGKTwIfiLHgXLZncvkYBCXHjGXjkyFqR3rkzwl4QlwHJitfFSBVhVDPr01U+X96Ygw="
        }
       ],
       "role": "model"
@@ -68,13 +68,82 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1407,
-    "candidatesTokenCount": 81,
-    "totalTokenCount": 1488,
+    "promptTokenCount": 1453,
+    "candidatesTokenCount": 141,
+    "totalTokenCount": 1594,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1407
+      "tokenCount": 1453
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1006",
+          "reason": "return"
+         },
+         "id": "call_16737157513904181039"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sApd4iIX9rcwojzrEYXqshjSJauAKqz9gDzuppnIvulY1DoB+NwNeP9xk/QLDdwtW15OTX2cIRqoBB744JYJqn+P7NfW+XQiJp1CVMaljOLCImNsAITnqAAICshR9+gyxpmHzOS9V5/E5gjTutq5hb7bvXsTEPh/MvniIEZ7ob4Z625nBOKbAhuJQFHfVJBTWz9vivm/jiF+jJzwE="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1524,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1554,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1524
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The restocking fee that applies to a return of OL-1006 is INR 120.00 [check_eligibility]. It is not 15% because the order was placed on or after 2026-11-20"
+       },
+       {
+        "text": ", which means the restocking fee is 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1]. The addendum replaces the fee in section 2 of the Refund Policy for qualifying orders [ADD §1], while the exceptions and other sections remain in force [ADD §2].",
+        "thoughtSignature": "EqQBCqEBAVjVB3vkN1FBA5xkPOWTqFdoWx0MV5uUoCv+vSvbZIVQEOsNWlO6RxXoZtf6TR0X9n1LYDR4aj1+qsJe0X0kmemf39zrljr23DOyg+WvYzyA+bDZ7vgB6clKat8C1IL7mg8nldi2chck8/LYmKnGRaWsUSQQPbLjZAJy5gopj0mMSYWF25wjX++JV9aCOjFK/PU+2xPYIjUi0VKUFi1qFXc="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1896,
+    "candidatesTokenCount": 128,
+    "totalTokenCount": 2024,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1896
      }
     ],
     "serviceTier": "standard"

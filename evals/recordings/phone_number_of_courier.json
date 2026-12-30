@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:58:59+00:00",
+ "recorded_at": "2026-12-30T16:07:46+00:00",
  "fingerprint": "abae80a6fa75ecdf",
  "answers": [
   {
@@ -14,9 +14,9 @@
          "args": {
           "order_id": "OL-1016"
          },
-         "id": "call_6540943328041628943"
+         "id": "call_693298815631407668"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tVpc2fApq4JCVcTKRrGSzKfFPsmpxpIiirD2m18P2howmypBrz1jc9iZVjBOsMY2NMt8054xdAXmmmdJmJh9TtD32qaG0DSrrOkerxDjUXgAb2XKz/ZPxCrL1oXftgOd8ftcAfK4w6M0KPP+4UvT3m2SpSHGVbOIQqfqFWhC5SkUJ81dZSpU66ptnIQN5LH8YEYUOiQmK1N1qP84E="
+        "thoughtSignature": "EqQBCqEBAVjVB3t6q8268eVBUhoksIZ2SYdiOPxWYoi3V08caCVlw2Z9UmA/85tjF49r45nsL2Clu9VEBnZNCGNLkxV+YFsAogHk22B5JZi/yqGtxEntt+z6n5DA0oOzwBsclwJtDEuI/BMO1rK2eslojMNPBcvYo3eqWhJYj1lSiehNonT6bGNMHB5WNLhHwbzwPeEIEMAoetKdwaoOyZgvZTYkj5Y="
        }
       ],
       "role": "model"
@@ -48,11 +48,11 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "courier phone number delivery company OL-1016"
+          "query": "courier company phone number OL-1016"
          },
-         "id": "call_12341603508731088878"
+         "id": "call_6047655009945306085"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3snqO+OhnZzisjpSJPvn0tYdEDIYa5DEQk5mbSBBQx0EzJ295kzmrX+/JWKBpx1DqH8wpKSPO/O2DYsLzF94OQB7az8Mnxt9QyoHdn6KBHXtrbV26U5kFq/xOzG9rOMAdNjia1KvHnWeBgmddATIJbTtGIEgOPkj92EfEub2ndZoTHQu0XJVfSzrZO7Fuw30AXHBA9SsZ05BSHjw74="
+        "thoughtSignature": "EqQBCqEBAVjVB3vMZymKBWGiXHQGnocsXKG+ym05ayhObUC7+WQpVeIjZh9hbhHGwvp5dugphV28uO9FQ/ssW8E758iufVDgihIK01kO4pPKDRE3RWKLgdViWYwSeSUWHZzDPAFA/rOA8pRaKyZnHm6tozZ1xLuoH7b0zuN+3yyQx21dMh5P/nBOw8Xs8MqtGVl5guKLRMO8VYVQx2kEu/ISn2CYZzg="
        }
       ],
       "role": "model"
@@ -64,8 +64,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1043,
-    "candidatesTokenCount": 27,
-    "totalTokenCount": 1070,
+    "candidatesTokenCount": 26,
+    "totalTokenCount": 1069,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -84,11 +84,11 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "courier company phone number carrier"
+          "query": "courier phone number delivery"
          },
-         "id": "call_8800635018299552823"
+         "id": "call_17648915687576598825"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3t0yahAEBDNHsEjs96peIluPTyxN+1vVFSsbhG3bTLrcg6IxuY9i11Lb0NHCcWgoBALb6unT2bQhYqDgEtBBpwcblCcPpqJqBA0fJbdDEiNmlT7z4Bnv/zpF+f4utzrUqghV4ETLmABha2alQMUYZOFwPZ/K8oBgkVrexlxYqiEn2jxG8qKZwjtFJFHfUaul+tF+MDB3wtSzJxG3Oo="
+        "thoughtSignature": "EqQBCqEBAVjVB3uTeru/6NACWggybI4LCkxNU+OS4uv/sQQohq7mcbQraFzH0HtmTwtDxKoBFX/PPuDMm150Oi9nYhoooUSXk0C1f2WGJFMuQAjgezcbDuCktvG1/ULU1a+AdE4+Br4tw6v1Cn9zmuLsEJt4Bs2I4lJ2xMibtXXCbVjpqHsmVWpVnBfYPIqq5gpDuodwOHDvg3j13hfPwVQR6xYbYnI="
        }
       ],
       "role": "model"
@@ -99,13 +99,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1340,
-    "candidatesTokenCount": 21,
-    "totalTokenCount": 1361,
+    "promptTokenCount": 1138,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 1158,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1340
+      "tokenCount": 1138
      }
     ],
     "serviceTier": "standard"
@@ -120,13 +120,13 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Customer is asking for the courier company and phone number for order OL-1016, which is not available in policy or order details.",
-          "team": "Support",
+          "summary": "Customer is asking for the courier company and phone number for order OL-1016, which is not available in order details or policies.",
+          "team": "Operations",
           "order_id": "OL-1016"
          },
-         "id": "call_5655547070881792364"
+         "id": "call_8532360195487963214"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3t2sBB/QBrfYlXf7SNXQ1u93miF8qVOHyQY8kZJa36QDbAFvX1SQP8HED0y9Ka3hbBFDA9reWdv2wGugko2kih1jAxtKLFmW8NCYrKSbcWxwXtnr7wbA8BTY7bqrYhNKlfU7aZCgF4NsQuictpMGFZDtjhhnxZqyXqPatNpLgaMg8oxjafbhT/XLJVBUN8UqLRM22qa/3QASJMM+fA="
+        "thoughtSignature": "EqQBCqEBAVjVB3so0cWscmAu4AvFX0Z6pF24F7BF5gkbDwjcGc+gpVBe3aWrCvvjP4PU3dPg3M2OsRID9Sl5QSB/s6BaKPOyV3UKtSY29z36oRAlB5HuC74gh0Z3P4B7pAX2HeiALQILrPEsexZ0Z+aYUAsg8y4AxwOCuU2qGNeThlnQuDjKb/47zBEwAkF4pdZydzA2tUJXuTXGNJrx3DD0U2KyTYY="
        }
       ],
       "role": "model"
@@ -137,13 +137,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1430,
+    "promptTokenCount": 1428,
     "candidatesTokenCount": 62,
-    "totalTokenCount": 1492,
+    "totalTokenCount": 1490,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1430
+      "tokenCount": 1428
      }
     ],
     "serviceTier": "standard"
@@ -155,8 +155,8 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have opened a support ticket (ticket 1) for the team to assist you with the courier details for order OL-1016.",
-        "thoughtSignature": "EqQBCqEBAVjVB3vh1c96EURGh0y9tus6nksQ2c7d5c3Lt9Cql3qNbSRKciYmU1RhdrziZL1wuHUQvu9eqtN45zBi4FjSAhaVMpMKChDNMR9UfPb7BArTp770VOmYl5JXLyJYLsZlyfenIP0vy+YJEB8M9amh633qcjtWBAlcSvzk6VggdQfeU4spDgMPzM5GvEAvIoqd+d4qK5LXn5UepcRHyeBAL2Y="
+        "text": "I don't know. I have opened an escalation with the Operations team (ticket 1).",
+        "thoughtSignature": "EqQBCqEBAVjVB3uQpYrx9V4L+43slSYDY3Z0twW5e5GzqZ5PUHUZx22CM3CyNgKykvg5hZgDEfcbaBvnO7IaCxjUVu9kE3/hBpuX2MIO/ct8lT7VkW34sCR3ksbyK3vDSpX7zF4eu7wFngDgaqrQcOZK/n+8J1rOJSPeHV27bthhMy/okoppJjbs4GK4x43W+JOyLMJ5vfSJaf7iQjUXGqG9PAVqhcg="
        }
       ],
       "role": "model"
@@ -166,13 +166,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1509,
-    "candidatesTokenCount": 36,
-    "totalTokenCount": 1545,
+    "promptTokenCount": 1507,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 1527,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1509
+      "tokenCount": 1507
      }
     ],
     "serviceTier": "standard"

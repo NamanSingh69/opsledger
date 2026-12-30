@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:54:10+00:00",
+ "recorded_at": "2026-12-30T16:02:00+00:00",
  "fingerprint": "37e2ca4abf1ea7a0",
  "answers": [
   {
@@ -14,27 +14,17 @@
          "args": {
           "order_id": "OL-1003"
          },
-         "id": "call_16431215810847152485"
+         "id": "call_18206094652056726548"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tjI7IdiG3+1NJ5trLKPUUeOq0bUo5xSJgNX3d6ZyrbFnlJyWo/bAOzko5mt8yfo/roSNiWLQ+xpPyjU7dn1k9v8Euea09XhGjkSDK9jZcP+79+OLYGOV4D+Ll3HtCakHTqk1/OJ3CL+B1kapvxUyt1vSdlg4f5OYV2oU2BoErZrLuqHtn2fifQK4HFfVkbFlN1pwD6TH2pjkkW6mk="
-       },
-       {
-        "functionCall": {
-         "name": "check_eligibility",
-         "args": {
-          "order_id": "OL-1003",
-          "reason": "return"
-         },
-         "id": "call_16431215810847152538"
-        }
+        "thoughtSignature": "EqQBCqEBAVjVB3ughtzAJ7FubylHvTsvC8ziqOvnQT3CHgII78F3wUM/NQqfownMhR4UJFSxfAb2Z2RGx1fSQUA3jYQ+4sG289xoFuUSGuj6pAy5o+C/Whl2FMH6gkINkuajjLP3zIG/6JJL8kuL4mtJ5Kt/nK3M4yzGeV9rKyMf/fwpdVoutK+G72rqiacqH5lHXztfvbPt7DQ4RYhhWFyHjgGMkDM="
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "return restocking fee eligibility deadline OL-1003"
+          "query": "return window restocking fee OL-1003"
          },
-         "id": "call_16431215810847152591"
+         "id": "call_18206094652056726067"
         }
        }
       ],
@@ -47,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 886,
-    "candidatesTokenCount": 79,
-    "totalTokenCount": 965,
+    "candidatesTokenCount": 48,
+    "totalTokenCount": 934,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -64,11 +54,45 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the customer"
-       },
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1003"
+         },
+         "id": "call_334354395118594472"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3vUZk5YXLz1D2pkQJ0Sr28yZUiBJ3EV4hgJjGosk0jmHDceXODg0Vb7QdOfixDi/yzORZ2YV9B/JaDhj01tcmVXXvZNpLSaEIIOtOTbh1c13lC4Y//q8HbzeyjfXtzNsOBV1a3Z1WO9GSg/CraYDVBzcmDUDW2EGLXkFYjHmRENX7geJiiBoipcMl7BZX1gnt8JDl687wTFPuRLgp8="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1419,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1449,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1419
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
        {
-        "text": " can still return order OL-1003, and there is no restocking fee (INR 0.00). \n\nThe return eligibility window is decided by Account Tier Rules [TIER §2], which gives Enterprise accounts a 60-day return window counted from delivery, taking priority over section 1 of the Refund Policy [REF §1]. \n\nThe restocking fee is decided by Account Tier Rules, which states that Enterprise accounts never pay a restocking fee [TIER §3], and Refund Policy section 2, which also exempts Enterprise accounts from restocking fees [REF §2].",
-        "thoughtSignature": "EqQBCqEBAVjVB3vH9H94Iqwz3BQEPpcsR6scCOgEPA89rjf8azN92/EhXg0uK8qH7lDVIW5oWB7CaFI+hUdcL9koJXM/8XRoRScLAI+vrMJ97/WggqhuXDSra9bfLi2zi6gw48u6zl3rGFDhlqwjipjByeO1a1lLSJ7Pb9MDt+0UmBCSFiFNj8WPsiUgfl2bbNDs1KkJjgWzQvLIp58qY7cFgm/gei0="
+        "text": "Yes, the customer can still return order OL-1003 [TIER §2]. There is no restocking fee [TIER §3]. \n\nThe rules that decide this are Refund Policy section 1, Account Tier Rules section 2, and Account Tier Rules section 3 [REF §1, TIER §2, TIER §3]. Account Tier Rules section 2 takes priority over Refund Policy section 1 for the return window [TIER §2].",
+        "thoughtSignature": "EqQBCqEBAVjVB3tr/D1+03OGEBTeoBz5//IMhD6F9OzaYV+kS7tNHZGDSiVWuLExSU55gJkG3+JNf9Co2iHoSQqesVpB6HzwFqMwCmBtgEUyXmamLAj3ZZCfPGd35g5jf3D4wZ9Tz02lnZ/3CPXQ0M66sJFIvh9XcqwYWMgIfV/LoiR5POw02e232+Eo+yFAI3MaMm6w4Mdy+7OoFsFrSGkGAnN8wRk="
        }
       ],
       "role": "model"
@@ -78,13 +102,42 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1769,
-    "candidatesTokenCount": 127,
-    "totalTokenCount": 1896,
+    "promptTokenCount": 1725,
+    "candidatesTokenCount": 98,
+    "totalTokenCount": 1823,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1769
+      "tokenCount": 1725
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer can still return the order [TIER §2]. There is no restocking fee [REF §2, TIER §3]. \n\nThe rules that decide this are the Return window section [REF §1], the Longer return windows section [TIER §2], the Restocking fee section [REF §2], and the Restocking fee for Enterprise section [TIER §3]. The Longer return windows section [TIER §2] takes priority over the Return window section [REF §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3s2kD5rBHpvFvpdV+Wi4blAxfU40MBU73J/6dPG0PzFb25FPtyviryrRoVqA0/MBn4A5fagwAfwkL1YBXto5TTzJDaUz9qfOi9unWK2sbR6HNg7rGGbbF2h35fkwIPE7A7DlpRYSBVbC1aYKZsvyUxW4ML3zyig3+gM6PNq5I2uvb7SJqhjuLb6HJjtlZxW0tjMVG+X4ZqSBxR0z3U="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1794,
+    "candidatesTokenCount": 103,
+    "totalTokenCount": 1897,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1794
      }
     ],
     "serviceTier": "standard"

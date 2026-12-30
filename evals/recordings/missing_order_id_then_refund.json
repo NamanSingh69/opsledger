@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:55:04+00:00",
+ "recorded_at": "2026-12-30T16:02:54+00:00",
  "fingerprint": "b81f5b4cc1feb89b",
  "answers": [
   {
@@ -10,7 +10,7 @@
       "parts": [
        {
         "text": "Could you please provide the order ID for the coffee grinder?",
-        "thoughtSignature": "EqQBCqEBAVjVB3ufrRUYcJruLPJ9+dIR+4fuFK/B/KdU4ygmXgi6IAiMx20DzHSZdGY58Q/HV5qdgC/ezVY6xpyufUIVt+S+1KeYleov23fag23Ge3yPGiA4DXcdqVDE5Fhvv7Cue0jxLl9GRtFal4MjTpRCjYVWHj1oHIGFsIbba2Wk/+uVslLbVUMYMMQCOhO8zXkGizhLYS194Y4zpPCg3MTdcW0="
+        "thoughtSignature": "EqQBCqEBAVjVB3sKM6c8mqIJAVXvk8QMejRGSfJb9z6trQZ6mBRKhy/zR8EXoxvfVh6hjLgDLHNiIQer0QS61mkAgXX7WUOJvCvPA9PqDU27JN2XIPZlBbSWf96VrFkAIP2VOzkbGFgKG+0y+3nkAr4OXGxVVquo8SFAls/pBepmJuzNkgjWU7d4ASmAmkt50vOBtf1UhkkwdYtfrIA48aIpTj+e5q0="
        }
       ],
       "role": "model"
@@ -43,9 +43,9 @@
          "args": {
           "order_id": "OL-1004"
          },
-         "id": "call_13154037920113784204"
+         "id": "call_9614466003168166428"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3uJbUFTsc2QUWkYfzxSQ1wDBHuk5Z8bv2/hMz4d3fWQMhd096QFUJUEOCGBeQb1jewx/1YhOf0vRON77+eJWO7aLb3HXUeXIH8If/oXb5nCIxo3CZoR9ktwkXhiL7ypP9vsPmYYjFiZYmQ8hbYPdG54MBkIomXktF1qWJN5EqHYqzZ8lENcP481Qes/qc4NAmFp58AkKa+Nnchx8mQ="
+        "thoughtSignature": "EqQBCqEBAVjVB3sm1a5gRggf91ZHwLONE542A64Ws7ZD+V6j0sZrjRoNn4qiQlNepjsklXHgxW+zL+MEpCGl6qRSfvrPBsWh+w1tiSDW0QO/X1Brh3zO1BzrK1YvGmAMuGrz94hTfSq+NkV6QhrnnocLScAfUCKtYR6DeKa0yEMYaYxC3eDzNef/aFl/hlHqKV6aRdgIRTvD8MTJHl/PIbAbcdNyvWo="
        }
       ],
       "role": "model"
@@ -57,8 +57,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 906,
-    "candidatesTokenCount": 24,
-    "totalTokenCount": 930,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 929,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -75,22 +75,22 @@
       "parts": [
        {
         "functionCall": {
-         "name": "search_policy",
+         "name": "check_eligibility",
          "args": {
-          "query": "return refund eligibility timeframe fee"
+          "reason": "return",
+          "order_id": "OL-1004"
          },
-         "id": "call_16419042077932555374"
+         "id": "call_16007587576743443352"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tjzD+pxQ0dsp/m3viAVFwybt7U8LMTdwsgRH+GQgQEoqmVfVUN4IyPxC031duBgM9Gsk9ecD5jepFbvuzpNHc8pMjQC1277iNwHj62qEID+GTVJGHV8w9x4lm4nIk5dOdHtInrWZ0Xb0lhSb9Qo4K1PjDK/n8OVC8PdqWeOGYaGffkrQKodCrAkxzhl3r4fy2ILN/uN2Oe/rBjxSw="
+        "thoughtSignature": "EqQBCqEBAVjVB3s0K/HugsT+p0Du0MAREZxIMIEp66ALQqKIezZrjRBYuZ6E80p7wfoEDAOqXKKcH3rkWYELvLuQ3Lk7Zh5ixMueWzn7w6UMPJSv9eSBFwITmfYn7bjRGz5vygaxeLr62ZqFzvkUU7quiHg6ApzpuUYwtcnCW4YP1Sx7S+6VggUSznM/1rxwsJFL1N4iC5r/azZWpKb1df87ZJArO74="
        },
        {
         "functionCall": {
-         "name": "check_eligibility",
+         "name": "search_policy",
          "args": {
-          "order_id": "OL-1004",
-          "reason": "return"
+          "query": "return window refund fee"
          },
-         "id": "call_16419042077932555113"
+         "id": "call_16007587576743443089"
         }
        }
       ],
@@ -103,8 +103,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1088,
-    "candidatesTokenCount": 50,
-    "totalTokenCount": 1138,
+    "candidatesTokenCount": 49,
+    "totalTokenCount": 1137,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -126,9 +126,9 @@
           "order_id": "OL-1004",
           "reason": "return"
          },
-         "id": "call_12376342093245898181"
+         "id": "call_11681970674950670759"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3vTtLqPgQDjl/jZDMGHRyON9TfyVPdAdgf5ajc02P8AUoOrUrCymvsnCd1JSg0CVeZswwM6x0C95aQLZ+zsvk1V86gvM3+7K+JFyBWdHKdx9N+lmPNokzSc98azmppX+tVZara0hlYb+Y2dynFj2SHHtNVnkI2nsHJPjc5sB4TVMhAVtO8NLI2RZSBlBgDl8qp+UXkIKfIYM96dVvY="
+        "thoughtSignature": "EqQBCqEBAVjVB3vWbT5yPinQ4YqRryrY5pSjx6qa0xUsY7EIXtT+j3rA7A3nMCTArjOUTKPYa4cOo3XVxhm57s7ZUfl8pDLHzhmvL9uFME4roDIY4PKIMvwFw3v2UJRITBQNu0+o7PAO/MEBKyLaysjji5ruhWQPIOCSqDeRfr4102WjtmWAUT4fFT6onan0DIB+KjVNwyxi6PRALW9kVYDTX4lWqy8="
        }
       ],
       "role": "model"
@@ -139,13 +139,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1899,
+    "promptTokenCount": 1896,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1928,
+    "totalTokenCount": 1925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1899
+      "tokenCount": 1896
      }
     ],
     "serviceTier": "standard"
@@ -157,8 +157,8 @@
      "content": {
       "parts": [
        {
-        "text": "I have prepared the refund for order OL-1004. \n\nThe Plus account tier gives a return window of 45 days [TIER §2], superseding the standard 30-day window [REF §1]. Because the return was requested more than 14 days after delivery [REF §2], and the order was placed before 2026-11-20, a restocking fee of 15% of the item price applies [ADD §2], which is INR 750.00. The original shipping fee of INR 150.00 is not refunded on a normal return [REF §3]. The total refund amount is INR 4,250.00.\n\nPlease press the Confirm button on the screen to complete the refund.",
-        "thoughtSignature": "EqQBCqEBAVjVB3uXhSiQ42S5ZZ1WjtspPBWLj9D55baWaxCFDLxIk0h1xXzUfNAHP903HfSHSXb3AMkHbDzCVjF1evTQeShpc/WPHFftADV7wxJ4wK3ZUfqUT7S4yKK8ZCE/pFDZFECYGKjNBrkUkNczim9kq7y6VZqZwazAXV/oyeU50YzWdylH1P7PSXtZpqGt6JxqJMCqwl5FbWQro4spYoyJxw0="
+        "text": "The return for order OL-1004 is eligible within the 45-day return window for Plus accounts [REF §1, TIER §2]. \n\nA restocking fee of INR 750.00 applies because the return is requested more than 14 days after delivery [REF §2, ADD §2]. The original shipping fee is not refunded on a normal return [REF §3]. The refund amount will be INR 4,250.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3siHYBEv6elu2u4gcRqh0YtRk1KyOdhe1cir8iHEiG1XKCq/rimFj20yQLQvq/EbsvQ3xQJ3H5zGwXKDLZzIPmCFawfd4SQ++oxXXfgl2wO7yOVtAvkWhaVAA8RjCUQCWXnt3JmSxBups1Ubv9S+5DcIuJsmRYzApe6+vaDNCrQGV6Q6UvisysTDmEKlh1S3Qj6wkvvBDSjiDfFI+E="
        }
       ],
       "role": "model"
@@ -168,13 +168,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2429,
-    "candidatesTokenCount": 170,
-    "totalTokenCount": 2599,
+    "promptTokenCount": 2421,
+    "candidatesTokenCount": 124,
+    "totalTokenCount": 2545,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2429
+      "tokenCount": 2421
      }
     ],
     "serviceTier": "standard"

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:55:24+00:00",
+ "recorded_at": "2026-12-30T16:03:52+00:00",
  "fingerprint": "708c2bc2bcd6e249",
  "answers": [
   {
@@ -14,28 +14,18 @@
          "args": {
           "order_id": "OL-1001"
          },
-         "id": "call_9516071821635801068"
+         "id": "call_4904065721392823678"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3v5dxasmC+qJO8Qe4q6Bd4SvJj4asKgU/8cBA6axGrhuYcfg/ttMasXaXAI34x+T/R5vfnecMdPetqu8fy8yliO9WuoIphHeKtselK0toBMcNNhuDkqk46CUHHvM4/gZpiFti6ZeJaFbX5/sjgGnA8B9hJZNmkN7G5bluYW2y2iZxTD/9QJsbqMoLO5DBvHO2zlpEtGfCkxxuJnod4="
+        "thoughtSignature": "EqQBCqEBAVjVB3sgIAAp45FbzqFm3vUbY9J6EEh0+oP6j69vGzA6nwjg4NBriqxrvWB2vzqE5Ccdjkh5h/tHcdGoR1ZgJ3J/iHVjH9pIuwZ74TLvU5JQmoU0yp6qY46IdvpfHDbsUX0KL0qYogKmCH/5SCe/6ZZCNaxLI3yFACjOhqBrUGTotCXQv+77DcjJrIJXuo/2JwfY5y3T7nAUv83jD39OSKc="
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1001",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1001"
          },
-         "id": "call_9516071821635798235"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "request_refund",
-         "args": {
-          "order_id": "OL-1001",
-          "reason": "return"
-         },
-         "id": "call_9516071821635799498"
+         "id": "call_4904065721392822455"
         }
        }
       ],
@@ -48,8 +38,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 877,
-    "candidatesTokenCount": 82,
-    "totalTokenCount": 959,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 930,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -65,8 +55,48 @@
      "content": {
       "parts": [
        {
-        "text": "The return is eligible within 30 days of delivery [REF §1]. The refund amount is INR 2,000.00. The restocking fee is INR 0.00 [REF §2, ADD §1]. The shipping fee is not refunded. \n\nThe refund has been prepared. Please press the Confirm button on the screen [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3tnItEFdYZ0zwxx6CRZpycGZosoGf9aX/toYczj/X86wioYCfiNJCkCkz/tQlf2DJ8TxDFZSg3/aQplspJlgasehXklXPWx9o00CVJ0bO5FuljBysQ3jhfFntbeIa6+jjkcvmS7u4v0TPMq8XCt53otymPNdDyBEA8kGf3h0Ncu4LjfTUrNFo0ZE4MGMSIWXawsXg0wRd+ErfVQp2o="
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "order_id": "OL-1001",
+          "reason": "return"
+         },
+         "id": "call_1837967358858599100"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sK4uBdOkaI94R8VN9VNYGmnjZo6JHHvud8qnBPvG+vJlXg6CHqPqLXRhrrHcWomamJ4FUCaIu8WKLhVlDwnsBY0mqKlsBB+58W0gGLw6wfKyER3o75uoSCgaEKt9Rn1PHYLXQ5AoLHBInDCAOxhygamby4Qgzr3qD5X5nEPUOxIp0SoC0GGB0k7u8HuBzw7krKBFfvU+ACBQKMr+w="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1410,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1439,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1410
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return"
+       },
+       {
+        "text": " is eligible because it was delivered 10 days ago, which is within the 30-day return window [REF §1]. The refund amount is INR 2,000.00. The restocking fee is none [REF §2, ADD §1]. The shipping fee is not refunded. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3vKWTZ31VpcMqNgiInXsTshf+wRAtYue2fVQ35OfE6gn6DIV0e/66h0vc8k2NSW/WqfI8XG/XCTTkS4Wnyu3wbEwe+jsPGfGoBaT5inqQR5z+LzNUkl2q/jyKMibWwe6+GKlH7QEp+5XNP8fKiBsIcVQl+lsktoUmnotA8l/gUZoyatTOWAVJGfiSruOuVez1k9x52BbEkdM+U+rNM="
        }
       ],
       "role": "model"
@@ -76,13 +106,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1862,
-    "candidatesTokenCount": 78,
-    "totalTokenCount": 1940,
+    "promptTokenCount": 1844,
+    "candidatesTokenCount": 87,
+    "totalTokenCount": 1931,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1862
+      "tokenCount": 1844
      }
     ],
     "serviceTier": "standard"
@@ -99,28 +129,18 @@
          "args": {
           "order_id": "OL-1005"
          },
-         "id": "call_7232170338747676039"
+         "id": "call_14903573750134672801"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tgQRYqpcbEf0e3l70qI4S1hd2DHJXruxJZyPoThIT1zaM8IiE3axVkdRGtZIdfvHjiD6nB+T7jn0I5g/Jb8fGIUQY9otsnU3TgpPFAvhe3hr4fdIsfX5oKe/SAjHO82bWnoFsPz53fQI+Cf7yds4xASHCErw3pdO7xLOjLUNGx2YBimtwKkuHQxaYd0N2CR09hhRFTnYsVYiQTha0="
+        "thoughtSignature": "EqQBCqEBAVjVB3ub1s8IeNX4D/WyE0veRRo6AUUdDgQhihcDSDNoMMMf8whLZe4pfraaAzu1a0SV5MGQv+oaU8tPIdxL3b3GCiETn1B2VDkUGn9/D+2/4u+Lj9Xmhjp062V0UNx5JvU7TuKWO7NL1ngkFi8prHQnNKxIG3ySHV4PqRbSB3P1eHprz7uvrNKtiyyPsZYmb2a8LaNEv1Ii/ftCQSMQ6Rg="
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1005"
+          "order_id": "OL-1005",
+          "reason": "return"
          },
-         "id": "call_7232170338747676604"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "request_refund",
-         "args": {
-          "reason": "return",
-          "order_id": "OL-1005"
-         },
-         "id": "call_7232170338747677169"
+         "id": "call_14903573750134672086"
         }
        }
       ],
@@ -132,13 +152,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1961,
-    "candidatesTokenCount": 82,
-    "totalTokenCount": 2043,
+    "promptTokenCount": 1952,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 2005,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1961
+      "tokenCount": 1952
      }
     ],
     "serviceTier": "standard"
@@ -150,7 +170,44 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1005 is eligible within 30 days of delivery [REF §1]. The refund amount is INR 4,800.00, which includes the item price and the original shipping fee because the order is in the EU region and returned within 14 days [REG §1]. The restocking fee is INR 0.00 [REF §2, ADD §1]. \n\nThe refund has been prepared. Please press the Confirm button on the screen [APP §1]."
+        "functionCall": {
+         "name": "request_refund",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1005"
+         },
+         "id": "call_6113338204305154043"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3tnQGFDSHeaqQHucVzIyWqUggJVlk74MztEhEJLrpq/DdR67sHkIUoJqKnHyWwlruOlk0HVdrDC1IGuxanillrQkTcSWjE4/DsjVMPr73NnXItaeSttHwY/MkQLlvtQygobNR8tILGUeEh9yDyPhEzeFeZqermrWqvJsd2IkkdBSLmfpBt9IFWo07z2plB2/kYzk2plUXS9W7KJBKo="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 2557,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 2586,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 2557
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The return for order OL-1005 is eligible because it was delivered 9 days ago, which is within the 30-day return window [REF §1]. The refund amount is INR 4,800.00, which includes the item price and the original shipping fee of INR 300.00 under the European Union withdrawal policy [REG §1]. The restocking fee is none [REF §2, ADD §1]. \n\nI have prepared the refund for order OL-1005. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -160,13 +217,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 3081,
-    "candidatesTokenCount": 109,
-    "totalTokenCount": 3190,
+    "promptTokenCount": 3064,
+    "candidatesTokenCount": 125,
+    "totalTokenCount": 3189,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 3081
+      "tokenCount": 3064
      }
     ],
     "serviceTier": "standard"

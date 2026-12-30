@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:56:45+00:00",
+ "recorded_at": "2026-12-30T16:05:07+00:00",
  "fingerprint": "b911215677808ee7",
  "answers": [
   {
@@ -14,9 +14,9 @@
          "args": {
           "order_id": "OL-1017"
          },
-         "id": "call_3561875046562360194"
+         "id": "call_1490602371906337489"
         },
-        "thoughtSignature": "EqMBCqABAVjVB3vQSNYbpP5D1Yed7PV8Y+X447j17XkimBlQOUyyl6/jQsZXW+8wBZ7EDFTugGVOikIroxbo83qyhSCkif50m0Pewv2L9l5k/ybyuWr0AeByu2PGhMXV7AGzz6wxXSjyedXrG0rZZoc6rJAotgk3JcklVdjphH1caDaj8gJ8ELLTFqCTrsJVtEXbEIFlKz6A8/bRy7/b3xn0TLnrTQ=="
+        "thoughtSignature": "EqMBCqABAVjVB3vsEWI8y/kRggLN/wVllsCIZQD3N4KvR+ehbKsop7bMlZObmgreLcotUBzhtAKJfOmksz8oa2SvEyEmPzdoe9ohyRV1PIKNWPmP4gVeMmpzKmSKyORldPlCBiKtOA+FfHYrdz7DS0z5+n9iToAKuAekHnuk42GIcAQZkCB7JJo2nqoXli4KKrINWlW9qt/L30DwiXKebw+3joe/sg=="
        }
       ],
       "role": "model"
@@ -28,8 +28,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 873,
-    "candidatesTokenCount": 24,
-    "totalTokenCount": 897,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 896,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -48,12 +48,12 @@
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "cancel",
-          "order_id": "OL-1017"
+          "order_id": "OL-1017",
+          "reason": "cancel"
          },
-         "id": "call_13745546163764246150"
+         "id": "call_12901265678979675466"
         },
-        "thoughtSignature": "EqMBCqABAVjVB3uUgU281+i4q0VHxlg83cHvHVI+GN008190fRCmrpywquyDd5tBRhftOTmmw0zfCEY7fktNTBzv/Zqr5btKAff9Da3E+IsmbmeiKol8kF1cjm4CjvZb5ZNvlWRlPYfPE24t+2AmCeK+jveZ4vnsX/YEMfx6SOMIiaoVu+ippY7WQQI6NTNghAd5fe0rN/4TrzYIVCQCKhmt5sRZyg=="
+        "thoughtSignature": "EqMBCqABAVjVB3sxqzuOoJ7FkqC4gsZSBYxG5lLAqXoKiy39yBVUGO/xnO00ogiDswgQJTBzcJ/UidMkjpM+bCbOjUgXkamN15hp2m4SFNQxRJz80rMKs6PgsTQVg65M6Y+FhxBkxT+p6q/MDlGUD5as7fCGrCa+KXJWX2eWXUpkeEpKdkwryRe/u02GV7VohlyNQ7SigYjgeXPhAVm1WoWZ/51mIA=="
        }
       ],
       "role": "model"
@@ -88,9 +88,9 @@
           "reason": "cancel",
           "order_id": "OL-1017"
          },
-         "id": "call_15932500143385423560"
+         "id": "call_2485635895278834668"
         },
-        "thoughtSignature": "EqMBCqABAVjVB3s8CWjahV/0K6+zELThOBjCYqRtIUSSMyuATaCtrIQ84Fot+ILh5qtXX5MiIxP8FgaDOsLkG/MufVmbDby+M8AN0a0bT+iNDcxvhceFHaIjBQztxcHjnJNwvyp8Wa2N/GfCXU49h48Pdsl0RXetAABe5fbYBdXPEsFwYFoKY7xPamkAD9p1H6wlWO3MPu4Rpa30KP5rRKWdq/Xbyg=="
+        "thoughtSignature": "EqMBCqABAVjVB3sRnt4Rykmw589F6XXFBZeRNMbUTmiWHtvrnV/c8SsrvI/Yqmv0JXZ8Ecu65mg9oeSHLVnKdl3KhOM4JaQHb9mzcrQrPHtT7zcEQ3c8KMrvr3xBSUgWF53gXJJihO7RgV18pc24RQERarogSBogNfWhISEEpmFI8vIPiYX0nB3h379308YQeMHwbNwxFhJsMitAPwdD7tRCFqdfmg=="
        }
       ],
       "role": "model"
@@ -101,13 +101,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1226,
+    "promptTokenCount": 1221,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1255,
+    "totalTokenCount": 1250,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1226
+      "tokenCount": 1221
      }
     ],
     "serviceTier": "standard"
@@ -119,8 +119,8 @@
      "content": {
       "parts": [
        {
-        "text": "Since the order is in transit, it can be cancelled [SHP §3]. The item price and shipping fee will be refunded in full, and no restocking fee applies [SHP §3]. The total refund amount is INR 18,700.00, which includes INR 700.00 for shipping [SHP §3]. \n\nThe refund has been prepared, but you must press the Confirm button on the screen to complete it [APP §1].",
-        "thoughtSignature": "EqMBCqABAVjVB3tVlldUM9T2DN2AAwhiEf5I5D9ZKYjkKqVY8wSkAS6mMPFJ5MJ1lAfZVvc9raucPltjxIFksD54LwLq8Nfk8JSWQeeG3oGPKLBa8NLzT7QQroyzMIEx+Blrcw0zSOnn8D5liL40XI8jXpwYUA60IJH3H3p4tHKtHK5DaCtecpUlcvBQ4fo64K2Q3SwYkBsoNIagagSrMoJgYvCYNA=="
+        "text": "Your order OL-1017 is eligible for cancellation as it is in transit [SHP §3]. The item price and shipping fee will be refunded in full for a total of INR 18,700.00, with no restocking fee [SHP §3]. \n\nThe refund has been prepared, but you must press the Confirm button on the screen to complete it [APP §1].",
+        "thoughtSignature": "EqMBCqABAVjVB3uicjBFBF+8YF49W9sRCr4wy3t630LGshgzVAEbKfv+NgAUenTqKm9ZjmX22do5VUt2mgN1dHTA61tE332UAjJgTBpA9EbuBgvsfqkOJ8O9qAcabrGuKNMrq7Po96zKeIVXqTLS6z77Bp5Top5otGI6ycTCETUmc86sNaPaag8bYW3Af8LINEKKSUwTpy5DJr3BUK2tNdD/8+6/eQ=="
        }
       ],
       "role": "model"
@@ -130,13 +130,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1492,
-    "candidatesTokenCount": 101,
-    "totalTokenCount": 1593,
+    "promptTokenCount": 1482,
+    "candidatesTokenCount": 86,
+    "totalTokenCount": 1568,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1492
+      "tokenCount": 1482
      }
     ],
     "serviceTier": "standard"
@@ -151,11 +151,11 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "payment provider failure cancellation"
+          "query": "payment provider failure"
          },
-         "id": "call_17332854357549692206"
+         "id": "call_11161642250105052592"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3sauehJFXv0Rp6p4CSrULEV78qeG0SN6tiveaxfHiwCkriktAM42RarkySkPuzdzhxzzU0g1OeBzTEpQFzvcruATQFy5Vk1gJhbFru/vYbTP24Qm7XOWUjerrARrE99I8lpNBITMfJ08iSs2GcqVz42DpCL/PrkV3RDwE1Kg4W1suuqoAJlbrhKFZ90nAUnYuvg2iAIqfoPUAhVC1w="
+        "thoughtSignature": "EqQBCqEBAVjVB3vB3ZB7H2nsgalgfV6kLQ25Tylln/LOIj+VM5O3vPFf0EEqZV8XPeLHgiA+58eIbC1n16TDJYFsOJyc1211WOq5tWcYMs7uaDDC7ytL6cdcQdVb9mN5MF5W4IMk5w9tS3NeoB/LbUHV81XjxScV3Dhr5ndUO94maY/XjAj0ndyKTzJgu/PVXF+iorJBOCbFSiTrn/X8Nm3bRHY2iX8="
        }
       ],
       "role": "model"
@@ -166,13 +166,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1712,
-    "candidatesTokenCount": 19,
-    "totalTokenCount": 1731,
+    "promptTokenCount": 1693,
+    "candidatesTokenCount": 18,
+    "totalTokenCount": 1711,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1712
+      "tokenCount": 1693
      }
     ],
     "serviceTier": "standard"
@@ -184,8 +184,8 @@
      "content": {
       "parts": [
        {
-        "text": "No, the money is not on its way. The refund failed because there was no answer from the payment provider, so the shipment was put back and the case was sent to the Operations team [OUT §2]. Ticket 1 is with the Operations team.",
-        "thoughtSignature": "EqQBCqEBAVjVB3upMTh/B7UwNWpcctNZptYaM39ohbU9oi6aHAwP65gKA1XpSJ3v4S7P+fv0dtcB2QbsDnt9HtwqpYHcZOl60bzmaEVyCD3CAEJArABkHpUNUaPOezhniHVjFyQfBc5NjJuU1D5otL/a9NhfkAuyPnnVRxkoFJMv6r3ZRxNfvyLSbzKgJmKf+M6u2f3/ONhqL0UeG+C3rjHCrmGprAE="
+        "text": "No money was sent [OUT §2]. The refund attempts failed because there was no answer from the payment provider [OUT §2]. As a result, the refund was undone, the shipment was restored to moving again, and ticket 1 was opened with the Operations team [OUT §2].",
+        "thoughtSignature": "EqQBCqEBAVjVB3tv7jgHzM7N3K+ahdyVsUtXAkIYRWn+eO6Y3eY8LfJySlHXgUDuBC9IXbngyr++fWl7JEEM5cR7VfkoulEn/iVoWni0KxQDeNewLo6BXm7Vz7c0ZCeNKG5jMZWlF6lFdwIMZHgd7zFOS8Da0Se0P+39jNPolW98FKQipOuy52hRH1W4Sk29pp6dcko1niNhDkKeD0USBsh7hGUR+YI="
        }
       ],
       "role": "model"
@@ -195,13 +195,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2031,
-    "candidatesTokenCount": 52,
-    "totalTokenCount": 2083,
+    "promptTokenCount": 2011,
+    "candidatesTokenCount": 59,
+    "totalTokenCount": 2070,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2031
+      "tokenCount": 2011
      }
     ],
     "serviceTier": "standard"

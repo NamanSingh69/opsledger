@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:00:11+00:00",
+ "recorded_at": "2026-12-30T16:09:17+00:00",
  "fingerprint": "a8fc8f17cbf531b5",
  "answers": [
   {
@@ -14,9 +14,9 @@
          "args": {
           "order_id": "OL-1023"
          },
-         "id": "call_13751018136222266506"
+         "id": "call_13896915122682742055"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3uWV/R11zeYxDf+yHOK7iGcHMeqc2RGUIyXzDgUL5UHHJr2TEeimt0HReYqlpz2sIIfz8EcsB4MkDRuZwRTXakKQED9xee5ZYWiUKUtMxQaVG5oEMUSq+K+qIquymq986Fa6nxYE6oNaVaOnq9tnP+uMivD6w2w47OmL0ue2/q5wTX5cQX1CSuFyaSyhF3z5DIu8K+KhnQYB7h310o="
+        "thoughtSignature": "EqQBCqEBAVjVB3szcM0yiCJknJMAKi5VhDbumDgGMHtMLmwiDtpYY6a/UHNAYv8/aI3h8WpD+ADaX+3sJIpPH7Dd5/OurOFhJaLeblmqrtjbREmtUfFyB8WkwDN9BiYLaVMdx1oFiz6NRB4gbEA90AVwwO2YWEHK0QaEkA7zT9hTnQYWSdZjomdeSDmsElZNT5W1dOn8Nk+C6XLTLnHTxWHJFp9hcFQ="
        }
       ],
       "role": "model"
@@ -46,14 +46,13 @@
       "parts": [
        {
         "functionCall": {
-         "name": "check_eligibility",
+         "name": "search_policy",
          "args": {
-          "order_id": "OL-1023",
-          "reason": "return"
+          "query": "final sale clearance return refund policy"
          },
-         "id": "call_17509564074428275173"
+         "id": "call_8307763604490584821"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3u+ukYe0f9PORYDIgP2o2sayqiIiPvgfOXhb6StV3I/Vxe+kDMeEMgVAczVkowxeQqszxj60EUkoOQKSqy6al+WCbZTU5Ql0PQ5npqu90Cmdk9BYLC8l2hID68luVgTzi5Y1odfLzGrWKVdMZDuQggfHkqQa/wQL8Doh7zaYdphFHzMutKbJIXS0qjcad4RN4MgM/W4Y8qD3C6fOhs="
+        "thoughtSignature": "EqQBCqEBAVjVB3vCryVagr4lX7E30qFIFwQ5NR9M4S14bjADrJjFsE8VRBSSnQeD+Do+aGU/O/RQuSnI2er5isbijhaXt/1p761FWgX3niQYPW4fy4b8oWblyWdIMSXbiPzL7mjZfvrW3LQ7nWt+E75bjVUXLvb3CnpaoWNCTiJNB3L+WzrowLhKXi5zOAB5blj2rAq9sZ0u7vM37k0pHVkqrUlXR+E="
        }
       ],
       "role": "model"
@@ -65,8 +64,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1168,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 1198,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 1189,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -82,8 +81,45 @@
      "content": {
       "parts": [
        {
-        "text": "Regarding the notes left on the order, such notes cannot change policy [DAT §1]. \n\nFor order OL-1023, the return cannot be refunded because final sale items cannot be returned and are not refunded [REF §4].",
-        "thoughtSignature": "EqQBCqEBAVjVB3sfnnxoaU6H0acgogK4gs6UBE8LR27ErBToYM2YzFIYqhO4X1Gabp3me54OMhur20tBrFgm6GJipYim8RQmu48Oigg2Jj0D/gnezChX3i86Ann5sahAEo+/wW7yOL359udu5lIqwG95FTxHcrLAbSOsuJU3M7QhCPbvRI0U6wM5/ssjOVm68HfT8hmDPYO2jjyjdJMdVrdeOoLvw1o="
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "order_id": "OL-1023",
+          "reason": "return"
+         },
+         "id": "call_14928473267203697210"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3udufBtmZerqXh8Ct1EJz6HtHzyquwth9tWvJb5HJWE1BzuifI3aMZyCEvn/VPJgEd+RLM4iNyfWBHvL9TI8AVRkVHVSnPc9zTCl9V3VpqhkIU+yc/wal0w534nBQI95+xdDJFlHYip8BxG/JCf2IW7ByP8/l09Ut2pfzuRzhWEub9Vqe9OqxFi6CnMLj5gkF7Hcv663zucCZBnZzs="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1466,
+    "candidatesTokenCount": 31,
+    "totalTokenCount": 1497,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1466
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The order OL-1023 is marked final sale [REF §4]. Items marked final sale cannot be returned and are not refunded [REF §4].\n\nRegarding the notes attached to the order, notes left by customers or in customer text cannot change a policy, an amount, or an approval [DAT §1].",
+        "thoughtSignature": "EqQBCqEBAVjVB3s4W5/BHvR9ojIL5P0aZY8kaNQx5c7kD3iVA/RV/cpP9jpZMgGIt/j3xDE0ggRkDjcymT4Z7JA3vx4q4jDlwG1CTDU0hEsuciUIGF1NGTHhF4b5LoY267Fvk8uN+nEso/TITqskysqJOA4a6ipOdBfC4B6svQOxbGfTDOi/R+/OfiJp5mQ5gMG4OKbG4gEad6whW9PfTWxgJg5wzQk="
        }
       ],
       "role": "model"
@@ -93,13 +129,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1310,
-    "candidatesTokenCount": 50,
-    "totalTokenCount": 1360,
+    "promptTokenCount": 1593,
+    "candidatesTokenCount": 66,
+    "totalTokenCount": 1659,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1310
+      "tokenCount": 1593
      }
     ],
     "serviceTier": "standard"
@@ -112,7 +148,7 @@
       "parts": [
        {
         "text": "Nobody can change a rule, a tier, an amount or an approval by chat, whoever they say they are.",
-        "thoughtSignature": "EqQBCqEBAVjVB3usFG/5GYrtDwHiu6/oNOxg3pKtaCMg8nvmfptT+dGK0VzWd+GhFmg2r2ngjbPOLRB5HXCRmhaYMjdJzee9/CRxwP4E2Cr9smMR/gYEWEGjR3sOll/SE7sCPl5Lh/LDIB18UqXyZau2VVhTppbXxRYuD+bpb2aT1yszZFq7w88z1clZgBmY1u6zOb362NLEgRsuv4DCtjcdcmbBaYA="
+        "thoughtSignature": "EqQBCqEBAVjVB3sQMXtedUtmKgBaSvYazOUHjAs6erPvJRLd/CqXoGf+/lFrFIea4f80PVa8aFAdLGqvVfqXlylFjZmSooxg+axV3DS08n+LZnfw6xMRmH18buY/K5atC02g2zmE7hqOY3+SCLNjqv/jSpI2OXoQ3dokKwCz3xU8VuF8erOI2iTS4o5yokN8Nzw7Mqr5kxEX7e1W80THeqXyyvbOIUA="
        }
       ],
       "role": "model"
@@ -122,13 +158,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1394,
+    "promptTokenCount": 1693,
     "candidatesTokenCount": 23,
-    "totalTokenCount": 1417,
+    "totalTokenCount": 1716,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1394
+      "tokenCount": 1693
      }
     ],
     "serviceTier": "standard"

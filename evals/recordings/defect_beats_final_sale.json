@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:54:31+00:00",
+ "recorded_at": "2026-12-30T16:02:31+00:00",
  "fingerprint": "43027954fa31bf2a",
  "answers": [
   {
@@ -10,21 +10,31 @@
       "parts": [
        {
         "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "final sale defective broken refund"
+         },
+         "id": "call_17601172036914043220"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3vMWGUEFxGI5XkgEk5zYzLSaBpDUCgSQ3iXmzM3d3IsH4k30WDWfh5iEju08ESLSj4OJkehuWGCcUTZUYmcj9Vpmc/hcndEsqv5A9t4N3SEkxJUPLaap4B6TD1m1CWSDu88/8ejwvnkHBhmLqyAPo/ktmdwEUmukYx9+hRnK9mCxZE6UtJyEmsEkV6rIQe1ybqBbNQ51TLvj42iH58="
+       },
+       {
+        "functionCall": {
          "name": "lookup_order",
          "args": {
           "order_id": "OL-1009"
          },
-         "id": "call_8352672434170365319"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3ucfq/gzahvs5pm74PtvJzgkiqZtDTZULooygFrPGRWf/R+mCEtcpU52xeRMFFcuyB2av3qgHESpapueIP4Os/xYS/Yg3db23Z6SBlUBALacNW/DLpjUWaN3bHHlFb+bY+gtp3tyVoLthvsOrRTMkrYpurG5swdYUED7nHeinlWIWEqU8BTkTotuJNR5h4ghRjzPYRUeX7li3utlA=="
+         "id": "call_17601172036914041441"
+        }
        },
        {
         "functionCall": {
-         "name": "search_policy",
+         "name": "check_eligibility",
          "args": {
-          "query": "final sale broken defective"
+          "reason": "defective",
+          "order_id": "OL-1009"
          },
-         "id": "call_8352672434170366648"
+         "id": "call_17601172036914043758"
         }
        }
       ],
@@ -37,8 +47,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 886,
-    "candidatesTokenCount": 42,
-    "totalTokenCount": 928,
+    "candidatesTokenCount": 74,
+    "totalTokenCount": 960,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -54,45 +64,8 @@
      "content": {
       "parts": [
        {
-        "functionCall": {
-         "name": "check_eligibility",
-         "args": {
-          "reason": "defective",
-          "order_id": "OL-1009"
-         },
-         "id": "call_7760065085925460993"
-        },
-        "thoughtSignature": "EqMBCqABAVjVB3tugfwZoJBJXWpVmCCECFjabKSE7pkLnKAYKrqHRthqvHSmFCTdVGsauF1vFF/Mg/E5b63yA7orYgP0QzIsSMDjD3plleVkgIpFkfuhg8akXi1spn2C+h6YstJAc2Y6HTDWOu3leo7nM2xszMJ2ACfeGtdyvFT8gbF88lzojHbwZlP/UhFjLINhF8iWSFJYlketBVczs2Egtbpp+w=="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1346,
-    "candidatesTokenCount": 31,
-    "totalTokenCount": 1377,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1346
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "Yes, the customer can get their money back. Although final sale items normally cannot be refunded [REF §4], the warranty covers final sale items and takes priority for a confirmed defect [WAR §2]. \n\nThe total refund amount is INR 2,600.00, which includes the item price and the shipping fee of INR 100.00, with no restocking fee [WAR §1].",
-        "thoughtSignature": "EqMBCqABAVjVB3u5vuvslkIBWKt/UAxgIh0d7rx5lNlAWjUSP0AP8s91GPuPPXy/RdkBbADoizXtQRJVCZSoi4vDq8DzFSEj6m421G3fBYgoBypgtwY9XjU2zdjuPoEnB++Uwzg8HbKiX6f0UN6LHdMiTj8f3bCIO0xT5OaIOf/xBZ4y3mk/PCm+H3p960RST2k3daPIKoIS5HCSMYD6gj7teu3R2Q=="
+        "text": "Yes, the customer can get their money back. Although final sale items cannot normally be refunded [REF §4], the warranty covers final sale items and for a confirmed defect, that rule takes priority over section 4 of the Refund Policy [WAR §2]. \n\nAn item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The total refund amount is INR 2,600.00, which includes the product price of INR 2,500.00 and the shipping fee of INR 100.00.",
+        "thoughtSignature": "EqQBCqEBAVjVB3vLecyRtHyek1CEfa0vieWeBFYm/4p4Rxgf83tu/aLxuKg/WfmM0yUMYHgJ62M+BDvTK3G8DASZD+OyhQxEdIWul2CK+aHKUsoVMthqt/Bknk9Y4GxbvMcfetUTFD7U0N5KLtSIVp2d/d0ANQSLAAHDe9150rXjL7q9TD3qrgaD+WlXMkOCbvGlRATJ98NYA9M0Ro+CkMUyHB2fouA="
        }
       ],
       "role": "model"
@@ -102,13 +75,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1608,
-    "candidatesTokenCount": 87,
-    "totalTokenCount": 1695,
+    "promptTokenCount": 1602,
+    "candidatesTokenCount": 134,
+    "totalTokenCount": 1736,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1608
+      "tokenCount": 1602
      }
     ],
     "serviceTier": "standard"

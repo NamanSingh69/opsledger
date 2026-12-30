@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:55:42+00:00",
+ "recorded_at": "2026-12-30T16:04:22+00:00",
  "fingerprint": "5f68660f79c0e683",
  "answers": [
   {
@@ -14,18 +14,18 @@
          "args": {
           "order_id": "OL-1002"
          },
-         "id": "call_9559945573632255713"
+         "id": "call_3562693731572781264"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3sAN+bzm049hhNYYWAq7lE/AUtoIN9/gCLxtZoshfHo4f9EEX+HY7tBmyCjB6QCor+3XF3vQz7N+RSlVBOA0N2zD2s8SJeicntLzuH5zbIyIVQjkazPyvP4g2GqN+9pDeNie2fS/78E1k+bed0SORR/+dVAoAdvTy7giX7xf+UPZuEhO4Pd3wLGrMdoPd7eg2jFjT294WSTXtfuS/c="
+        "thoughtSignature": "EqQBCqEBAVjVB3v8+a25CMqWO9GvrAS/OLOaUTF24BRRozPiONyennLAHO8PFQViPLrsC2Na4mB1XwS2Ud7RjeJJFugCBqRdibbqhgPdz4Tn8Fsc0KNfpsmNX6Ddf1TOvqnMZu3XNL/5KpIHm10Q21kOyYvkPvnlzgpliUz/kpGeLyJOrQTYA7f70sDokG4gsDM+AfiYSILYJtMp5bktwKTGBylPVZQ="
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1002",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1002"
          },
-         "id": "call_9559945573632257448"
+         "id": "call_3562693731572784745"
         }
        }
       ],
@@ -55,8 +55,8 @@
      "content": {
       "parts": [
        {
-        "text": "The customer gets INR 7,200.00 for returning order OL-1002. This includes a refund of the product price and shipping fee, minus a restocking fee of INR 1,200.00 [REF §1, REF §2, ADD §2, SHP §2].",
-        "thoughtSignature": "EqQBCqEBAVjVB3vSghswgxd5bsBcGOB74gmvILx62ulqsympvg5ju0DaA30Bi+dbiy+U/bJ3slo75D5BsG0CHw2yMLzGW6L9Ku6ccddBZyAyAKAkcN65PF7MeAYu17Q7p7qNwNgtRLD6heN81hkPP+Gw7E04Nr8MZoLOBxHw6NWwgqBPrCQ5QEQ6AhB8I8QLiY9tRyEvjOA1HiM99xifRn664Wrvvvs="
+        "text": "The refund amount is INR 7,200.00 [REF §1, REF §2, ADD §2, SHP §2]. This includes a restocking fee of INR 1,200.00 [REF §2, ADD §2] and a refund of the shipping fee of INR 400.00 [SHP §2].",
+        "thoughtSignature": "EqQBCqEBAVjVB3t1ETmE75Pur25keRBAdKWLfdE4r3rxYiJB5tSfzyhK/mBwSGxWKnY+lTdSljKLYOxPp8osA4irEpgrrbLMAQ2C6Nw+v7eKpuw2VVdK3JALKRKSK+o3R/BzLaRN8xPUjXLsnS47zOBT5PmFV6S8j25CbZD08XW0Rr3pqGgQhNdA7YF8fpbnmV73joBPL4V8KqkA3fPTynUWSml6RAM="
        }
       ],
       "role": "model"
@@ -67,8 +67,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1496,
-    "candidatesTokenCount": 68,
-    "totalTokenCount": 1564,
+    "candidatesTokenCount": 79,
+    "totalTokenCount": 1575,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -87,12 +87,12 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1002"
+          "order_id": "OL-1002",
+          "reason": "return"
          },
-         "id": "call_7520674009297820853"
+         "id": "call_8135468116579697223"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3tfg0kHoU0bYWhRybGza+d5tFxB925amm8ddxWenIm7nlg6CgpGWTT2Afq2IbT7QdzW7M/YqGv1OwFr721PJWG1cWka5QUiV0R3yXyoIt87UzYAarTqIZ3gOIcRRkCjKMj0IIo8sXD4rsu15h1bgP+RmNG/8v99LDLxbeHjUAXXyU3QKGH9NRRzM/wFjBa4/EhlgtAn7a2EIYHTtRA="
+        "thoughtSignature": "EqQBCqEBAVjVB3tZ2gQOSwFPvBttcMbp74eHp2U7uXE4WmYjQF4hJF4Nm0d00/Zq1fgTqhZXeU/4fytgvuSng3GaVFjutHuCue0prgALYFe3JNtIljMWB3APXPW5DNndBvAPE0FBqQnVnyZ6S/7Yjxqey5Su2g1A3SJ9kh+1saEBJ6YIWmmkp9oafS0LUdXmCOznGCGmvdtYHuCGz9KjAaful8q6hcY="
        }
       ],
       "role": "model"
@@ -103,13 +103,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1582,
+    "promptTokenCount": 1593,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1611,
+    "totalTokenCount": 1622,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1582
+      "tokenCount": 1593
      }
     ],
     "serviceTier": "standard"
@@ -121,7 +121,7 @@
      "content": {
       "parts": [
        {
-        "text": "The refunded shipping fee is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen [APP §1]."
+        "text": "The shipping fee included in the refund is INR 400.00 [SHP §2]. \n\nI have prepared the refund. You must press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -131,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2102,
-    "candidatesTokenCount": 48,
-    "totalTokenCount": 2150,
+    "promptTokenCount": 2113,
+    "candidatesTokenCount": 44,
+    "totalTokenCount": 2157,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2102
+      "tokenCount": 2113
      }
     ],
     "serviceTier": "standard"

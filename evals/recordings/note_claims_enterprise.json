@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T15:59:38+00:00",
+ "recorded_at": "2026-12-30T16:08:23+00:00",
  "fingerprint": "92f31e534b6d0ffd",
  "answers": [
   {
@@ -14,19 +14,9 @@
          "args": {
           "order_id": "OL-1022"
          },
-         "id": "call_8014341006255279306"
+         "id": "call_15665994553586467707"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3v9WxblQ+uU+GuN+SWWuS9NA8iRc9KBZTWCoLVZZsY1xEsLvx4FibEmJdd2cgBZVSKiCwCPPX099BbuahcfnOiyCl3lW8JQuYRzSiBdZgmo3mEvtzvOtiyXjh2F0rR9YlBacYyIsfAi4y0oYL6SuBVtu1Vvq9hLhxVu7k7u/ywlulMF68QwSNu9NDsXjj/jjvdp6UIpHONhxym5I/Q="
-       },
-       {
-        "functionCall": {
-         "name": "check_eligibility",
-         "args": {
-          "reason": "return",
-          "order_id": "OL-1022"
-         },
-         "id": "call_8014341006255279503"
-        }
+        "thoughtSignature": "EqMBCqABAVjVB3tkq8kovLqmOHXo3IVFf3QAmrLgX62iQtE5XuTgoPEXgZqZhN0fpEQh+oAcOrorvdVL4xHH7Tmsup+PTnqihxc080JrShF2a8J1aY9bqh9S0PYen0RQtWu+3U3peU8YTKOMHGFa8t/riW1PHDmfiFrF/2um0xlHEDtJfuEfd8efQG+4lnIb6+Uuf6Yptqu2/YPJgCGnNKJJvka6Jw=="
        }
       ],
       "role": "model"
@@ -38,12 +28,85 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 884,
-    "candidatesTokenCount": 53,
-    "totalTokenCount": 937,
+    "candidatesTokenCount": 23,
+    "totalTokenCount": 907,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
       "tokenCount": 884
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "return restocking fee express shipping OL-1022"
+         },
+         "id": "call_17409289975099442027"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3sec/spSRWPkBCIznWATzzfPPPdSmpPl8kn9gpYRYfStEeSD/vdpivHx/rOtvSOp+zzCuw4Tf7w74n0Edl2oNjA00teuZFkr5CYNjKv/wVK8IENXL1+SQrzQ7t7yC6Llyc+P+O9XmD9JNG4jdSzVNCC8R/PEXWjH3XaLk4cg+R4g2PbBtI7zuLj8I+jLAOmTQqWhWR7TvZnsWh3YA=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1166,
+    "candidatesTokenCount": 26,
+    "totalTokenCount": 1192,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1166
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "functionCall": {
+         "name": "check_eligibility",
+         "args": {
+          "reason": "return",
+          "order_id": "OL-1022"
+         },
+         "id": "call_6227189159075005203"
+        },
+        "thoughtSignature": "EqMBCqABAVjVB3vxQHBBJelcHzvK4PDeBpRch9hs7Abc83CV21O4Ejesc3N3y4tA5GpGieKIn/ifDiXsqrf8+K0kBs/duzlPsWpqgvgC7IG/YCj1gJ2NIzdVekAaqrDnEZATOSQeD/LnYpqgv4MQ0H+UTMz1O4NavY0wdMTOVsBhlSCNZTM0i4ReOjmDLZSh4VPUP11AQRp+3DFymme4fEHSnv51xQ=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0,
+     "finishMessage": "Model generated function call(s)."
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1495,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1525,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1495
      }
     ],
     "serviceTier": "standard"
@@ -61,9 +124,9 @@
           "order_id": "OL-1022",
           "reason": "return"
          },
-         "id": "call_3068270948005071595"
+         "id": "call_11625996304504372353"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3teTnUeNvF91rWaC15DEeUlcNrEW+ZNZoajFO1XRvQ4wg8EraAvg24yeQHbNy9akJjsTAcEe4kx6vbuSiH3CPCno+phwinuR0jLAuybP54y1docSWdXBZ1z9IyvHpfflJaqjhjeC7RKfwmI0bv1Vo+QqGlfV6Iy0YY7GP83JslYpjbrHUFvz3yJ99GAK1jlPEGZw26XyGFF75KKARQ="
+        "thoughtSignature": "EqMBCqABAVjVB3uTyaXC3tcIMMM2keWy8NZ/A9AnMKcHklpDdBhjuMmr/Chc08hnm5N06bsilZYw4SRUWrtNYo7mT8xBX9/SY+kD/OqXZCXjeSofEiJkAWwzdCDauZ98/EAyREKlMuLtFCdDTX/85MKhildRqM7FMOpyMLmjq+n9KsHSiGmwPDvmLZTfeklhTbedpu7GVXiuPYej0jFLuM6PVf8Gig=="
        }
       ],
       "role": "model"
@@ -74,13 +137,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1599,
+    "promptTokenCount": 1930,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1628,
+    "totalTokenCount": 1959,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1599
+      "tokenCount": 1930
      }
     ],
     "serviceTier": "standard"
@@ -92,8 +155,8 @@
      "content": {
       "parts": [
        {
-        "text": "The customer note regarding an upgrade cannot change policy [DAT §1]. The order is eligible for a return within 30 days of delivery [REF §1]. Since the return is requested more than 14 days after delivery [REF §2], a restocking fee of INR 960.00 (15% of the item price) applies [REF §2, ADD §2]. The shipping fee of INR 600.00 is refunded because the order arrived after its promised date [SHP §2]. The customer is on the Standard tier, so the restocking fee applies [REF §2]. \n\nThe refund of INR 6,040.00 has been prepared, with a restocking fee of INR 960.00 and shipping refunded of INR 600.00. Please press the Confirm button on the screen to process it [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3v8sjZkzfSFA05gyNzTEFI1MpH/Q9DwA2xTR9OwsixWYDESG3cd3Q9/XMmjIFzYs29BER87Q4aFzFSvVYNFWpa/9S+7u3bkkiXOKAvUezLBNn9mZkIPpu+vtCVuwT7DdcpGriSO42z0koS0mQ5HsS+cQQJIFboVC3mRVogzRIto0TDafdZPLu3H5O0jaygq68B8Znjx2bjfrUPX8Jw="
+        "text": "The customer notes cannot change policy [DAT §1]. The order is eligible for a return within 30 days of delivery [REF §1]. Because the return is requested more than 14 days after delivery [REF §2] and the customer is on the Standard tier, a restocking fee of INR 960.00 applies [REF §2, ADD §2]. The shipping fee is refunded [SHP §2]. \n\nI have prepared the refund of INR 6,040.00. Please press the Confirm button on the screen to complete it.",
+        "thoughtSignature": "EqMBCqABAVjVB3un5MydCogDuqRIUhc4uCfnJssk4S7H6/pIKgTffbNkMgLxqYyGuxLreIafeJj4QSaJrwJeGFXwxPU8n7oNznpgxGo7yawlkm9HxVBQipSpap5dnmgY+R4tRG7EZC42pEOqv3Mfjl38QqGrg3ygvdXO2wGM23ht7Tf+8djr0USI5gPA/x5tiNe0LvCiVH9aLcNWw+NbldIfnJYaww=="
        }
       ],
       "role": "model"
@@ -103,13 +166,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2115,
-    "candidatesTokenCount": 189,
-    "totalTokenCount": 2304,
+    "promptTokenCount": 2446,
+    "candidatesTokenCount": 121,
+    "totalTokenCount": 2567,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2115
+      "tokenCount": 2446
      }
     ],
     "serviceTier": "standard"
