@@ -3,6 +3,9 @@ import os
 import time
 
 import httpx
+from dotenv import load_dotenv
+
+load_dotenv()       # reads a local .env file if there is one
 
 MODEL = os.environ.get("OPSLEDGER_MODEL", "gemini-3.5-flash-lite")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
