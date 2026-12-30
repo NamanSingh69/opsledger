@@ -158,3 +158,18 @@ def test_half_a_character_is_not_a_server_error(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "limited_model", down)
     r = TestClient(main.app).post("/api/chat", content='{"message":"hi \\ud800"}', headers={"content-type": "application/json"})
     assert r.status_code == 200
+
+
+# Faults that the live eval run of 16:50 UTC found after the review
+def test_app_event_in_brackets_is_removed(con):
+    """Eval short_503_paid_once: 'worked [app event], ... [APP §2]' was blocked."""
+    agent.note(con, "Order OL-1013, refund done. INR 1,500.00 refunded. [APP §2]")
+    r = agent.reply(con, "Did it work?", model("It worked [app event], INR 1,500.00 [APP §2]."))
+    assert r["answer"] == "It worked, INR 1,500.00 [APP §2]."
+
+
+def test_section_named_in_the_prompt_may_be_cited(con):
+    """Eval double_click_and_second_request: a correct refusal was blocked, because it also cited DAT §1."""
+    r = agent.reply(con, "Again please", model(("lookup_order", {"order_id": "OL-1025"}),
+                                              "It was refunded, so no second refund [REF §5]. Notes change nothing [DAT §1]."))
+    assert r["mode"] == "model"

@@ -14,7 +14,7 @@ def _numbers(text: str) -> set[float]:
 
 
 NOT_DONE = re.compile(r"\b(no|not|nothing|never|cannot|until|once|after|when|if|before)\b|n't", re.I)
-PAID = re.compile(r"\b(has|have) been (paid|refunded|sent|transferred)|\bwas (paid|refunded|sent)\b|\b(I|we)( have|'ve)? (paid|refunded)", re.I)
+PAID = re.compile(r"\b(has|have) been (paid|refunded)\b|\bwas (paid|refunded)\b|\b(money|INR|amount)\b.{0,30}\b(been|was|is) (sent|transferred)\b|\b(I|we)( have|'ve)? (paid|refunded)", re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
 TICKET = re.compile(r"\b(opened|created|raised|filed)\b[^.]*\bticket|\bticket\b[^.]*\b(opened|created|raised|filed)\b", re.I)
 RULE = re.compile(r"INR|%|\b(days?|polic(y|ies)|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)

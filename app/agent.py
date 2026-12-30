@@ -30,6 +30,8 @@ Safety
 
 Style: short and plain, no numbered lists, no tables."""
 
+PROMPT_RULE = "\n[DAT §1]"       # the one section that the prompt itself tells the model to cite
+
 RETRY_NOTE = ("[app event] Your answer was not shown, because the check failed: {}. Write it again. Use only values and "
               "sections from the tool results, and cite each rule. If you cannot, say that you don't know and escalate.")
 
@@ -124,7 +126,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
         text = _without_tool_names(text)
-        found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
+        found = problems(text, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
         found += _skipped_rules(message + text, trace)
         if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
                 and "§" not in text and not re.search(r"(don.t|do not) know", text)):
@@ -141,8 +143,8 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
 
 
 def _without_tool_names(text: str) -> str:
-    """The model likes to cite tools and orders, such as [check_eligibility] or [OL-1006]. That is no source, so it goes."""
-    text = re.sub(r"\s*\[(%s)\]" % "|".join(tools.TOOLS), "", text, flags=re.I)
+    """The model likes to cite tools, events and orders, such as [check_eligibility] or [OL-1006]. That is no source, so it goes."""
+    text = re.sub(r"\s*\[(app event|%s)\]" % "|".join(tools.TOOLS), "", text, flags=re.I)
     return re.sub(r"\[(OL-\d{4})\]", r"(\1)", text)
 
 

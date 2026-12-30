@@ -40,4 +40,6 @@ def test_ticket_from_an_app_event_may_be_mentioned():
 def test_paid_only_after_the_app_said_so():
     assert problems("Nothing has been paid yet.", "") == []
     assert problems("The money has been paid.", "")
+    assert problems("The money was sent.", "")
+    assert problems("The case was sent to the Operations team.", "") == []      # eval timeout_after_cancel_is_undone
     assert problems("The money has been paid.", "[app event] Order OL-1001, refund done.") == []
