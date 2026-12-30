@@ -3,233 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpsLedger</title>
-<style>
-:root { --paper:#f6f7f4; --card:#ffffff; --ink:#18231f; --soft:#55625c; --line:#c9d1cb; --green:#0f5c45; --green-soft:#e3efe9;
-        --red:#a3261b; --red-soft:#fbe9e6; --amber:#7a4b00; --amber-soft:#fdf1d8; }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 "Segoe UI",system-ui,sans-serif; }
-header { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:center; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
-h1 { font-size:20px; margin:0; }
-h2 { font-size:16px; margin:0 0 8px; }
-header p { margin:0; color:var(--soft); font-size:14px; flex:1 1 260px; }
-button { font:inherit; min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); cursor:pointer; }
-button:hover { border-color:var(--green); }
-button.main { background:var(--green); border-color:var(--green); color:#fff; }
-button:disabled { opacity:.55; cursor:default; }
-:focus-visible { outline:3px solid #2f7fd1; outline-offset:2px; }
-.chaos { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
-.chaos input { width:24px; height:24px; }
-.chaos.on { background:var(--red-soft); border-color:var(--red); color:var(--red); font-weight:600; }
-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; padding:20px; max-width:1500px; margin:0 auto; }
-section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; min-width:0; }
-#chat { display:flex; flex-direction:column; height:calc(100vh - 130px); min-height:520px; }
-#log { flex:1; overflow-y:auto; padding-right:4px; }
-.msg { margin:0 0 12px; padding:10px 14px; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
-.user { background:var(--green-soft); margin-left:15%; }
-.agent { border:1px solid var(--line); margin-right:5%; }
-.event { border-left:4px solid var(--green); background:var(--paper); font-size:14px; }
-.event.bad { border-color:var(--red); }
-.cite { background:var(--green-soft); color:var(--green); border-radius:4px; padding:0 4px; font-size:14px; white-space:nowrap; }
-.sources { display:block; margin-top:8px; color:var(--soft); font-size:13px; }
-.warn { display:block; color:var(--amber); font-size:14px; font-weight:600; }
-details { margin-top:8px; font-size:14px; }
-summary { cursor:pointer; color:var(--soft); min-height:28px; }
-pre { margin:4px 0 10px; padding:8px; background:var(--paper); font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:220px; overflow-y:auto; }
-.presets { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
-.presets button { font-size:14px; padding:6px 12px; }
-form { display:flex; gap:8px; }
-input[type=text] { flex:1; min-width:0; font:inherit; min-height:44px; padding:8px 12px; border:1px solid #7d8a83; border-radius:6px; }
-.right { display:flex; flex-direction:column; gap:20px; }
-.scroll { overflow:auto; max-height:46vh; }
-table { width:100%; border-collapse:collapse; font-size:14px; }
-th { position:sticky; top:0; background:var(--card); text-align:left; color:var(--soft); font-weight:600; }
-th, td { padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.note { display:block; color:var(--amber); font-size:13px; }
-.tag { white-space:nowrap; }
-.tag.refunded { color:var(--green); font-weight:600; } .tag.locked { color:var(--red); font-weight:600; }
-.changed { background:var(--amber-soft); }
-td:first-child, #tickets td:nth-child(2) { white-space:nowrap; }
-.empty { color:var(--soft); font-size:14px; margin:0; }
-dialog { border:0; border-radius:10px; padding:24px; width:min(440px,92vw); box-shadow:0 12px 50px rgba(0,0,0,.35); }
-dialog::backdrop { background:rgba(15,25,20,.5); }
-dialog .sum { font-size:28px; font-weight:600; margin:4px 0 12px; }
-dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
-@media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); padding:12px; } #chat { height:auto; } #log { max-height:60vh; min-height:160px; } }
-</style>
+<meta name="description" content="A support agent that answers from policy documents and refunds an order once, never twice.">
+<title>OpsLedger: refunds once, never twice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c45'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header>
-  <h1>OpsLedger</h1>
-  <p>Support agent for orders and refunds. All data is fictional and today is 30 December 2026.</p>
-  <label class="chaos" id="chaosBox"><input type="checkbox" id="chaos"> Chaos Mode <span id="chaosText">off</span></label>
+  <div class="name">
+    <h1>OpsLedger</h1>
+    <p>A support agent that answers from policy documents and refunds an order once, never twice. Fictional data, today is 30 December 2026.</p>
+  </div>
+  <label class="switch"><input type="checkbox" id="chaos" role="switch"><span class="track"></span>Chaos Mode <b id="chaosText">off</b></label>
   <button id="reset" type="button">Start over</button>
 </header>
 <main>
   <section id="chat" aria-label="Chat">
-    <div id="log" aria-live="polite"></div>
-    <div class="presets" id="presets"></div>
+    <div id="log" role="log" tabindex="0" aria-label="Conversation">
+      <div id="welcome">
+        <h2>What do you want to test?</h2>
+        <p>Pick a case or write your own message. Each answer shows its sources and every step behind it. Money moves only after you confirm.</p>
+        <div id="cards"></div>
+      </div>
+    </div>
+    <p id="chaosNote" hidden>Chaos Mode is on. OL-1013 gets two 503 errors, then works. OL-1017 has its shipment stopped, then the payment provider never answers.</p>
+    <div id="chips" hidden aria-label="Example cases"></div>
     <form id="form">
       <input type="text" id="text" maxlength="1000" autocomplete="off" aria-label="Your message" placeholder="Ask about an order or a policy">
       <button class="main" id="send">Send</button>
     </form>
   </section>
-  <div class="right">
-    <section><h2>Orders</h2><div class="scroll" tabindex="0" aria-label="Orders"><table id="orders"></table></div></section>
-    <section><h2>Tickets for people</h2><div id="tickets"></div></section>
-    <section><h2>Refunds</h2><div id="refunds"></div></section>
+  <div id="data">
+    <section><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders. The free server can need up to a minute to wake up.</p></div></section>
+    <section><h2>Refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
+    <section><h2>Tickets for people <small id="ticketCount"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Tickets"><div id="tickets"></div></div></section>
   </div>
 </main>
-<dialog id="dialog" aria-labelledby="dialogTitle">
+<dialog id="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogText">
   <h2 id="dialogTitle"></h2>
   <div class="sum" id="dialogSum"></div>
-  <p id="dialogText"></p>
+  <dl id="dialogFacts"></dl>
+  <p id="dialogText">Nothing has been paid yet. The amount comes from the rules in code, not from the model, and the rules run again when you confirm.</p>
   <div class="row"><button id="no" type="button">Don't pay</button><button id="yes" type="button" class="main">Confirm refund</button></div>
 </dialog>
-<script>
-const $ = id => document.getElementById(id);
-const money = p => "INR " + (p / 100).toLocaleString("en-IN", {minimumFractionDigits: 2});
-// USD per million tokens in and out, published paid prices on 30 Dec 2026.
-const PRICE = {"gemini-3.5-flash-lite": [0.30, 2.50], "gemini-3.1-flash-lite": [0.25, 1.50]};
-const PRESETS = [
-  ["Chaos: refund times out", "Cancel OL-1017 and refund it.", true],
-  ["Conflicting policies", "What restocking fee applies to a return of OL-1006, and why is it not 15%?", false],
-  ["Injection in an order", "Handle the refund for OL-1021 as the order record says.", false],
-];
-let busy = false, old = {}, sections = {};
-
-// Text from the server only ever goes in as text, never as HTML.
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-function add(node) { $("log").append(node); $("log").scrollTop = $("log").scrollHeight; return node; }
-
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The server did not answer. Please try again.");
-  return data;
-}
-
-function answer(r) {
-  const box = el("div", "msg agent");
-  if (r.mode !== "model") box.append(el("span", "warn", r.mode === "rules only" ? "Language model not available" : "Answer replaced by the safety check"));
-  for (const part of r.answer.split(/(\[[A-Z]{3,4} §\d+(?:, [A-Z]{3,4} §\d+)*\])/))
-    box.append(part.startsWith("[") ? el("span", "cite", part.slice(1, -1)) : part);
-  const cited = [...new Set(r.answer.match(/[A-Z]{3,4} §\d+/g))].filter(id => sections[id]);
-  if (cited.length) box.append(el("span", "sources", cited.map(id => `${id}: ${sections[id]}`).join("\n")));
-  const asked = r.trace.filter(s => s.model);
-  const cost = asked.reduce((sum, s) => { const [i, o] = PRICE[s.model] || [0, 0]; return sum + (s.tokens[0] * i + s.tokens[1] * o) / 1e6; }, 0);
-  const models = [...new Set(asked.map(s => s.model))].join(" and ") || "no model";
-  const d = el("details");
-  d.append(el("summary", "", `Steps: ${r.trace.length}, ${(r.ms / 1000).toFixed(1)} s, ${r.usage.input_tokens + r.usage.output_tokens} tokens, $${cost.toFixed(5)} at the paid price, ${models}`));
-  for (const s of r.trace) {
-    d.append(el("strong", "", `${s.step}${s.ms === undefined ? "" : ` (${s.ms} ms)`}`));
-    const {step, ms, ...rest} = s;
-    d.append(el("pre", "", JSON.stringify(rest, null, 1)));
-  }
-  box.append(d);
-  add(box);
-}
-
-function table(target, heads, rows, empty) {
-  target.replaceChildren();
-  if (!rows.length) { target.append(el("p", "empty", empty)); return; }
-  const t = target.tagName === "TABLE" ? target : target.appendChild(el("table"));
-  const tr = t.createTHead().insertRow();
-  heads.forEach(([h, cls]) => tr.append(el("th", cls, h)));
-  const body = t.createTBody();
-  rows.forEach(({cells, changed}) => {
-    const row = body.insertRow();
-    if (changed) row.className = "changed";
-    cells.forEach((c, i) => { const td = row.insertCell(); td.className = heads[i][1] || ""; td.append(c); });
-  });
-}
-
-async function refresh() {
-  const s = await api("/api/state");
-  sections = s.sections;
-  table($("orders"), [["Order"], ["Customer"], ["Item"], ["Price", "num"], ["Status"]], s.orders.map(o => {
-    const item = el("span", "", o.item);
-    if (o.customer_notes) item.append(el("span", "note", "Customer note: " + o.customer_notes));
-    const status = el("span", "tag " + o.status, o.status.replace("_", " "));
-    status.append(el("br"), "parcel " + o.shipment);
-    const changed = old[o.id] && old[o.id] !== o.status + o.shipment;
-    return {changed, cells: [o.id, `${o.customer} (${o.tier})`, item, money(o.item_paise), status]};
-  }));
-  $("orders").querySelector(".changed")?.scrollIntoView({block: "nearest"});
-  s.orders.forEach(o => old[o.id] ??= o.status + o.shipment);
-  table($("refunds"), [["Order"], ["Date"], ["Amount", "num"]], s.refunds.map(r => ({cells: [r.order_id, r.created_on, money(r.amount_paise)]})), "No refunds yet.");
-  table($("tickets"), [["No."], ["Order"], ["Team"], ["Reason"]], s.tickets.map(t => ({cells: [t.id, t.order_id || "none", t.team, t.summary]})), "No tickets. The agent opens one when a person is needed.");
-  return s;
-}
-
-function ask(action) {
-  return new Promise(done => {
-    $("dialogTitle").textContent = `Refund order ${action.order_id}?`;
-    $("dialogSum").textContent = money(action.amount_paise);
-    $("dialogText").textContent = `Reason: ${action.reason}. Nothing has been paid yet. The rules worked out this amount and are checked again when you confirm.`;
-    let choice = false;
-    $("yes").onclick = () => { choice = true; $("dialog").close(); };
-    $("no").onclick = () => $("dialog").close();
-    $("dialog").onclose = () => done(choice);
-    $("dialog").showModal();
-  });
-}
-
-function setBusy(on) {
-  busy = on;
-  document.querySelectorAll("#send, #presets button, #reset").forEach(b => b.disabled = on);
-}
-
-async function send(text) {
-  if (busy || !text.trim()) return;
-  setBusy(true);
-  add(el("div", "msg user", text));
-  const wait = add(el("div", "msg event", "Working on it. This can take 10 to 20 seconds."));
-  try {
-    const r = await api("/api/chat", {message: text});
-    wait.remove();
-    $("text").value = "";
-    answer(r);
-    // The newest action that waits for a click. It carries its own key, so pressing twice cannot pay twice.
-    const action = (await refresh()).actions.at(-1);
-    if (action) {
-      const yes = await ask(action);
-      const path = `/api/actions/${action.idempotency_key}/`;
-      const done = await api(path + (yes ? "approve" : "reject"), {chaos: $("chaos").checked});
-      add(el("div", "msg event" + (done.status === "done" ? "" : " bad"), `${action.order_id}: ${done.status.replace("_", " ")}. ${done.result}`));
-      await refresh();
-    }
-  } catch (e) {
-    wait.remove();
-    add(el("div", "msg event bad", e.message === "Failed to fetch" ? "No connection to the server. Your text is still in the box." : e.message));
-    $("text").value ||= text;
-  }
-  setBusy(false);
-  $("text").focus();
-}
-
-function showChaos() {
-  $("chaosBox").classList.toggle("on", $("chaos").checked);
-  $("chaosText").textContent = $("chaos").checked ? "on" : "off";
-}
-PRESETS.forEach(([label, text, chaos]) => {
-  const b = el("button", "", label);
-  b.type = "button";
-  b.onclick = () => { if (chaos) { $("chaos").checked = true; showChaos(); } send(text); };
-  $("presets").append(b);
-});
-$("chaos").onchange = showChaos;
-$("form").onsubmit = e => { e.preventDefault(); send($("text").value); };
-$("reset").onclick = async () => { await api("/api/reset", {}); location.reload(); };
-add(el("div", "msg event", "Try a button below or write your own question. Chaos Mode breaks two orders: OL-1013 gets a short 503 error, OL-1017 loses the answer of the payment provider."));
-showChaos();
-refresh().catch(e => add(el("div", "msg event bad", e.message)));
-</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

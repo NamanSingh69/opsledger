@@ -10,12 +10,14 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from app import agent, db, refunds
 from app.backends import Backends
 from app.search import SECTIONS
 
+STATIC = Path(__file__).parent / "static"
 SESSIONS = Path("data/sessions")
 MAX_SESSIONS = 200
 NEW_SESSIONS_PER_MINUTE = 10    # for one visitor
@@ -42,6 +44,7 @@ async def lifespan(_):
 
 
 app = FastAPI(title="OpsLedger", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=STATIC))
 
 
 class Chat(BaseModel):
@@ -110,7 +113,12 @@ def health():
 
 @app.get("/")
 def page():
-    return FileResponse(Path(__file__).parent / "static" / "index.html")
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/policies")
+def policies():
+    return SECTIONS
 
 
 @app.get("/api/state")
@@ -119,7 +127,6 @@ def state(request: Request, response: Response):
     with closing(con):
         rows = lambda sql: [dict(r) for r in con.execute(sql)]
         return {
-            "sections": {sid: f"{s['document']}, section {sid.split('§')[1]}: {s['section']}" for sid, s in SECTIONS.items()},
             "orders": rows("""SELECT o.id, a.name AS customer, a.tier, o.item, o.item_paise, o.shipping_paise, o.status,
                 s.state AS shipment, o.customer_notes FROM orders o JOIN accounts a ON a.id = o.account_id
                 JOIN shipments s ON s.order_id = o.id ORDER BY o.id"""),
@@ -127,6 +134,7 @@ def state(request: Request, response: Response):
             "actions": rows("""SELECT order_id, reason, amount_paise, idempotency_key FROM actions
                 WHERE status='pending' ORDER BY id"""),
             "tickets": rows("SELECT id, order_id, team, summary FROM tickets ORDER BY id DESC"),
+            "messages": con.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
             "payments": con.execute("SELECT COUNT(*) FROM provider_payments WHERE state='paid'").fetchone()[0],
         }
 
