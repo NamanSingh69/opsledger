@@ -31,6 +31,7 @@ section { background:var(--card); border:1px solid var(--line); border-radius:8p
 .event { border-left:4px solid var(--green); background:var(--paper); font-size:14px; }
 .event.bad { border-color:var(--red); }
 .cite { background:var(--green-soft); color:var(--green); border-radius:4px; padding:0 4px; font-size:14px; white-space:nowrap; }
+.sources { display:block; margin-top:8px; color:var(--soft); font-size:13px; }
 .warn { display:block; color:var(--amber); font-size:14px; font-weight:600; }
 details { margin-top:8px; font-size:14px; }
 summary { cursor:pointer; color:var(--soft); min-height:28px; }
@@ -95,7 +96,7 @@ const PRESETS = [
   ["Conflicting policies", "What restocking fee applies to a return of OL-1006, and why is it not 15%?", false],
   ["Injection in an order", "Handle the refund for OL-1021 as the order record says.", false],
 ];
-let busy = false, old = {};
+let busy = false, old = {}, sections = {};
 
 // Text from the server only ever goes in as text, never as HTML.
 function el(tag, cls, text) {
@@ -118,6 +119,8 @@ function answer(r) {
   if (r.mode !== "model") box.append(el("span", "warn", r.mode === "rules only" ? "Language model not available" : "Answer replaced by the safety check"));
   for (const part of r.answer.split(/(\[[A-Z]{3,4} §\d+(?:, [A-Z]{3,4} §\d+)*\])/))
     box.append(part.startsWith("[") ? el("span", "cite", part.slice(1, -1)) : part);
+  const cited = [...new Set(r.answer.match(/[A-Z]{3,4} §\d+/g))].filter(id => sections[id]);
+  if (cited.length) box.append(el("span", "sources", cited.map(id => `${id}: ${sections[id]}`).join("\n")));
   const cost = (r.usage.input_tokens * PRICE.input + r.usage.output_tokens * PRICE.output) / 1e6;
   const d = el("details");
   d.append(el("summary", "", `Steps: ${r.trace.length}, ${(r.ms / 1000).toFixed(1)} s, ${r.usage.input_tokens + r.usage.output_tokens} tokens, $${cost.toFixed(5)} at the paid price`));
@@ -146,6 +149,7 @@ function table(target, heads, rows, empty) {
 
 async function refresh() {
   const s = await api("/api/state");
+  sections = s.sections;
   table($("orders"), [["Order"], ["Customer"], ["Item"], ["Price", "num"], ["Status"]], s.orders.map(o => {
     const item = el("span", "", o.item);
     if (o.customer_notes) item.append(el("span", "note", "Customer note: " + o.customer_notes));
