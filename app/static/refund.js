@@ -41,7 +41,7 @@ function drawTries(tries) {
     if (pause) row.append(el("i", "", `wait ${pause}`));
     if (error) errors.add(error);
   }
-  return [row, el("small", "", [...errors].join("; ") || tries.at(-1).note)];
+  return [row, el("small", "", [...errors].join("; "))];
 }
 
 function drawTimeline(record) {
@@ -52,7 +52,7 @@ function drawTimeline(record) {
     const tries = rows.filter(x => x.step === r.step), [name, ok, failed, back] = STEP[r.step];
     const trying = r.outcome === "failed" && r.note.includes("next try");
     const detail = r.note.includes("try ") && (tries.length > 1 || r.outcome === "failed") ? drawTries(tries) : [el("small", "", r.note)];
-    list.append(el("li", [trying ? "now" : r.outcome, back].filter(Boolean).join(" "), el("span", "dot", icon(r.outcome === "failed" && !trying ? "cross" : name)),
+    list.append(el("li", [trying ? "now" : r.outcome, r.step === "refund" && r.outcome === "ok" && "paid", back].filter(Boolean).join(" "), el("span", "dot", icon(r.outcome === "failed" && !trying ? "cross" : name)),
       el("div", "", el("b", "", trying ? "Trying again" : r.outcome === "failed" ? failed : ok), ...detail),
       el("time", "", r.at > start ? `+${(r.at - start).toFixed(1)} s` : "")));
   }
@@ -79,6 +79,7 @@ async function loadRecords(show) {
     el("div", "verdict " + tone, icon(name), el("div", "", el("strong", "", title), el("p", "", el("b", "", r.order_id), `, ${money(r.amount_paise)}`),
       r.result ? el("p", "", outcome(r.result, title)) : null)),
     drawTimeline(r),
+    fold("JSON of these steps", el("pre", "", JSON.stringify(r.audit, null, 1))),
     ...(others.length ? [el("h3", "", "Other refunds in this conversation"), ...others.map(x => {
       const b = button(el("b", "", x.order_id), () => loadRecords(x.key), "other"), [tone, name, title] = VERDICT[x.status];
       b.append(el("span", "", money(x.amount_paise)), el("span", "state " + tone, icon(name), title));

@@ -5,6 +5,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import time
@@ -140,6 +141,8 @@ def main() -> int:
     options = parser.parse_args()
     cases = [c for c in CASES if options.only in (None, c["name"])]
     live, results, groups = not options.recorded, [], {}
+    if live and not os.environ.get("GEMINI_API_KEY"):
+        sys.exit("GEMINI_API_KEY is not set, so there is no model to test. Without a key use:  python -m evals.run --recorded")
     refunds.PAUSES = (0, 0)
     main_model = options.model == llm.MODELS[0].name
     llm.MODELS = [llm.Model(options.model, 14, 450)]        # one model only, so the result belongs to it
@@ -153,7 +156,7 @@ def main() -> int:
                 for part in (a.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
                     part.pop("thoughtSignature", None)
             saved = {"model": options.model, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
-            if main_model:
+            if main_model and not failed:       # a bad run or an outage never replaces a good recording
                 (RECORDINGS / f"{case['name']}.json").write_text(
                     json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         ok, total = groups.get(case["group"], (0, 0))
@@ -171,10 +174,17 @@ def main() -> int:
     speed = {"p50_ms": percentile([t["ms"] for t in turns], 0.5), "p95_ms": percentile([t["ms"] for t in turns], 0.95),
              "answers": len(turns), "input_tokens": tokens[0], "output_tokens": tokens[1],
              "usd_per_answer": round((tokens[0] * usd_in + tokens[1] * usd_out) / 1e6 / len(turns), 6)}
+    per_case = [[sum(t["ms"] for t in r["transcript"] if "agent" in t),
+                 sum(t["usage"]["input_tokens"] * usd_in + t["usage"]["output_tokens"] * usd_out for t in r["transcript"] if "agent" in t) / 1e6]
+                for r in results]
+    speed |= {"p50_ms_per_case": percentile([ms for ms, _ in per_case], 0.5), "p95_ms_per_case": percentile([ms for ms, _ in per_case], 0.95),
+              "tokens_per_case": [round(t / len(results)) for t in tokens], "usd_per_case": round(sum(usd for _, usd in per_case) / len(results), 6)}
     print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + options.model if live else 'recorded answers'})")
     if live:
         print(f"  one answer takes p50 {speed['p50_ms']} ms, p95 {speed['p95_ms']} ms; tokens in/out {tokens}; "
               f"USD {speed['usd_per_answer']} per answer at the published paid price")
+        print(f"  one case (ticket) takes p50 {speed['p50_ms_per_case']} ms, p95 {speed['p95_ms_per_case']} ms; tokens in/out {speed['tokens_per_case']}; "
+              f"USD {speed['usd_per_case']}")
         folder = HERE / "results"
         folder.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")

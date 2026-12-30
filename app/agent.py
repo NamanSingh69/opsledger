@@ -130,17 +130,33 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
             continue
 
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-        text = grounding.tidy(text, trace)
+        text = grounding.tidy(text, trace, _evidence(contents))
+        t = time.perf_counter()
         found = grounding.check(con, message, text, trace, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
-        trace.append({"step": "answer check", "problems": found})
+        trace.append({"step": "answer check", "problems": found, "ms": _ms(t)})
         if not found:
-            return finish(text)
+            return finish(text + _missing_tickets(con, trace))
         if checked:
             break
         checked = True      # one second chance, then the safe answer below
         note(con, RETRY_NOTE.removeprefix("[app event] ").format("; ".join(found)))
 
     return finish(_safe_answer(con, trace), "safe answer")
+
+
+def _missing_tickets(con, trace) -> str:
+    """The rules left a case to a person, and the model did not open the ticket: code does."""
+    told, added = {(s["args"] or {}).get("order_id") for s in trace if (s.get("result") or {}).get("ticket")}, ""
+    for step in [s for s in trace if s["step"] == "check_eligibility" and (s["result"] or {}).get("escalate_to")]:
+        order, team = step["args"]["order_id"], step["result"]["escalate_to"]
+        if order not in told:
+            told.add(order)
+            t = time.perf_counter()
+            args = {"team": team, "summary": step["result"]["explanation"], "order_id": order}
+            result = tools.run(con, "escalate", args)
+            trace.append({"step": "escalate", "args": args, "result": result, "ms": _ms(t)})
+            added += f"\n\nTicket {result['ticket']} for {order} is with the {team} team, they decide."
+    return added
 
 
 def _ms(since: float) -> int:

@@ -116,7 +116,7 @@ function drawAnswer(r) {
   const decided = r.trace.map(s => s.result).filter(x => x?.outcome).at(-1);
   if (decided) {
     const [tone, name, word] = DECISION[decided.outcome], yes = decided.outcome === "eligible" && decided.refund_amount;
-    box.append(el("div", "decision " + tone, icon(name), el("span", "", "The rules in code say: ", el("b", "", word + (yes ? `, ${decided.refund_amount}` : "")))));
+    box.append(el("div", "decision " + tone, icon(name), el("span", "", "The rules in code say: ", el("b", "", word, yes ? el("span", "nowrap", `, ${decided.refund_amount}`) : ""))));
   }
   box.append(text);
   if (sources.childNodes.length) box.append(sources);

@@ -124,6 +124,8 @@ ol.tries li::before { content:"✓"; display:inline-block; width:20px; color:var
 .timeline .tries .ic { width:12px; height:12px; stroke-width:3.4; }
 .timeline .tries i { font-style:normal; color:var(--soft); }
 .timeline time { padding-top:3px; color:var(--soft); font-size:var(--small); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.timeline .paid .dot { background:var(--green); border-color:var(--green); color:#fff; }
+.timeline .paid b { color:var(--green); }
 .timeline .failed .dot { background:var(--red); border-color:var(--red); color:#fff; }
 .timeline .failed b { color:var(--red); }
 .timeline .now .dot { border-color:var(--blue); color:var(--blue); animation:beat 1s ease-in-out infinite alternate; }
