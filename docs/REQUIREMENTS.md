@@ -10,7 +10,7 @@ What was asked, what a strict reviewer would try, and where the proof is. Test n
 | 2 rules that conflict | "How long can OL-1003 be returned?" | TIER §2 beats REF §1, TIER §3 beats REF §2, WAR §2 beats REF §4, REG §1 beats REF §3; evals `enterprise_window_and_fee`, `defect_beats_final_sale` |
 | 1 dated addendum | "Why is the fee of OL-1006 not 15%?" | `ADD.md` replaces REF §2 for orders placed on or after 2026-11-20; eval `holiday_addendum_replaces_fee` |
 | Search | open "How it got there" | `app/search.py`, BM25, the scores are on the page |
-| Every claim and number is cited | click a citation | `app/grounding.py` does not show an answer without a source |
+| Every claim and number is cited | click a citation | `app/grounding.py` stops numbers without a source and rules that it recognises without a citation; `python -m evals.answer_check` measures how well |
 | "I don't know" and escalate | "Is there a student discount?" | the answer says so and a ticket appears; `test_open_question_must_say_i_dont_know` |
 
 ## B. Tools and rules in code

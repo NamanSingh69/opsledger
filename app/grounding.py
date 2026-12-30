@@ -93,7 +93,7 @@ def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
 
 # ---- 2. The text against the decision in code
 
-SAYS_NO = re.compile(r"\b(not (eligible|entitled)|(refund|return) (is|was|has to be|must be) (denied|refused|declined|not possible)"
+SAYS_NO = re.compile(r"\b(not (eligible|entitled)(?! (to|for) (a|the) full)|(refund|return) (is|was|has to be|must be) (denied|refused|declined|not possible)"
                      r"|(cannot|can't|can not) (be (returned|refunded)|refund (it|this|that|you|the order)))\b", re.I)
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today, or they weigh two rules.
@@ -122,7 +122,8 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
                 found.append(f"the rules refund the shipping fee of {made[-1]['shipping_refunded']}")
         elif made and "eligible" not in outcomes and yes and not NEGATED.search(sentence) and not OTHER_TOPIC.search(sentence):
             found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {yes[0]}")
-        if refund and not numbers(" ".join(re.findall(r"INR [\d,.]*\d", sentence))) & refund:
+        parts = re.search(r"\b(plus|minus|less|fee)\b", sentence, re.I)       # "INR 4,500 plus INR 300" explains a sum
+        if refund and not parts and not numbers(" ".join(re.findall(r"INR [\d,.]*\d", sentence))) & refund:
             for amount in ("".join(groups) for groups in REFUND_SUM.findall(sentence)):
                 if float(amount.replace(",", "")) not in shipping | {0.0}:
                     found.append(f"INR {amount} is not the refund amount, take it from check_eligibility or lookup_order")
@@ -158,7 +159,7 @@ LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (you|your|th
 # method" and "the order was paid by card" pass.
 SENT = "(?:paid|refunded|issued|processed|completed?|sent|transferred|credited|initiated|released|executed|approved|confirmed|successful)"
 PAID = re.compile("|".join([
-    rf"\b(refund|return|request|money|amount|INR [\d,.]+)\b[^.]{{0,70}}\b(has been|have been|was|were)( now| already)? {SENT}\b",
+    rf"\b(refund|return|request|money|amount|INR [\d,.]+)\b[^.]{{0,70}}\b(has been|have been|was|were)( now| already)? {SENT}\b(?! to (the|a) (\w+ )?(team|manager))",
     r"\b(has|have) been refunded\b|\bwas refunded\b",
     rf"\b(I|we)( have|'ve)?( now| already)? (paid|refunded|{SENT} (the|your|this|a) (refund|money))\b",
     r"\b(refund|cancell?ation)\b.{0,40}\bis( now| already)? (completed?|done)\b",
@@ -184,7 +185,7 @@ PREPARED = re.compile("|".join([
     r"\b(please|just|then|now) (press|click|hit|tap|use)\b[^.]*\bConfirm\b"]), re.I)
 # "I have ...ed" needs an action in the database, whatever the verb is. Reading and explaining are free.
 ACTED = re.compile(r"\b(?:I|we)(?:(?: have|'ve)(?: now| already| just| also)? (\w+ed|sent|put|set|made|given|begun|taken|told)|(?: now| already| just| also)? (\w+ed))\b", re.I)
-ONLY_READ = {"checked", "looked", "searched", "reviewed", "included", "listed", "explained", "calculated", "noticed", "verified", "confirmed", "compared", "need", "used", "received"}
+ONLY_READ = {"checked", "looked", "searched", "reviewed", "included", "listed", "explained", "calculated", "noticed", "verified", "confirmed", "compared", "determined", "applied", "evaluated", "mentioned", "helped", "need", "used", "received"}
 STOPPED = re.compile(r"\b(shipment|parcel|delivery)\b[^.]{0,20}\b(has been|was)( now| already)? (stopped|halted|cancelled|canceled)\b", re.I)
 NO_CLICK = re.compile(r"\b(click|confirmation|approval)\b[^.]*\bnot (required|needed|necessary)\b", re.I)
 

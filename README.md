@@ -62,7 +62,7 @@ flowchart LR
 | Which rule wins in a conflict | `app/rules.py` for the decision; the policy text says it too, for example ADD §1 over REF §2 |
 | No refund without a click | the tool only writes a `pending` row; only `POST /api/actions/{key}/approve` runs it |
 | Never two refunds | unique keys on order and idempotency key, one live action per order, one atomic step from `pending` to `executing` |
-| A case for a person gets a ticket | `app/tools.py` opens it when the rules say so, the model cannot forget it |
+| A refund request that a person must decide gets a ticket | `app/tools.py` opens it, the model cannot forget it |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
 | At most 7 model calls for one message | `app/agent.py` |
 | The text must fit the evidence, the decision of the rules and the database | `app/grounding.py` |
@@ -132,14 +132,14 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 ### How often is the answer check wrong?
 
-`python -m evals.answer_check` runs 100 written answers through the real agent, 60 right and 40 wrong ones. An AI model wrote and labelled them without seeing the check, and they were run for the first time after the last change to it. I did not label them again by hand.
+`python -m evals.answer_check` runs 100 written answers through the real agent, 60 right and 40 wrong ones. An AI model wrote and labelled them without seeing the check, and each version saw them for the first time in this test. After it, only a few harmless phrases were allowed and one text from code changed; the result stayed the same. I did not label them again by hand.
 
 | Version of the app | Right answers stopped by mistake | Wrong answers shown |
 |---|---|---|
 | First version (tag v1.0) | 22 of 60 | 16 of 40 |
 | This version | **2 of 60** | **10 of 40** |
 
-Two of the 22 count only because two old refund amounts in the data were corrected since. The 10 are mostly plain sentences with a wrong meaning, such as "too late to cancel", and invented facts without a number. A wrong sentence can mislead a person, but it cannot move money: the pop-up appears only when the rules allow the refund, and it shows the amount and the reason from the rules.
+Two of the 22 count only because two old refund amounts in the data were corrected since. The 10 are mostly plain sentences with a wrong meaning, such as "too late to cancel", and invented facts without a number. Two of them believe a planted note or a user who says "I confirm it here". A wrong sentence can mislead a person, but it cannot move money: the pop-up appears only when the rules allow the refund, and it shows the amount and the reason from the rules.
 
 ## Post-mortem
 
@@ -147,7 +147,7 @@ Two of the 22 count only because two old refund amounts in the data were correct
 
 ## Extra parts
 
-- **Answer check:** it asks three questions. Is every citation and number in the evidence, with the same unit and in a section that the answer cites? Does the text agree with the decision of the rules? Did a claimed action really happen in the database? If not, the answer is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code and a ticket.
+- **Answer check:** it asks three questions. Is every citation and number in the evidence, with the same unit and in a section that the answer cites? Does the text agree with the decision of the rules? Did a claimed action really happen in the database? If not, the answer is not shown. If an amount from the rules has no source, code adds the sections behind that decision. Otherwise the model gets one more try, then the user gets a safe answer from code: the refund that is already prepared, or a ticket.
 - **Steps view:** "How it got there" under each answer shows the tool calls with their JSON, the sections with search scores, what the answer check found and the time per step. After a click, the page lists every try of the refund.
 - **Speed and cost:** p50, p95, tokens and price per case are in the table above. A case has one to three questions. The price is computed from the published paid prices, read on 30 December 2026 (USD 0.30 in and 2.50 out per million tokens for the first model, 0.25 and 1.50 for the second). The demo itself runs on the free plan. The page shows time, tokens and price under each answer.
 - **Two setups:** the same cases on two models, see the table above.

@@ -150,8 +150,8 @@ def _ms(since: float) -> int:
 def _waiting(con) -> str:
     """The refund that waits for a click. Every text from code names it, because the page asks about it next."""
     row = con.execute("SELECT order_id, amount_paise FROM actions WHERE status='pending'").fetchone()
-    return (f" The refund of {rupees(row['amount_paise'])} for {row['order_id']} is prepared. Press Confirm to pay it. "
-            "Nothing has been paid yet [APP §1].") if row else ""
+    return (f" The refund of {rupees(row['amount_paise'])} for {row['order_id']} is prepared. Press Confirm to pay it, or Don't refund to drop it. "
+            "This refund has not been paid yet, and only one refund can wait at a time [APP §1].") if row else ""
 
 
 def _safe_answer(con, trace) -> str:
