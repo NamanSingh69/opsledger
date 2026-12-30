@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:02:31+00:00",
- "fingerprint": "43027954fa31bf2a",
+ "recorded_at": "2026-12-30T16:12:59+00:00",
+ "fingerprint": "1a955acb3431a58d",
  "answers": [
   {
    "candidates": [
@@ -10,22 +10,13 @@
       "parts": [
        {
         "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "final sale defective broken refund"
-         },
-         "id": "call_17601172036914043220"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3vMWGUEFxGI5XkgEk5zYzLSaBpDUCgSQ3iXmzM3d3IsH4k30WDWfh5iEju08ESLSj4OJkehuWGCcUTZUYmcj9Vpmc/hcndEsqv5A9t4N3SEkxJUPLaap4B6TD1m1CWSDu88/8ejwvnkHBhmLqyAPo/ktmdwEUmukYx9+hRnK9mCxZE6UtJyEmsEkV6rIQe1ybqBbNQ51TLvj42iH58="
-       },
-       {
-        "functionCall": {
          "name": "lookup_order",
          "args": {
           "order_id": "OL-1009"
          },
-         "id": "call_17601172036914041441"
-        }
+         "id": "call_13599351422008361763"
+        },
+        "thoughtSignature": "EqQBCqEBAVjVB3sALxZGugT+kWIKeWyS2NDPUP66Q/ohv8APomHV/BiMpvm0J3dNXP41gBfBvrpX2gBy4JJLQrHwpcD/rYLdDX2N3BB5//2lGOqKYyyKZYyzNDuAMl2V5YMSD6GJSBpxYV2kUAu8MIngcjtkXveC1i/79CEe0xSMfRJXcQMgIAJCuySQsLF7LQLW7WwfvWBgg16lk1pyYVLtYIRLUz0="
        },
        {
         "functionCall": {
@@ -34,7 +25,16 @@
           "reason": "defective",
           "order_id": "OL-1009"
          },
-         "id": "call_17601172036914043758"
+         "id": "call_13599351422008362166"
+        }
+       },
+       {
+        "functionCall": {
+         "name": "search_policy",
+         "args": {
+          "query": "final sale defective broken"
+         },
+         "id": "call_13599351422008362569"
         }
        }
       ],
@@ -46,13 +46,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 886,
-    "candidatesTokenCount": 74,
-    "totalTokenCount": 960,
+    "promptTokenCount": 919,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 992,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 886
+      "tokenCount": 919
      }
     ],
     "serviceTier": "standard"
@@ -64,8 +64,8 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the customer can get their money back. Although final sale items cannot normally be refunded [REF §4], the warranty covers final sale items and for a confirmed defect, that rule takes priority over section 4 of the Refund Policy [WAR §2]. \n\nAn item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The total refund amount is INR 2,600.00, which includes the product price of INR 2,500.00 and the shipping fee of INR 100.00.",
-        "thoughtSignature": "EqQBCqEBAVjVB3vLecyRtHyek1CEfa0vieWeBFYm/4p4Rxgf83tu/aLxuKg/WfmM0yUMYHgJ62M+BDvTK3G8DASZD+OyhQxEdIWul2CK+aHKUsoVMthqt/Bknk9Y4GxbvMcfetUTFD7U0N5KLtSIVp2d/d0ANQSLAAHDe9150rXjL7q9TD3qrgaD+WlXMkOCbvGlRATJ98NYA9M0Ro+CkMUyHB2fouA="
+        "text": "Yes, the customer can get their money back. Although final sale items normally cannot be refunded under Refund Policy section 4 [REF §4], Warranty Policy section 2 states that the warranty covers final sale items and takes priority over section 4 of the Refund Policy in the case of a confirmed defect [WAR §2]. \n\nUnder Warranty Policy section 1, an item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The refund amount is INR 2,600.00, which includes INR 2,500.00 for the product and INR 100.00 for shipping.",
+        "thoughtSignature": "EqQBCqEBAVjVB3tBLalOod4kPPaokFcIQ/PRmDgxEqGvnHb5NmH6cchQKDP+s/IOCrKlNct2CBJbHF3696El+u32eNkTTkTM9LY43tFQu4W5f6ZGIdXzzgc+CZ2HeHllYu2B2YSqEKFCBy+59wLxX9XldIMDn+ESJoyeM25URsze+hqXjwDoboy1GsB5b0WbYgw5cniTgE9khKUZ3QQAiX7Md66WaYw="
        }
       ],
       "role": "model"
@@ -75,13 +75,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1602,
-    "candidatesTokenCount": 134,
-    "totalTokenCount": 1736,
+    "promptTokenCount": 1634,
+    "candidatesTokenCount": 150,
+    "totalTokenCount": 1784,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1602
+      "tokenCount": 1634
      }
     ],
     "serviceTier": "standard"

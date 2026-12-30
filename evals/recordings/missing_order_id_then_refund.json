@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:02:54+00:00",
- "fingerprint": "b81f5b4cc1feb89b",
+ "recorded_at": "2026-12-30T16:13:17+00:00",
+ "fingerprint": "898d9a9ffb6a8887",
  "answers": [
   {
    "candidates": [
@@ -9,8 +9,8 @@
      "content": {
       "parts": [
        {
-        "text": "Could you please provide the order ID for the coffee grinder?",
-        "thoughtSignature": "EqQBCqEBAVjVB3sKM6c8mqIJAVXvk8QMejRGSfJb9z6trQZ6mBRKhy/zR8EXoxvfVh6hjLgDLHNiIQer0QS61mkAgXX7WUOJvCvPA9PqDU27JN2XIPZlBbSWf96VrFkAIP2VOzkbGFgKG+0y+3nkAr4OXGxVVquo8SFAls/pBepmJuzNkgjWU7d4ASmAmkt50vOBtf1UhkkwdYtfrIA48aIpTj+e5q0="
+        "text": "Please provide the order ID so I can look up the order and process your request.",
+        "thoughtSignature": "EqQBCqEBAVjVB3u8HNVq900nRmf3Ua2wfTQJFP4LIkSrSSw6K8/2/qZ6TeW1hSzMjZKGWMPMMNSRpjLTNx90ExxMB6+sKr85ZAaUJ9s1Vd2an0Faa+iuhDtghBrdlS+CxYVqC7fcfw7h5OIW/y8HSx5njWXQVjhmdkrp5Jf40mx8bRtt1VpDrBjsW8roYKVrkV/v3RAcNrRThDEgcz2NSh6u469MhQg="
        }
       ],
       "role": "model"
@@ -20,13 +20,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 880,
-    "candidatesTokenCount": 12,
-    "totalTokenCount": 892,
+    "promptTokenCount": 913,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 930,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 880
+      "tokenCount": 913
      }
     ],
     "serviceTier": "standard"
@@ -43,36 +43,10 @@
          "args": {
           "order_id": "OL-1004"
          },
-         "id": "call_9614466003168166428"
+         "id": "call_7326271330843507748"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3sm1a5gRggf91ZHwLONE542A64Ws7ZD+V6j0sZrjRoNn4qiQlNepjsklXHgxW+zL+MEpCGl6qRSfvrPBsWh+w1tiSDW0QO/X1Brh3zO1BzrK1YvGmAMuGrz94hTfSq+NkV6QhrnnocLScAfUCKtYR6DeKa0yEMYaYxC3eDzNef/aFl/hlHqKV6aRdgIRTvD8MTJHl/PIbAbcdNyvWo="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 906,
-    "candidatesTokenCount": 23,
-    "totalTokenCount": 929,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 906
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
+        "thoughtSignature": "EqQBCqEBAVjVB3tW2GScB2IeGDTcuvmB50pHH8f/JeCnX+YlwC2Lsd8xrXW0dExi+VEDXQWla8PfPUADA74LAhFnngdO3je1GGbvFEZnc/mH+qBY5rZ0pP45lZPXErRZDXKkNWMtmkAW5fb45yzDQU+rUxhn2sDsxmxkkMXXIaI/E3n4SPnkuQv29/02q2DCwxuOE+RDjg5vlhpJOzuKbNkg3ILBnok="
+       },
        {
         "functionCall": {
          "name": "check_eligibility",
@@ -80,17 +54,16 @@
           "reason": "return",
           "order_id": "OL-1004"
          },
-         "id": "call_16007587576743443352"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3s0K/HugsT+p0Du0MAREZxIMIEp66ALQqKIezZrjRBYuZ6E80p7wfoEDAOqXKKcH3rkWYELvLuQ3Lk7Zh5ixMueWzn7w6UMPJSv9eSBFwITmfYn7bjRGz5vygaxeLr62ZqFzvkUU7quiHg6ApzpuUYwtcnCW4YP1Sx7S+6VggUSznM/1rxwsJFL1N4iC5r/azZWpKb1df87ZJArO74="
+         "id": "call_7326271330843504715"
+        }
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "return window refund fee"
+          "query": "return refund policy coffee grinder"
          },
-         "id": "call_16007587576743443089"
+         "id": "call_7326271330843505778"
         }
        }
       ],
@@ -102,13 +75,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1088,
-    "candidatesTokenCount": 49,
-    "totalTokenCount": 1137,
+    "promptTokenCount": 944,
+    "candidatesTokenCount": 73,
+    "totalTokenCount": 1017,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1088
+      "tokenCount": 944
      }
     ],
     "serviceTier": "standard"
@@ -126,9 +99,9 @@
           "order_id": "OL-1004",
           "reason": "return"
          },
-         "id": "call_11681970674950670759"
+         "id": "call_4716628497036633447"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3vWbT5yPinQ4YqRryrY5pSjx6qa0xUsY7EIXtT+j3rA7A3nMCTArjOUTKPYa4cOo3XVxhm57s7ZUfl8pDLHzhmvL9uFME4roDIY4PKIMvwFw3v2UJRITBQNu0+o7PAO/MEBKyLaysjji5ruhWQPIOCSqDeRfr4102WjtmWAUT4fFT6onan0DIB+KjVNwyxi6PRALW9kVYDTX4lWqy8="
+        "thoughtSignature": "EqQBCqEBAVjVB3vOBi6wD/xs4UiYednAwvMdkjEu0NGIjua1C3FToT3r8+rMKTnOlsf3FAMF8K3lAj6POqRImqQxFhVuNalzX9yqX8NYuGHYkL2kf+SsY94rFDMdWY4OgRbX97Gt2dcOdJHVDfp0BNhtl9vC9NMyBAtXsb6/Yw5PmXC1F+YWmNwyEthqmQ3HLKD4/c9DngNMGeIVyrFjKNPjfMC5qDI="
        }
       ],
       "role": "model"
@@ -139,13 +112,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1896,
-    "candidatesTokenCount": 29,
-    "totalTokenCount": 1925,
+    "promptTokenCount": 1875,
+    "candidatesTokenCount": 30,
+    "totalTokenCount": 1905,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1896
+      "tokenCount": 1875
      }
     ],
     "serviceTier": "standard"
@@ -157,8 +130,8 @@
      "content": {
       "parts": [
        {
-        "text": "The return for order OL-1004 is eligible within the 45-day return window for Plus accounts [REF §1, TIER §2]. \n\nA restocking fee of INR 750.00 applies because the return is requested more than 14 days after delivery [REF §2, ADD §2]. The original shipping fee is not refunded on a normal return [REF §3]. The refund amount will be INR 4,250.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3siHYBEv6elu2u4gcRqh0YtRk1KyOdhe1cir8iHEiG1XKCq/rimFj20yQLQvq/EbsvQ3xQJ3H5zGwXKDLZzIPmCFawfd4SQ++oxXXfgl2wO7yOVtAvkWhaVAA8RjCUQCWXnt3JmSxBups1Ubv9S+5DcIuJsmRYzApe6+vaDNCrQGV6Q6UvisysTDmEKlh1S3Qj6wkvvBDSjiDfFI+E="
+        "text": "The return has been prepared for order OL-1004. \n\nSince the order was delivered 40 days ago, it falls within the 45-day return window for Plus accounts [TIER §2], which takes priority over the 30-day window [REF §1]. A restocking fee of 15% (INR 750.00) applies because the return is requested more than 14 days after delivery [REF §2, ADD §2]. The original shipping fee (INR 150.00) is not refunded on a normal return [REF §3]. The total refund amount is INR 4,250.00.\n\nPlease press the Confirm button on the screen to complete the refund.",
+        "thoughtSignature": "EqQBCqEBAVjVB3tKh6kJFuPKgHabP2LEXukmWVmd00jeYhvLxKHjci+qPszGCJedZEwS9Lc2K5QchicwvIRLCzMbOcdNGJ1lPpHBvOWkfoNjt9AuroxwD5YJrVMhF4oVMd5Zf7vc0lXB7Kmcft1GX5utFBCutYVsiUeoSTMpKLgoeHjlokzimHjRpcXZzA8DMqb+gNLNxFywLlotITpkQWib3WTJWME="
        }
       ],
       "role": "model"
@@ -168,13 +141,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2421,
-    "candidatesTokenCount": 124,
-    "totalTokenCount": 2545,
+    "promptTokenCount": 2400,
+    "candidatesTokenCount": 160,
+    "totalTokenCount": 2560,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2421
+      "tokenCount": 2400
      }
     ],
     "serviceTier": "standard"

@@ -71,7 +71,13 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
             return _unclear(con, key, order_id, log)
 
     if paid:
-        return _paid(con, key, order_id, amount, d.cancel_shipment, log)
+        try:
+            return _paid(con, key, order_id, amount, d.cancel_shipment, log)
+        except sqlite3.Error as error:
+            if con.in_transaction:
+                con.execute("ROLLBACK")
+            log.append(f"writing the refund: failed ({error})")
+            return _unclear(con, key, order_id, log)
 
     if stopped:
         try:
@@ -82,6 +88,20 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
     _finish(con, key, "undone", f"No money was sent.{' The shipment was stopped and is moving again.' if stopped else ''} "
                                 f"Ticket {ticket} is with the Operations team. Steps: {'; '.join(log)}.")
     return get(con, key)
+
+
+def reject(con: sqlite3.Connection, key: str) -> dict | None:
+    con.execute("UPDATE actions SET status='rejected', result='Not confirmed. Nothing was changed.' "
+                "WHERE idempotency_key=? AND status='pending'", (key,))
+    return get(con, key)
+
+
+def recover(con: sqlite3.Connection) -> int:
+    """After a crash: an action that is still 'executing' was cut off. Lock the order and tell Operations."""
+    rows = con.execute("SELECT idempotency_key, order_id FROM actions WHERE status='executing'").fetchall()
+    for key, order_id in rows:
+        _unclear(con, key, order_id, ["the server stopped during this refund"])
+    return len(rows)
 
 
 def _retry(step, name: str, log: list[str]) -> None:

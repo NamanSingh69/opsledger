@@ -1,7 +1,7 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:02:00+00:00",
- "fingerprint": "37e2ca4abf1ea7a0",
+ "recorded_at": "2026-12-30T16:12:36+00:00",
+ "fingerprint": "499740e0f9796ef3",
  "answers": [
   {
    "candidates": [
@@ -14,9 +14,9 @@
          "args": {
           "order_id": "OL-1003"
          },
-         "id": "call_18206094652056726548"
+         "id": "call_5140663379744574771"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3ughtzAJ7FubylHvTsvC8ziqOvnQT3CHgII78F3wUM/NQqfownMhR4UJFSxfAb2Z2RGx1fSQUA3jYQ+4sG289xoFuUSGuj6pAy5o+C/Whl2FMH6gkINkuajjLP3zIG/6JJL8kuL4mtJ5Kt/nK3M4yzGeV9rKyMf/fwpdVoutK+G72rqiacqH5lHXztfvbPt7DQ4RYhhWFyHjgGMkDM="
+        "thoughtSignature": "EqMBCqABAVjVB3tIoUzOJxPQvOPEJCZPdX3pjLpDomuFZq09OI8fM4uIYwr7MlxTttfKnQjGfnS42p0A7m6Bm3inZZDxIGwqISakUSr+GjQ8FowFWfB/+fJrRDoWPKhhvaYVsInsQcTiYg6Sk1ok9+9yJ/NpDd8cFiuaMazjeyEmYLNNL5kXRBPj+NS3TpJDvAIGbxH9UaOKSRkOo9tsfD/t8+Eldg=="
        },
        {
         "functionCall": {
@@ -24,7 +24,7 @@
          "args": {
           "query": "return window restocking fee OL-1003"
          },
-         "id": "call_18206094652056726067"
+         "id": "call_5140663379744571833"
         }
        }
       ],
@@ -36,13 +36,42 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 886,
-    "candidatesTokenCount": 48,
-    "totalTokenCount": 934,
+    "promptTokenCount": 923,
+    "candidatesTokenCount": 49,
+    "totalTokenCount": 972,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 886
+      "tokenCount": 923
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "The customer has 30 days to return the order, with the day of delivery counting as day 0 [REF §1]. There is no restocking fee because the customer is on the Enterprise tier [REF §2, ADD §2, TIER §3]. \n\nThe rules that decide the return window are in section REF §1. The rules that decide the restocking fee are in section REF §2, section ADD §2, and section TIER §3, where the Enterprise tier exception exempts them from the fee.",
+        "thoughtSignature": "EqMBCqABAVjVB3vgvDmYxgrnmMvpFu1pJbWWC0v9YsX74B5UHQxwgxZk6OBqo/NEfzMEodOULo3pNciyXyOaL96aynM+DPGJ7SI7TulEthd2ivqgJqUs8B+nS5wa7hMOuStudXd7mviF3ZxuH0uRtEz8alCyP3mk19yX2xY1F8cs8b0iXx0PolWBpsJBrrVPVF6irMK0JPycSOWogGyUuwfdDBpW5Q=="
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1456,
+    "candidatesTokenCount": 108,
+    "totalTokenCount": 1564,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1456
      }
     ],
     "serviceTier": "standard"
@@ -57,12 +86,12 @@
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1003"
+          "order_id": "OL-1003",
+          "reason": "return"
          },
-         "id": "call_334354395118594472"
+         "id": "call_4020749813984280865"
         },
-        "thoughtSignature": "EqQBCqEBAVjVB3vUZk5YXLz1D2pkQJ0Sr28yZUiBJ3EV4hgJjGosk0jmHDceXODg0Vb7QdOfixDi/yzORZ2YV9B/JaDhj01tcmVXXvZNpLSaEIIOtOTbh1c13lC4Y//q8HbzeyjfXtzNsOBV1a3Z1WO9GSg/CraYDVBzcmDUDW2EGLXkFYjHmRENX7geJiiBoipcMl7BZX1gnt8JDl687wTFPuRLgp8="
+        "thoughtSignature": "EqQBCqEBAVjVB3s7ES7GRFN29l9QDcibTKKqr7c+oFVYhOQEN0lZNx7l33REDoTPzom/u4RkC5t9Lkp9qg/4VFJ6XkXIEwkCvG09BBfx1dJ8L2Ip6SXT7alaIwPIz/JnvxVLVOeTYJjc5Uk5chs4ZXHwDkLoVHl9TUs5f032Uy0oex3BskOjNgKAd/ls7z+jLj37tvNlp+mhUSUf9vSamZjWU+8cpZI="
        }
       ],
       "role": "model"
@@ -73,13 +102,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1419,
+    "promptTokenCount": 1527,
     "candidatesTokenCount": 30,
-    "totalTokenCount": 1449,
+    "totalTokenCount": 1557,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1419
+      "tokenCount": 1527
      }
     ],
     "serviceTier": "standard"
@@ -91,8 +120,11 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the customer can still return order OL-1003 [TIER §2]. There is no restocking fee [TIER §3]. \n\nThe rules that decide this are Refund Policy section 1, Account Tier Rules section 2, and Account Tier Rules section 3 [REF §1, TIER §2, TIER §3]. Account Tier Rules section 2 takes priority over Refund Policy section 1 for the return window [TIER §2].",
-        "thoughtSignature": "EqQBCqEBAVjVB3tr/D1+03OGEBTeoBz5//IMhD6F9OzaYV+kS7tNHZGDSiVWuLExSU55gJkG3+JNf9Co2iHoSQqesVpB6HzwFqMwCmBtgEUyXmamLAj3ZZCfPGd35g5jf3D4wZ9Tz02lnZ/3CPXQ0M66sJFIvh9XcqwYWMgIfV/LoiR5POw02e232+Eo+yFAI3MaMm6w4Mdy+7OoFsFrSGkGAnN8wRk="
+        "text": "The customer has "
+       },
+       {
+        "text": "60 days to return the order [TIER §2]. There is no restocking fee [REF §2, TIER §3]. \n\nThe return window rule is decided by Account Tier Rules section 2, which takes priority over and replaces Refund Policy section 1 [REF §1, TIER §2]. The restocking fee rules are decided by Refund Policy section 2 and Account Tier Rules section 3 [REF §2, TIER §3].",
+        "thoughtSignature": "EqQBCqEBAVjVB3trnjEM5yOqzTkIWpgvlIclXbyEdtUMja1w8wK7HuctK1VhaAJlr1rQRA8gwZEQqF5c7sMg2u5XmgqKe3VwksbEFCER1S/dl9RUxkFX/KWfGEJ20Szhj3UC5kbzT5vfngP4DoEstMi811YTba2qUKD/cNAl2+HO6sUurX88+TXn5Cy+SYIP1aXGBhDkQcMLSuRrUBHh/HeJketCKoQ="
        }
       ],
       "role": "model"
@@ -102,42 +134,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1725,
+    "promptTokenCount": 1833,
     "candidatesTokenCount": 98,
-    "totalTokenCount": 1823,
+    "totalTokenCount": 1931,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1725
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "The customer can still return the order [TIER §2]. There is no restocking fee [REF §2, TIER §3]. \n\nThe rules that decide this are the Return window section [REF §1], the Longer return windows section [TIER §2], the Restocking fee section [REF §2], and the Restocking fee for Enterprise section [TIER §3]. The Longer return windows section [TIER §2] takes priority over the Return window section [REF §1].",
-        "thoughtSignature": "EqQBCqEBAVjVB3s2kD5rBHpvFvpdV+Wi4blAxfU40MBU73J/6dPG0PzFb25FPtyviryrRoVqA0/MBn4A5fagwAfwkL1YBXto5TTzJDaUz9qfOi9unWK2sbR6HNg7rGGbbF2h35fkwIPE7A7DlpRYSBVbC1aYKZsvyUxW4ML3zyig3+gM6PNq5I2uvb7SJqhjuLb6HJjtlZxW0tjMVG+X4ZqSBxR0z3U="
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1794,
-    "candidatesTokenCount": 103,
-    "totalTokenCount": 1897,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1794
+      "tokenCount": 1833
      }
     ],
     "serviceTier": "standard"

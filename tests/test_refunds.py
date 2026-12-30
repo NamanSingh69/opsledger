@@ -158,3 +158,20 @@ def test_rules_are_checked_again_at_the_click(con):
 
 def test_unknown_key(con):
     assert refunds.approve(con, "no-such-key", Backends(con)) is None
+
+
+def test_failed_bookkeeping_after_payment_is_never_silent(con):
+    """The money went out, but the refund row cannot be written. The order is locked and a person is told."""
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    con.execute("INSERT INTO refunds(order_id, amount_paise, idempotency_key, created_on) VALUES('OL-1001',1,'x','2026-01-01')")
+    assert refunds.approve(con, key, Backends(con))["status"] == "needs_review"
+    assert one(con, "SELECT status FROM orders WHERE id='OL-1001'") == "locked"
+    assert one(con, "SELECT COUNT(*) FROM tickets WHERE order_id='OL-1001'") == 1
+
+
+def test_action_cut_off_by_a_crash_is_found_at_the_next_start(con):
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    con.execute("UPDATE actions SET status='executing' WHERE idempotency_key=?", (key,))
+    assert refunds.recover(con) == 1
+    assert refunds.get(con, key)["status"] == "needs_review"
+    assert one(con, "SELECT team FROM tickets WHERE order_id='OL-1001'") == "Operations"
