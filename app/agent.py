@@ -8,6 +8,7 @@ from app import llm, tools
 from app.grounding import problems
 
 MAX_MODEL_CALLS = 7     # hard limit for one user message
+MAX_SECONDS = 45        # after this, no new model call starts for the message
 
 SYSTEM = """You are OpsLedger, a support agent for an online shop. You help operations staff with orders and refunds.
 
@@ -96,18 +97,22 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
     for _ in range(MAX_MODEL_CALLS):
         contents, t = history(con), time.perf_counter()
         try:
+            if t - started > MAX_SECONDS:
+                raise llm.ModelUnavailable("the time for this message is used up")
             answer = generate({"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
                                "tools": [{"functionDeclarations": DECLARATIONS}], "generationConfig": {"temperature": 0}})
         except llm.ModelUnavailable as error:
             trace.append({"step": "model", "error": str(error), "ms": _ms(t)})
             return finish(without_model(con, message, trace), "rules only")
         meta = answer.get("usageMetadata", {})
-        usage["input_tokens"] += meta.get("promptTokenCount", 0)
-        usage["output_tokens"] += meta.get("candidatesTokenCount", 0) + meta.get("thoughtsTokenCount", 0)
+        tokens = [meta.get("promptTokenCount", 0), meta.get("candidatesTokenCount", 0) + meta.get("thoughtsTokenCount", 0)]
+        usage["input_tokens"] += tokens[0]
+        usage["output_tokens"] += tokens[1]
         content = (answer.get("candidates") or [{}])[0].get("content") or {}
         parts = content.get("parts") or []
         calls = [p["functionCall"] for p in parts if "functionCall" in p]
-        trace.append({"step": "model", "calls": [c["name"] for c in calls], "ms": _ms(t)})
+        trace.append({"step": "model", "model": answer.get("usedModel"), "calls": [c["name"] for c in calls], "tokens": tokens,
+                      "ms": _ms(t)} | ({"not_used": answer["notUsed"]} if answer.get("notUsed") else {}))
 
         if calls:
             remember(con, {"role": "model", "parts": parts})

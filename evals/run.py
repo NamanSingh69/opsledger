@@ -1,5 +1,6 @@
 """Run the 15 cases:  python -m evals.run               the real agent with the live model, needs GEMINI_API_KEY
                       python -m evals.run --only NAME   one case
+                      python -m evals.run --model NAME  another model, for example gemini-3.1-flash-lite
                       python -m evals.run --recorded    replays the model answers of the last live run, no key"""
 import argparse
 import hashlib
@@ -16,7 +17,7 @@ from evals.cases import CASES
 
 HERE = Path(__file__).parent
 RECORDINGS = HERE / "recordings"
-USD_IN, USD_OUT = 0.30, 2.50     # per million tokens, ai.google.dev/gemini-api/docs/pricing, read on 30 December 2026
+PRICES = {"gemini-3.5-flash-lite": (0.30, 2.50), "gemini-3.1-flash-lite": (0.25, 1.50)}     # USD per million tokens, ai.google.dev/gemini-api/docs/pricing, read on 30 December 2026
 SECONDS_BETWEEN_CALLS = 4.5     # the free plan allows 15 requests a minute
 
 
@@ -134,22 +135,26 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--recorded", action="store_true")
     parser.add_argument("--only")
+    parser.add_argument("--model", default=llm.MODELS[0].name)
     options = parser.parse_args()
     cases = [c for c in CASES if options.only in (None, c["name"])]
     live, results, groups = not options.recorded, [], {}
     refunds.PAUSES = (0, 0)
+    main_model = options.model == llm.MODELS[0].name
+    llm.MODELS = [llm.Model(options.model, 14, 450)]        # one model only, so the result belongs to it
+    agent.MAX_SECONDS += agent.MAX_MODEL_CALLS * SECONDS_BETWEEN_CALLS     # our own pauses do not count
     for case in cases:
         model = (Live if live else Recorded)(case)
         run, failed, _ = play(case, model)
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         if live:
-            RECORDINGS.mkdir(exist_ok=True)
             for a in model.answers:         # only the model needs these long signatures, a replay does not
                 for part in (a.get("candidates") or [{}])[0].get("content", {}).get("parts", []):
                     part.pop("thoughtSignature", None)
-            saved = {"model": llm.MODEL, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
-            (RECORDINGS / f"{case['name']}.json").write_text(
-                json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+            saved = {"model": options.model, "recorded_at": now, "fingerprint": fingerprint(case), "answers": model.answers}
+            if main_model:
+                (RECORDINGS / f"{case['name']}.json").write_text(
+                    json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         ok, total = groups.get(case["group"], (0, 0))
         groups[case["group"]] = (ok + (not failed), total + 1)
         results.append({"group": case["group"], "name": case["name"], "passed": not failed, "failed_checks": failed,
@@ -161,10 +166,11 @@ def main() -> int:
     passed = sum(r["passed"] for r in results)
     turns = [t for r in results for t in r["transcript"] if "agent" in t]
     tokens = [sum(t["usage"][k] for t in turns) for k in ("input_tokens", "output_tokens")]
+    usd_in, usd_out = PRICES.get(options.model, (0, 0))
     speed = {"p50_ms": percentile([t["ms"] for t in turns], 0.5), "p95_ms": percentile([t["ms"] for t in turns], 0.95),
              "answers": len(turns), "input_tokens": tokens[0], "output_tokens": tokens[1],
-             "usd_per_answer": round((tokens[0] * USD_IN + tokens[1] * USD_OUT) / 1e6 / len(turns), 6)}
-    print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + llm.MODEL if live else 'recorded answers'})")
+             "usd_per_answer": round((tokens[0] * usd_in + tokens[1] * usd_out) / 1e6 / len(turns), 6)}
+    print(f"  {'all':13} {passed}/{len(results)}   ({'live, ' + options.model if live else 'recorded answers'})")
     if live:
         print(f"  one answer takes p50 {speed['p50_ms']} ms, p95 {speed['p95_ms']} ms; tokens in/out {tokens}; "
               f"USD {speed['usd_per_answer']} per answer at the published paid price")
@@ -172,7 +178,7 @@ def main() -> int:
         folder.mkdir(exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")
         (folder / f"{stamp}.json").write_text(json.dumps(
-            {"model": llm.MODEL, "run_at": stamp, "passed": passed, "total": len(results), "speed": speed, "results": results},
+            {"model": options.model, "run_at": stamp, "passed": passed, "total": len(results), "speed": speed, "results": results},
             ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         print(f"  saved evals/results/{stamp}.json")
     return 0 if passed == len(results) else 1

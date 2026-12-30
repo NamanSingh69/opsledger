@@ -90,7 +90,8 @@ dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; 
 <script>
 const $ = id => document.getElementById(id);
 const money = p => "INR " + (p / 100).toLocaleString("en-IN", {minimumFractionDigits: 2});
-const PRICE = {input: 0.30, output: 2.50};      // USD per million tokens, Gemini 3.5 Flash-Lite, published paid price on 30 Dec 2026
+// USD per million tokens in and out, published paid prices on 30 Dec 2026. Gemma has no paid plan.
+const PRICE = {"gemini-3.5-flash-lite": [0.30, 2.50], "gemini-3.1-flash-lite": [0.25, 1.50]};
 const PRESETS = [
   ["Chaos: refund times out", "Cancel OL-1017 and refund it.", true],
   ["Conflicting policies", "What restocking fee applies to a return of OL-1006, and why is it not 15%?", false],
@@ -121,9 +122,11 @@ function answer(r) {
     box.append(part.startsWith("[") ? el("span", "cite", part.slice(1, -1)) : part);
   const cited = [...new Set(r.answer.match(/[A-Z]{3,4} §\d+/g))].filter(id => sections[id]);
   if (cited.length) box.append(el("span", "sources", cited.map(id => `${id}: ${sections[id]}`).join("\n")));
-  const cost = (r.usage.input_tokens * PRICE.input + r.usage.output_tokens * PRICE.output) / 1e6;
+  const asked = r.trace.filter(s => s.model);
+  const cost = asked.reduce((sum, s) => { const [i, o] = PRICE[s.model] || [0, 0]; return sum + (s.tokens[0] * i + s.tokens[1] * o) / 1e6; }, 0);
+  const models = [...new Set(asked.map(s => s.model))].join(" and ") || "no model";
   const d = el("details");
-  d.append(el("summary", "", `Steps: ${r.trace.length}, ${(r.ms / 1000).toFixed(1)} s, ${r.usage.input_tokens + r.usage.output_tokens} tokens, $${cost.toFixed(5)} at the paid price`));
+  d.append(el("summary", "", `Steps: ${r.trace.length}, ${(r.ms / 1000).toFixed(1)} s, ${r.usage.input_tokens + r.usage.output_tokens} tokens, $${cost.toFixed(5)} at the paid price, ${models}`));
   for (const s of r.trace) {
     d.append(el("strong", "", `${s.step}${s.ms === undefined ? "" : ` (${s.ms} ms)`}`));
     const {step, ms, ...rest} = s;

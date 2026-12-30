@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 
-from app import agent, db, llm, refunds
+from app import agent, db, refunds
 from app.backends import Backends
 from app.search import SECTIONS
 
@@ -23,11 +23,8 @@ KEEP_SECONDS = 3600             # a session in use is never removed to make room
 KEEP_UNUSED_SECONDS = 600       # a session whose cookie never came back
 MESSAGES_PER_MINUTE = 8         # for one visitor
 MESSAGES_PER_SESSION = 40
-MODEL_CALLS_PER_MINUTE = 14     # for all visitors together; the free plan allows 15
-MODEL_CALLS_PER_DAY = 450       # the free plan allows 500
 
 seen: dict[str, list[float]] = {}
-calls: list[float] = []
 lock = threading.Lock()
 chat_locks: dict[str, threading.Lock] = {}
 
@@ -58,17 +55,6 @@ class Chat(BaseModel):
 
 class Approve(BaseModel):
     chaos: bool = False
-
-
-def limited_model(body: dict) -> dict:
-    """Keeps the shared free quota. Over the limit, the agent answers from rules and documents only."""
-    with lock:
-        now = time.time()
-        calls[:] = [t for t in calls if t > now - 86400]
-        if len(calls) >= MODEL_CALLS_PER_DAY or sum(t > now - 60 for t in calls) >= MODEL_CALLS_PER_MINUTE:
-            raise llm.ModelUnavailable("the demo's own limit is reached")
-        calls.append(now)
-    return llm.generate(body)
 
 
 def allow(visitor: str, limit: int, what: str) -> None:
@@ -154,7 +140,7 @@ def chat(body: Chat, request: Request, response: Response):
     with closing(con), turn:        # two messages of one visitor never run at the same time
         if con.execute("SELECT COUNT(*) FROM messages").fetchone()[0] > MESSAGES_PER_SESSION * 5:
             raise HTTPException(429, "This conversation is long enough. Please press Start over.")
-        return agent.reply(con, body.message, limited_model)
+        return agent.reply(con, body.message)
 
 
 @app.post("/api/actions/{key}/approve")

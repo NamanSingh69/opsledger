@@ -11,7 +11,7 @@ def client(tmp_path, monkeypatch):
 
     def down(body):
         raise llm.ModelUnavailable("test")
-    monkeypatch.setattr(main, "limited_model", down)
+    monkeypatch.setattr(llm, "generate", down)
     return TestClient(main.app)
 
 
@@ -57,12 +57,3 @@ def test_wrong_cookie_and_long_message(client):
 def test_message_limit(client):
     codes = [client.post("/api/chat", json={"message": "hello"}).status_code for _ in range(main.MESSAGES_PER_MINUTE + 1)]
     assert codes[-1] == 429 and codes[-2] == 200
-
-
-def test_model_budget(monkeypatch):
-    monkeypatch.setattr(llm, "generate", lambda body: {})
-    monkeypatch.setattr(main, "calls", [])
-    for _ in range(main.MODEL_CALLS_PER_MINUTE):
-        main.limited_model({})
-    with pytest.raises(llm.ModelUnavailable):
-        main.limited_model({})

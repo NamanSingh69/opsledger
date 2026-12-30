@@ -4,7 +4,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import agent, db, main, refunds, tools
+from app import agent, db, llm, main, refunds, tools
 from app.backends import Backends
 from app.llm import ModelUnavailable
 from app.rules import evaluate
@@ -74,7 +74,7 @@ def test_only_one_refund_waits_at_a_time(con):
 def test_rejecting_a_finished_refund_changes_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "SESSIONS", tmp_path)
     monkeypatch.setattr(main, "seen", {})
-    monkeypatch.setattr(main, "limited_model", down)
+    monkeypatch.setattr(llm, "generate", down)
     c = TestClient(main.app)
     c.post("/api/chat", json={"message": "refund OL-1001"})
     key = c.get("/api/state").json()["actions"][0]["idempotency_key"]
@@ -155,7 +155,7 @@ def test_flood_of_new_sessions_cannot_push_out_a_visitor(tmp_path, monkeypatch):
 def test_half_a_character_is_not_a_server_error(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "SESSIONS", tmp_path)
     monkeypatch.setattr(main, "seen", {})
-    monkeypatch.setattr(main, "limited_model", down)
+    monkeypatch.setattr(llm, "generate", down)
     r = TestClient(main.app).post("/api/chat", content='{"message":"hi \\ud800"}', headers={"content-type": "application/json"})
     assert r.status_code == 200
 
