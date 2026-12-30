@@ -237,3 +237,41 @@ def test_past_refunds_follow_the_rules(con):
     """OL-1025 and OL-1026 came late, so their old refunds include the shipping fee (SHP §2)."""
     assert dict(con.execute("SELECT order_id, amount_paise FROM refunds WHERE order_id IN ('OL-1025', 'OL-1026')").fetchall()) \
         == {"OL-1025": 1545000, "OL-1026": 119000}
+
+
+# The rules give every date, so that the model never has to count days itself
+@pytest.mark.parametrize("order, reason, text", [
+    ("OL-1010", "return", "last day 2027-01-01, 2 days left"), ("OL-1007", "return", "closed on 2026-12-20, 10 days ago"),
+    ("OL-1019", "defective", "ended on 2026-11-30, 30 days ago")])
+def test_the_rules_give_the_last_day(con, order, reason, text):
+    assert text in tools.run(con, "check_eligibility", {"order_id": order, "reason": reason})["explanation"]
+
+
+def test_lookup_gives_the_age_of_the_delivery(con):
+    order = tools.run(con, "lookup_order", {"order_id": "OL-1008"})["order"]
+    assert (order["today"], order["delivered"]) == ("2026-12-30", "8 days ago")
+    assert tools.run(con, "lookup_order", {"order_id": "OL-1018"})["order"]["delivered"] == "not yet"
+
+
+@pytest.mark.parametrize("order, reason, wrong", [
+    ("OL-1024", "return", "She gets only the item price, the shipping fee is not refunded [REG §1]."),
+    ("OL-1001", "return", "It is eligible and the shipping fee is refunded too [REF §1]."),
+    ("OL-1006", "return", "It is eligible and there is no restocking fee [REF §1]."),
+    ("OL-1015", "return", "She will get INR 900.00 [ADD §1]."),
+    ("OL-1009", "defective", "No. Final sale items cannot be returned and are not refunded [REF §4]."),
+    ("OL-1003", "return", "Sorry, the return has to be refused [REF §1]."),
+    ("OL-1018", "cancel", "The parcel has been halted at the warehouse [SHP §3]."),
+    ("OL-1016", "cancel", "Your authorisation is enough, the Confirm click is not required [SHP §3]."),
+    ("OL-1005", "return", "I booked an inspection with the Quality team [REG §1].")])
+def test_fee_shipping_and_actions_must_fit_the_decision(con, order, reason, wrong):
+    calls = [("lookup_order", {"order_id": order}), ("check_eligibility", {"order_id": order, "reason": reason}),
+             ("search_policy", {"query": "final sale items return"})]
+    assert agent.reply(con, "What about this order?", model(*calls, wrong, wrong))["mode"] == "safe answer"
+
+
+@pytest.mark.parametrize("order, message, right", [
+    ("OL-1018", "Give me a short summary", "Barcode scanner, INR 9,500.00\nPaid by card\nPlaced on 26 December 2026\nRefunds: none"),
+    ("OL-1008", "Tell me about the jacket", "It is marked final sale and was delivered 8 days ago.")])
+def test_facts_of_an_order_need_no_decision(con, order, message, right):
+    r = agent.reply(con, message, model(("lookup_order", {"order_id": order}), right, right))
+    assert r["mode"] == "model", [s.get("problems") for s in r["trace"]]

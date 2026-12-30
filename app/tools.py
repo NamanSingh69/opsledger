@@ -1,10 +1,12 @@
 """The typed tools that the model may call. None of them takes an amount: money is only worked out in rules.py."""
 import sqlite3
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app import refunds
+from app.db import TODAY
 from app.rules import evaluate, rupees
 from app.search import cite, search
 
@@ -74,6 +76,9 @@ def _lookup_order(con, args) -> dict:
     for field, name in (("item_paise", "price"), ("shipping_paise", "shipping"), ("refunded_paise", "refunded")):
         value = order.pop(field)
         order[name] = rupees(value) if value is not None else None
+    # Code counts the days, not the model.
+    order["today"] = TODAY.isoformat()
+    order["delivered"] = f"{(TODAY - date.fromisoformat(row['delivered_on'])).days} days ago" if row["delivered_on"] else "not yet"
     order["final_sale"], order["inspection_report"] = bool(row["final_sale"]), bool(row["inspection_report"])
     # Free text from outside gets its own box and is never mixed with the facts.
     notes = order.pop("customer_notes")

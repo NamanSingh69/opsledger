@@ -27,6 +27,12 @@ def rupees(paise: int) -> str:
     return f"INR {paise / 100:,.2f}" if paise else "none"
 
 
+def _last_day(delivered_on: str, days: int) -> tuple[date, int]:
+    """The last day of a window and how many days are left (negative: it is over). Delivery is day 0."""
+    last = date.fromisoformat(delivered_on) + timedelta(days=days)
+    return last, (last - TODAY).days
+
+
 def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | None:
     """reason is 'return', 'defective' or 'cancel'. None means that the order does not exist."""
     o = con.execute("""SELECT o.*, a.tier, a.region, a.fraud_flag, s.promised_on, s.delivered_on
@@ -67,7 +73,8 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
         if not o["inspection_report"]:
             return Decision("escalate", "No inspection report confirms the defect.", ["WAR §3"], team="Quality")
         if day > WARRANTY_DAYS:
-            return Decision("denied", f"Delivered {day} days ago, the warranty ends after 365 days.", ["WAR §1"])
+            return Decision("denied", f"Delivered {day} days ago. The warranty of {WARRANTY_DAYS} days ended on "
+                            f"{_last_day(o['delivered_on'], WARRANTY_DAYS)[0]}, {day - WARRANTY_DAYS} days ago.", ["WAR §1"])
         rules = ["WAR §1"] + (["WAR §2", "REF §4"] if o["final_sale"] else [])
         return _limit(Decision("eligible", "Confirmed defect: full refund with shipping.", rules,
                                item + shipping, 0, shipping))
@@ -77,8 +84,10 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
         return Decision("denied", "Final sale items cannot be returned.", ["REF §4"])
     window = WINDOW_DAYS[o["tier"]]
     rules = ["REF §1"] + (["TIER §2"] if o["tier"] != "Standard" else [])
+    last, left = _last_day(o["delivered_on"], window)
     if day > window:
-        return Decision("denied", f"Delivered {day} days ago. The window for {o['tier']} is {window} days.", rules)
+        return Decision("denied", f"Delivered {day} days ago. The window for {o['tier']} is {window} days "
+                                  f"and closed on {last}, {-left} days ago.", rules)
 
     fee = 0
     holiday = date.fromisoformat(o["placed_on"]) >= HOLIDAY_START
@@ -97,7 +106,7 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
         back, rules = shipping, rules + ["SHP §2"]
     else:
         rules += ["REF §3"]
-    text = (f"Delivered {day} days ago, window {window} days. Restocking fee "
+    text = (f"Delivered {day} days ago, window {window} days, last day {last}, {left} days left. Restocking fee "
             f"{f'{percent}% = {rupees(fee)}' if fee else 'none'}. Shipping fee {'refunded' if back else 'not refunded'}.")
     return _limit(Decision("eligible", text, rules, item - fee + back, fee, back))
 

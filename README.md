@@ -152,7 +152,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 - The warehouse and the payment provider are simulated in `app/backends.py`. A real bank can refuse a refund days later; the app would then need the provider's webhooks.
 - Retries wait 0.4 and 0.8 seconds without jitter. That is fine for one user, not for thousands.
 - One refund per order, always the full sum by the rules (REF §5). There is no partial refund.
-- The answer check compares numbers and citations, and stops the usual ways to say "it was paid", "I prepared the refund" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right: a real number next to the wrong section or the wrong order can still pass.
+- The answer check cannot judge plain words: an invented courier or a wrong status without a number can still pass. Its measured error rate is above.
 - Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
 - Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
