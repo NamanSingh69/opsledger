@@ -74,6 +74,7 @@ def test_two_different_actions_for_one_order_pay_once(path):
     """Two proposals with different keys, approved at once: the database lets only one through."""
     con = db.connect(path)
     keys = [refunds.propose(con, "OL-1001", "return")["idempotency_key"] for _ in range(2)]
+    con.execute("UPDATE actions SET status='pending'")      # propose() keeps only one, so force the worst case
     barrier = threading.Barrier(2)
 
     def click(key):

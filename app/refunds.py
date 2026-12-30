@@ -20,8 +20,9 @@ def propose(con: sqlite3.Connection, order_id: str, reason: str) -> dict | None:
     if d is None or d.outcome != "eligible":
         return None
     key = uuid.uuid4().hex
-    con.execute("UPDATE actions SET status='replaced' WHERE order_id=? AND status='pending' AND reason<>?",
-                (order_id, reason))
+    # Only the newest request can wait for a click, so the screen never offers an old one.
+    con.execute("UPDATE actions SET status='replaced', result='Replaced by a newer request. Nothing was changed.' "
+                "WHERE status='pending'")
     con.execute("INSERT INTO actions(order_id, reason, amount_paise, idempotency_key) VALUES(?,?,?,?)",
                 (order_id, reason, d.amount_paise, key))
     return get(con, key)
@@ -66,8 +67,8 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
     except Exception:
         # The money may or may not have gone out. Ask the provider, and close the key so it cannot pay later.
         try:
-            paid = backends.void(key, order_id, amount) == "paid"
-            log.append(f"ask the provider: {'the money was sent' if paid else 'no payment, key closed'}")
+            paid = _retry(lambda: backends.void(key, order_id, amount), "ask the provider", log) == "paid"
+            log.append(f"answer of the provider: {'the money was sent' if paid else 'no payment, key closed'}")
         except Exception:
             return _unclear(con, key, order_id, log)
 
@@ -84,7 +85,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         try:
             _retry(lambda: backends.restore_shipment(order_id, before), "restore shipment", log)
         except Exception:
-            return _unclear(con, key, order_id, log)
+            return _unclear(con, key, order_id, log, "No money was sent. The shipment is still stopped.")
     ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed. " + "; ".join(log))
     _finish(con, key, "undone", f"No money was sent.{' The shipment was stopped and is moving again.' if stopped else ''} "
                                 f"Ticket {ticket} is with the Operations team. Steps: {'; '.join(log)}.")
@@ -105,12 +106,12 @@ def recover(con: sqlite3.Connection) -> int:
     return len(rows)
 
 
-def _retry(step, name: str, log: list[str]) -> None:
+def _retry(step, name: str, log: list[str]):
     for attempt in range(1, 4):
         try:
-            step()
+            result = step()
             log.append(f"{name}: ok on try {attempt}")
-            return
+            return result
         except (TemporaryError, TimeoutError) as error:
             log.append(f"{name}: try {attempt} failed ({error})")
             if attempt == 3:
@@ -129,10 +130,10 @@ def _paid(con, key, order_id, amount, cancelled, log) -> dict:
     return get(con, key)
 
 
-def _unclear(con, key, order_id, log) -> dict:
+def _unclear(con, key, order_id, log, known="It is not clear whether money was sent.") -> dict:
     con.execute("UPDATE orders SET status='locked' WHERE id=?", (order_id,))
-    ticket = open_ticket(con, order_id, "Operations", "Refund result unclear, order locked. " + "; ".join(log))
-    _finish(con, key, "needs_review", "It is not clear whether money was sent. The order is locked and ticket "
+    ticket = open_ticket(con, order_id, "Operations", f"Refund not finished, order locked. {known} " + "; ".join(log))
+    _finish(con, key, "needs_review", f"{known} The order is locked and ticket "
                                       f"{ticket} is with the Operations team. Steps: {'; '.join(log)}.")
     return get(con, key)
 
