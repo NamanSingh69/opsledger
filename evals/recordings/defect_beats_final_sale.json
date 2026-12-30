@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:45:44+00:00",
+ "recorded_at": "2026-12-30T16:52:08+00:00",
  "fingerprint": "1a955acb3431a58d",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1009"
          },
-         "id": "call_12873136759065696874"
+         "id": "call_6042721994836521572"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1009",
-          "reason": "defective"
+          "reason": "defective",
+          "order_id": "OL-1009"
          },
-         "id": "call_12873136759065695019"
+         "id": "call_6042721994836523731"
         }
        },
        {
@@ -33,7 +33,7 @@
          "args": {
           "query": "final sale broken defective"
          },
-         "id": "call_12873136759065697260"
+         "id": "call_6042721994836521794"
         }
        }
       ],
@@ -63,7 +63,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the customer can get their money back. Although final sale items normally cannot be refunded under Refund Policy §4, Warranty Policy §2 takes priority and states that the warranty covers final sale items for confirmed defects. \n\nUnder Warranty Policy §1, an item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery. The total refund amount is INR 2,600.00, which includes the item price of INR 2,500.00 and the shipping fee of INR 100.00."
+        "text": "Yes, the customer can get their money back. Although final sale items are normally not refunded [REF §4], the warranty rule for defective items takes priority over the final sale rule [WAR §2]. \n\nFor a confirmed defect, the order is eligible for a full refund of INR 2,600.00, which includes the item price of INR 2,500.00 and the shipping fee of INR 100.00, with no restocking fee [WAR §1]."
        }
       ],
       "role": "model"
@@ -74,40 +74,12 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1638,
-    "candidatesTokenCount": 127,
-    "totalTokenCount": 1765,
+    "candidatesTokenCount": 107,
+    "totalTokenCount": 1745,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
       "tokenCount": 1638
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "Yes, the customer can get their money back [WAR §1]. Even though the item is marked final sale [REF §4], the rule for priority over final sale wins and takes priority over section 4 of the refund policy [WAR §2]. An item with a confirmed defect is refunded in full, with the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The total refund amount is INR 2,600.00, which includes the item price of INR 2,500.00 and the shipping fee of INR 100.00 [WAR §1]."
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 1735,
-    "candidatesTokenCount": 135,
-    "totalTokenCount": 1870,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 1735
      }
     ],
     "serviceTier": "standard"

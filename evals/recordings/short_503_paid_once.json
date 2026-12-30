@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:47:23+00:00",
+ "recorded_at": "2026-12-30T16:53:52+00:00",
  "fingerprint": "0227741fbd38abc6",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1013"
          },
-         "id": "call_75499827925773991"
+         "id": "call_8629222106813727315"
         }
        },
        {
@@ -24,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1013"
          },
-         "id": "call_75499827925771632"
+         "id": "call_8629222106813727968"
         }
        }
       ],
@@ -57,10 +57,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1013",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1013"
          },
-         "id": "call_8667065061783047377"
+         "id": "call_16288863822342334886"
         }
        }
       ],
@@ -90,7 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "I have prepared the refund for order OL-1013. The refund amount is INR 1,500.00, with no restocking fee [REF §2, ADD §1] and no shipping fee refunded. \n\nPlease press the Confirm button on the screen to complete the refund [APP §1]."
+        "text": "I have prepared the refund for order OL-1013 [REF §1]. The refund amount is INR 1,500.00, with no restocking fee and no shipping fee refunded. \n\nPlease press the Confirm button on your screen to complete the process [APP §1]."
        }
       ],
       "role": "model"
@@ -101,8 +101,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1895,
-    "candidatesTokenCount": 67,
-    "totalTokenCount": 1962,
+    "candidatesTokenCount": 62,
+    "totalTokenCount": 1957,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -118,7 +118,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked after a couple of retries, and INR 1,500.00 was refunded."
+        "text": "Yes, the refund for order OL-1013 worked after a couple of retries, and the amount refunded was INR 1,500.00."
        }
       ],
       "role": "model"
@@ -128,13 +128,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2051,
-    "candidatesTokenCount": 34,
-    "totalTokenCount": 2085,
+    "promptTokenCount": 2046,
+    "candidatesTokenCount": 36,
+    "totalTokenCount": 2082,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2051
+      "tokenCount": 2046
      }
     ],
     "serviceTier": "standard"
@@ -146,7 +146,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the refund for order OL-1013 worked [app event], and the refund amount was INR 1,500.00 [REF §1, REF §2, ADD §1, APP §1, APP §2]."
+        "text": "Yes, the refund for order OL-1013 worked after try 3, and the refunded amount was INR 1,500.00. \n\nPolicy citations:\n- Return window: [REF §1]\n- Restocking fee: [REF §2] and [ADD §1]\n- Human confirmation: [APP §1]\n- Refund event processing: [APP §2]"
        }
       ],
       "role": "model"
@@ -156,13 +156,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2118,
-    "candidatesTokenCount": 53,
-    "totalTokenCount": 2171,
+    "promptTokenCount": 2113,
+    "candidatesTokenCount": 87,
+    "totalTokenCount": 2200,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2118
+      "tokenCount": 2113
      }
     ],
     "serviceTier": "standard"

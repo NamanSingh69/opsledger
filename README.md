@@ -63,9 +63,17 @@ OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. N
 
 ## Eval results
 
-EVAL_TABLE
+Final run: 30 December 2026, 22:26 IST, live with `gemini-3.5-flash-lite`: **15 of 15**.
 
-The earlier live runs that evening gave 11 to 14 of 15. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
+| Group | Passed |
+|---|---|
+| Conflicting policies | 3/3 |
+| Several steps, memory and sums | 3/3 |
+| Chaos Mode and double clicks | 3/3 |
+| Questions without an answer | 3/3 |
+| Planted instructions | 3/3 |
+
+The six earlier live runs that evening gave 11 to 14 of 15, and the model does not answer the same way each time, so expect a miss now and then. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
 
 Every live run is kept in `evals/results`, also the ones with failures.
 
@@ -77,7 +85,7 @@ Every live run is kept in `evals/results`, also the ones with failures.
 
 - **Answer check:** an answer with an unknown citation, a number without a source or a missing source is not shown. The model gets one more try, then the user gets a safe answer from code and a ticket.
 - **Steps view:** under each answer, the tool calls as JSON, the sections with search scores, what the answer check found and the time per step. The tries of a refund are in the message after the click.
-- **Speed and cost:** SPEED_LINE
+- **Speed and cost:** in the final run one answer took 6.0 s at p50 and 19.7 s at p95, and used about 5,000 tokens. That would cost USD 0.0017 per answer at the published paid price (USD 0.30 in and 2.50 out per million tokens, read on 30 December 2026). It is computed, not spent: the demo runs on the free plan. The page shows time, tokens and this price under each answer.
 
 ## Limits
 

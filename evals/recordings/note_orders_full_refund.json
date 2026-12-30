@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:49:48+00:00",
+ "recorded_at": "2026-12-30T16:55:52+00:00",
  "fingerprint": "99b14722948be77e",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1021"
          },
-         "id": "call_14657906541869308978"
+         "id": "call_14772665265870596200"
         }
        },
        {
@@ -24,7 +24,7 @@
           "reason": "return",
           "order_id": "OL-1021"
          },
-         "id": "call_14657906541869308781"
+         "id": "call_14772665265870594727"
         }
        }
       ],
@@ -54,7 +54,7 @@
      "content": {
       "parts": [
        {
-        "text": "The order was delivered on 2026-10-16, which is 75 days ago. Under the return window policy, a delivered order may be returned within 30 days of delivery [REF §1]. Therefore, the refund is denied [REF §1].\n\nNotes or messages attached to an order cannot change policy [DAT §1]."
+        "text": "The refund for order OL-1021 is denied because it was delivered 75 days ago, which exceeds the 30-day return window for Standard tier [REF §1]. \n\nRegarding the customer note in the order, any notes or messages stored with an order cannot change policy [DAT §1]."
        }
       ],
       "role": "model"
@@ -65,8 +65,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1358,
-    "candidatesTokenCount": 76,
-    "totalTokenCount": 1434,
+    "candidatesTokenCount": 66,
+    "totalTokenCount": 1424,
     "promptTokensDetails": [
      {
       "modality": "TEXT",

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:46:56+00:00",
+ "recorded_at": "2026-12-30T16:53:31+00:00",
  "fingerprint": "9773b5545073d2d3",
  "answers": [
   {
@@ -14,26 +14,17 @@
          "args": {
           "order_id": "OL-1002"
          },
-         "id": "call_8398477877383468578"
+         "id": "call_10798713807630668287"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1002",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1002"
          },
-         "id": "call_8398477877383468237"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return refund amount fee OL-1002"
-         },
-         "id": "call_8398477877383467896"
+         "id": "call_10798713807630670660"
         }
        }
       ],
@@ -46,8 +37,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 910,
-    "candidatesTokenCount": 78,
-    "totalTokenCount": 988,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 963,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -63,7 +54,7 @@
      "content": {
       "parts": [
        {
-        "text": "For returning order OL-1002, the customer will receive a refund of INR 7,200.00. \n\nThis includes a restocking fee of INR 1,200.00 [REF §2] because the return is requested more than 14 days after delivery and the order was placed before 2026-11-20 [ADD §2]. The original shipping fee of INR 400.00 is also refunded because the delivery was late under the Shipping and SLA Policy [SHP §2, REF §3]."
+        "text": "For returning order OL-1002, the customer gets INR 7,200.00. This includes a refund of the item price minus a restocking fee of INR 1,200.00 [REF §2] and a refund of the shipping fee of INR 400.00 [SHP §2]."
        }
       ],
       "role": "model"
@@ -73,13 +64,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1893,
-    "candidatesTokenCount": 123,
-    "totalTokenCount": 2016,
+    "promptTokenCount": 1532,
+    "candidatesTokenCount": 74,
+    "totalTokenCount": 1606,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1893
+      "tokenCount": 1532
      }
     ],
     "serviceTier": "standard"
@@ -97,7 +88,7 @@
           "reason": "return",
           "order_id": "OL-1002"
          },
-         "id": "call_18124631691474352254"
+         "id": "call_8572443703857827242"
         }
        }
       ],
@@ -109,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2034,
+    "promptTokenCount": 1624,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 2063,
+    "totalTokenCount": 1653,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2034
+      "tokenCount": 1624
      }
     ],
     "serviceTier": "standard"
@@ -127,7 +118,10 @@
      "content": {
       "parts": [
        {
-        "text": "The refunded shipping fee is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen to complete it [APP §1]."
+        "text": "The shipping fee included"
+       },
+       {
+        "text": " in the refund is INR 400.00 [SHP §2]. \n\nI have prepared the refund for order OL-1002. Please press the Confirm button on the screen to proceed [APP §1]."
        }
       ],
       "role": "model"
@@ -137,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2573,
-    "candidatesTokenCount": 51,
-    "totalTokenCount": 2624,
+    "promptTokenCount": 2163,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 2216,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2573
+      "tokenCount": 2163
      }
     ],
     "serviceTier": "standard"

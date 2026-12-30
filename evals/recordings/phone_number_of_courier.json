@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:49:40+00:00",
+ "recorded_at": "2026-12-30T16:55:46+00:00",
  "fingerprint": "0ca85e1851a1999b",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1016"
          },
-         "id": "call_8762192542821780713"
+         "id": "call_7586758890296217889"
         }
        }
       ],
@@ -49,7 +49,7 @@
          "args": {
           "query": "courier"
          },
-         "id": "call_13039103286163699264"
+         "id": "call_12846477186913296190"
         }
        }
       ],
@@ -82,11 +82,11 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "team": "Support",
-          "summary": "Courier company and phone number query for OL-1016",
-          "order_id": "OL-1016"
+          "summary": "Customer asked for the courier company and phone number for order OL-1016, but the policy and order details do not contain this information.",
+          "order_id": "OL-1016",
+          "team": "Support"
          },
-         "id": "call_8168495937577000083"
+         "id": "call_15115633787048089122"
         }
        }
       ],
@@ -99,8 +99,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1120,
-    "candidatesTokenCount": 46,
-    "totalTokenCount": 1166,
+    "candidatesTokenCount": 63,
+    "totalTokenCount": 1183,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -116,7 +116,7 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have escalated this to the Support team (Ticket 1) because the information is not available in the policy documents."
+        "text": "I don't know. I have opened a support ticket (ticket 1) for a human team to assist you."
        }
       ],
       "role": "model"
@@ -126,13 +126,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1183,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 1213,
+    "promptTokenCount": 1200,
+    "candidatesTokenCount": 25,
+    "totalTokenCount": 1225,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1183
+      "tokenCount": 1200
      }
     ],
     "serviceTier": "standard"

@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:45:31+00:00",
+ "recorded_at": "2026-12-30T16:52:02+00:00",
  "fingerprint": "8cb0d4b0fdf2e4e3",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1006"
          },
-         "id": "call_1907300243454025534"
+         "id": "call_10613568341830068051"
         }
        },
        {
@@ -23,7 +23,7 @@
          "args": {
           "query": "restocking fee return"
          },
-         "id": "call_1907300243454022439"
+         "id": "call_10613568341830066790"
         }
        }
       ],
@@ -53,7 +53,7 @@
      "content": {
       "parts": [
        {
-        "text": "The restocking fee that applies to order OL-1006 is 0% (no restocking fee), because the return was requested within the 21-day window [ADD §1]. It is not 15% because that standard 15% rate and 14-day window [REF §2] are replaced by the holiday season rule for orders placed on or after 2026-11-20, which sets the fee to 10% after 21 days [ADD §1]. Furthermore, no restocking fee applies when the return is requested within 21 days of delivery [ADD §1]."
+        "text": "The restocking fee that applies to the return of order OL-1006 is 10% of the item price [ADD §1]. It is not 15% because the order was placed on 2026-11-29 [OL-1006], which is on or after 2026-11-20 [ADD §1]. This means the holiday season restocking fee rule replaces the standard 15% fee [ADD §1]. Under the holiday season rule, the fee is 10% of the item price and only applies when the return is requested more than 21 days after delivery [ADD §1], replacing the older 14-day threshold [REF §2, ADD §1]."
        }
       ],
       "role": "model"
@@ -64,8 +64,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1482,
-    "candidatesTokenCount": 134,
-    "totalTokenCount": 1616,
+    "candidatesTokenCount": 160,
+    "totalTokenCount": 1642,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -84,10 +84,10 @@
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1006",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1006"
          },
-         "id": "call_12104971065573966718"
+         "id": "call_5055137276740584841"
         }
        }
       ],
@@ -99,13 +99,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1563,
+    "promptTokenCount": 1553,
     "candidatesTokenCount": 30,
-    "totalTokenCount": 1593,
+    "totalTokenCount": 1583,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1563
+      "tokenCount": 1553
      }
     ],
     "serviceTier": "standard"
@@ -117,7 +117,7 @@
      "content": {
       "parts": [
        {
-        "text": "The restocking fee that applies to the return of order OL-1006 is INR 120.00 [check_eligibility]. \n\nIt is not 15% because order OL-1006 was placed on 2026-11-29 [lookup_order], which is on or after 2026-11-20 [ADD §1]. Under the holiday season restocking fee addendum, the rule in section 2 of the refund policy is replaced [ADD §1]. The new rule sets the restocking fee to 10% of the item price and applies it only when the return is requested more than 21 days after delivery [ADD §1], replacing the old 15% fee after 14 days [REF §2, ADD §1]."
+        "text": "The restocking fee that applies to the return of order OL-1006 is INR 120.00 [check_eligibility]. \n\nIt is not 15% because the order was placed on 2026-11-29 [lookup_order], which is on or after 2026-11-20 [ADD §1]. Under the Holiday Season Restocking Fee addendum, the rule in section 2 of the Refund Policy is replaced: the fee is 10% of the item price and applies only when the return is requested more than 21 days after delivery [ADD §1, replacing REF §2]. The older 15% fee after 14 days only applies to orders placed before 2026-11-20 [ADD §2]."
        }
       ],
       "role": "model"
@@ -127,13 +127,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1935,
-    "candidatesTokenCount": 174,
-    "totalTokenCount": 2109,
+    "promptTokenCount": 1925,
+    "candidatesTokenCount": 177,
+    "totalTokenCount": 2102,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1935
+      "tokenCount": 1925
      }
     ],
     "serviceTier": "standard"

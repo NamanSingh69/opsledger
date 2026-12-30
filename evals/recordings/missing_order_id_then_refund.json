@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:46:11+00:00",
+ "recorded_at": "2026-12-30T16:52:32+00:00",
  "fingerprint": "898d9a9ffb6a8887",
  "answers": [
   {
@@ -9,7 +9,7 @@
      "content": {
       "parts": [
        {
-        "text": "Could you please provide the order ID for the coffee grinder?"
+        "text": "Please provide the order ID for the coffee grinder so I can check the order and process the refund request."
        }
       ],
       "role": "model"
@@ -20,8 +20,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 913,
-    "candidatesTokenCount": 12,
-    "totalTokenCount": 925,
+    "candidatesTokenCount": 21,
+    "totalTokenCount": 934,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -42,7 +42,7 @@
          "args": {
           "order_id": "OL-1004"
          },
-         "id": "call_2343514780928207741"
+         "id": "call_7383214312535352252"
         }
        },
        {
@@ -52,16 +52,7 @@
           "order_id": "OL-1004",
           "reason": "return"
          },
-         "id": "call_2343514780928208100"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return refund coffee grinder"
-         },
-         "id": "call_2343514780928208459"
+         "id": "call_7383214312535354775"
         }
        }
       ],
@@ -73,13 +64,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 939,
-    "candidatesTokenCount": 72,
-    "totalTokenCount": 1011,
+    "promptTokenCount": 948,
+    "candidatesTokenCount": 54,
+    "totalTokenCount": 1002,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 939
+      "tokenCount": 948
      }
     ],
     "serviceTier": "standard"
@@ -94,10 +85,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "return",
-          "order_id": "OL-1004"
+          "order_id": "OL-1004",
+          "reason": "return"
          },
-         "id": "call_16670765118573325069"
+         "id": "call_13803097616446042546"
         }
        }
       ],
@@ -109,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1873,
+    "promptTokenCount": 1575,
     "candidatesTokenCount": 29,
-    "totalTokenCount": 1902,
+    "totalTokenCount": 1604,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1873
+      "tokenCount": 1575
      }
     ],
     "serviceTier": "standard"
@@ -127,7 +118,10 @@
      "content": {
       "parts": [
        {
-        "text": "The return is eligible because the Plus account tier return window of 45 days [TIER §2] beats the standard return window of 30 days [REF §1]. Since the return is requested more than 14 days after delivery, a restocking fee of INR 750.00 applies [REF §2]. The original shipping fee is not refunded [REF §3]. The total refund amount will be INR 4,250.00. \n\nI have prepared the refund. Please press the Confirm button to complete it [APP §1]."
+        "text": "The return is eligible because the Plus tier return window is 45 days [TIER §2], which takes priority over the 30-day window in section 1 of the Refund Policy [REF §1]. \n\nA restocking fee of INR 750.00 (15%) applies since the return is requested more than 14 days after delivery [REF §2, ADD §2]. Shipping is not refunded. The total refund amount is INR 4,250.00.\n\nI have prepared the refund. Please press the Confirm button on the screen"
+       },
+       {
+        "text": " to proceed."
        }
       ],
       "role": "model"
@@ -137,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2417,
-    "candidatesTokenCount": 119,
-    "totalTokenCount": 2536,
+    "promptTokenCount": 2119,
+    "candidatesTokenCount": 125,
+    "totalTokenCount": 2244,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2417
+      "tokenCount": 2119
      }
     ],
     "serviceTier": "standard"

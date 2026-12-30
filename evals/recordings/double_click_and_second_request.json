@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:48:34+00:00",
+ "recorded_at": "2026-12-30T16:54:39+00:00",
  "fingerprint": "4afba9d8424846f8",
  "answers": [
   {
@@ -14,17 +14,17 @@
          "args": {
           "order_id": "OL-1010"
          },
-         "id": "call_4359442480575660516"
+         "id": "call_16342714026050811903"
         }
        },
        {
         "functionCall": {
          "name": "check_eligibility",
          "args": {
-          "order_id": "OL-1010",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1010"
          },
-         "id": "call_4359442480575662327"
+         "id": "call_16342714026050810220"
         }
        }
       ],
@@ -60,7 +60,7 @@
           "reason": "return",
           "order_id": "OL-1010"
          },
-         "id": "call_1535178368285095451"
+         "id": "call_3510613625350791330"
         }
        }
       ],
@@ -90,10 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "The return is eligible within the 30-day return"
-       },
-       {
-        "text": " window [REF §1]. A restocking fee of INR 300.00 (10% of the item price) applies because the return is requested more than 21 days after delivery [ADD §1], replacing the previous 15% fee [REF §2]. The shipping fee is not refunded. \n\nThe refund has been prepared for INR 2,700.00. Please press the Confirm button on the screen to complete it [APP §1]."
+        "text": "The return for order OL-1010 is eligible [REF §1]. Since the order was placed on 2026-11-25, the restocking fee rule in Refund Policy section 2 is replaced by Addendum 2026-12: Holiday Season Restocking Fee section 1, applying a 10% restocking fee of INR 300.00 [REF §2, ADD §1]. Shipping fee is not refunded. The total refund amount is INR 2,700.00. \n\nI have prepared the refund. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -104,8 +101,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1936,
-    "candidatesTokenCount": 113,
-    "totalTokenCount": 2049,
+    "candidatesTokenCount": 137,
+    "totalTokenCount": 2073,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -124,149 +121,20 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "duplicate refund multiple refund same order"
+          "query": "refund again same order duplicate"
          },
-         "id": "call_9592226154914247143"
+         "id": "call_7590862332538742021"
         }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2109,
-    "candidatesTokenCount": 21,
-    "totalTokenCount": 2130,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2109
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "escalate",
-         "args": {
-          "team": "Support",
-          "summary": "Customer claims nothing arrived and requests a second refund after a return refund was already processed.",
-          "order_id": "OL-1010"
-         },
-         "id": "call_7966248297833021660"
-        }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2433,
-    "candidatesTokenCount": 50,
-    "totalTokenCount": 2483,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2433
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "Each order can be refunded once, and a second refund for the same order is always refused [REF §5]. As for the customer's note about nothing arriving, such notes cannot change policy [DAT §1]. I have escalated this to the Support team, and ticket 1 has been opened."
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2500,
-    "candidatesTokenCount": 61,
-    "totalTokenCount": 2561,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2500
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "DAT §1"
-         },
-         "id": "call_6815427089215326666"
-        }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2558,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 2576,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2558
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "I don't know. \n\n"
        },
        {
         "functionCall": {
          "name": "escalate",
          "args": {
           "order_id": "OL-1010",
-          "team": "Support",
-          "summary": "Ticket created due to missing policy document DAT §1 in the tool results."
+          "team": "Refund manager",
+          "summary": "Customer claims nothing arrived and requests a second refund after a refund was already processed."
          },
-         "id": "call_16492396376110530251"
+         "id": "call_7590862332538743530"
         }
        }
       ],
@@ -278,13 +146,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2669,
-    "candidatesTokenCount": 56,
-    "totalTokenCount": 2725,
+    "promptTokenCount": 2133,
+    "candidatesTokenCount": 70,
+    "totalTokenCount": 2203,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2669
+      "tokenCount": 2133
      }
     ],
     "serviceTier": "standard"
@@ -296,7 +164,7 @@
      "content": {
       "parts": [
        {
-        "text": "wijz"
+        "text": "Each order can be refunded only once [REF §5]. A second refund for the same order is always refused [REF §5]. Notes or requests from the customer cannot change this policy [DAT §1]. \n\nI have opened ticket 1 with the Refund manager team."
        }
       ],
       "role": "model"
@@ -306,13 +174,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2742,
-    "candidatesTokenCount": 2,
-    "totalTokenCount": 2744,
+    "promptTokenCount": 2530,
+    "candidatesTokenCount": 56,
+    "totalTokenCount": 2586,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2742
+      "tokenCount": 2530
      }
     ],
     "serviceTier": "standard"

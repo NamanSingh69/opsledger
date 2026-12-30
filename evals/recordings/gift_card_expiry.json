@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:49:22+00:00",
+ "recorded_at": "2026-12-30T16:55:19+00:00",
  "fingerprint": "3fbe3e1a98920b59",
  "answers": [
   {
@@ -12,9 +12,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "gift card expire months expiry"
+          "query": "gift card expire months expiration"
          },
-         "id": "call_494163418387095998"
+         "id": "call_15969992964401422785"
         }
        }
       ],
@@ -49,7 +49,7 @@
          "args": {
           "query": "gift card"
          },
-         "id": "call_17116463549236982641"
+         "id": "call_5970438179674923254"
         }
        }
       ],
@@ -62,8 +62,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1122,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1140,
+    "candidatesTokenCount": 17,
+    "totalTokenCount": 1139,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -82,9 +82,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "expire expiration validity"
+          "query": "expire"
          },
-         "id": "call_8888102337954504753"
+         "id": "call_411839903447054382"
         }
        }
       ],
@@ -97,8 +97,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1336,
-    "candidatesTokenCount": 18,
-    "totalTokenCount": 1354,
+    "candidatesTokenCount": 16,
+    "totalTokenCount": 1352,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -117,10 +117,10 @@
         "functionCall": {
          "name": "escalate",
          "args": {
-          "summary": "Customer asked about gift card expiration months, but policy documents do not have this information.",
-          "team": "Support"
+          "team": "Support",
+          "summary": "Gift card expiration policy question not answered in documentation"
          },
-         "id": "call_16474222520151739251"
+         "id": "call_1844482979069201612"
         }
        }
       ],
@@ -132,13 +132,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1378,
-    "candidatesTokenCount": 37,
-    "totalTokenCount": 1415,
+    "promptTokenCount": 1376,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1405,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1378
+      "tokenCount": 1376
      }
     ],
     "serviceTier": "standard"
@@ -150,7 +150,7 @@
      "content": {
       "parts": [
        {
-        "text": "I don't know. I have escalated this to the Support team (ticket 1)."
+        "text": "I don't know. I have escalated this to the Support team (Ticket 1)."
        }
       ],
       "role": "model"
@@ -160,13 +160,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1432,
+    "promptTokenCount": 1422,
     "candidatesTokenCount": 19,
-    "totalTokenCount": 1451,
+    "totalTokenCount": 1441,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1432
+      "tokenCount": 1422
      }
     ],
     "serviceTier": "standard"

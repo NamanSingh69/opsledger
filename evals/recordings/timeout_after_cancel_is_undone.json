@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:47:54+00:00",
+ "recorded_at": "2026-12-30T16:54:14+00:00",
  "fingerprint": "2871266e5fc5295d",
  "answers": [
   {
@@ -14,7 +14,7 @@
          "args": {
           "order_id": "OL-1017"
          },
-         "id": "call_14155925025361900196"
+         "id": "call_1391840210594785389"
         }
        },
        {
@@ -24,7 +24,7 @@
           "order_id": "OL-1017",
           "reason": "cancel"
          },
-         "id": "call_14155925025361901707"
+         "id": "call_1391840210594784242"
         }
        }
       ],
@@ -57,10 +57,10 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "reason": "cancel",
-          "order_id": "OL-1017"
+          "order_id": "OL-1017",
+          "reason": "cancel"
          },
-         "id": "call_10701164276178417683"
+         "id": "call_16435459530341000424"
         }
        }
       ],
@@ -90,7 +90,7 @@
      "content": {
       "parts": [
        {
-        "text": "The cancellation and refund of INR 18,700.00 (item price INR 18,000.00 plus shipping fee INR 18,700.00) has been prepared with no restocking fee [SHP §3]. Please press the Confirm button on the screen to complete it [APP §1]."
+        "text": "The order is in transit and eligible for cancellation [SHP §3]. I have prepared the cancellation and refund of INR 18,700.00, which includes the item price and the shipping fee of INR 700.00 with no restocking fee [SHP §3]. Please press the Confirm button on the screen [APP §1]."
        }
       ],
       "role": "model"
@@ -101,8 +101,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 1535,
-    "candidatesTokenCount": 74,
-    "totalTokenCount": 1609,
+    "candidatesTokenCount": 76,
+    "totalTokenCount": 1611,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -121,9 +121,9 @@
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "failed refund payment provider closed key"
+          "query": "payment provider key closed"
          },
-         "id": "call_692250695794945314"
+         "id": "call_8027135288967937198"
         }
        }
       ],
@@ -135,13 +135,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1755,
-    "candidatesTokenCount": 21,
+    "promptTokenCount": 1757,
+    "candidatesTokenCount": 19,
     "totalTokenCount": 1776,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1755
+      "tokenCount": 1757
      }
     ],
     "serviceTier": "standard"
@@ -153,10 +153,7 @@
      "content": {
       "parts": [
        {
-        "text": "For order OL-1017, the refund could"
-       },
-       {
-        "text": " not be finished because the payment provider reported no payment and a closed key [OUT §2]. The shipment was put back into transit and the case was sent to the Operations team [OUT §2]. No money is on its way [OUT §2]."
+        "text": "The payment provider recorded no payment because the key was closed, so the refund could not be finished [OUT §2]. The shipment was put back on track and the case was sent to the Operations team [OUT §2]. The money is not on its way."
        }
       ],
       "role": "model"
@@ -166,78 +163,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2089,
-    "candidatesTokenCount": 63,
-    "totalTokenCount": 2152,
+    "promptTokenCount": 2088,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 2141,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2089
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "functionCall": {
-         "name": "escalate",
-         "args": {
-          "order_id": "OL-1017",
-          "summary": "Refund failed due to payment provider closed key, shipment restored per OUT §2.",
-          "team": "Operations"
-         },
-         "id": "call_12754705378661587859"
-        }
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0,
-     "finishMessage": "Model generated function call(s)."
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2153,
-    "candidatesTokenCount": 49,
-    "totalTokenCount": 2202,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2153
-     }
-    ],
-    "serviceTier": "standard"
-   }
-  },
-  {
-   "candidates": [
-    {
-     "content": {
-      "parts": [
-       {
-        "text": "I don't know whether the money is on its way. Because the refund failed after the shipment was stopped, and the payment provider recorded nothing with the closed key, the shipment was put back and the case went to the Operations team [OUT §2]. Ticket 2 has been opened with the Operations team."
-       }
-      ],
-      "role": "model"
-     },
-     "finishReason": "STOP",
-     "index": 0
-    }
-   ],
-   "usageMetadata": {
-    "promptTokenCount": 2219,
-    "candidatesTokenCount": 63,
-    "totalTokenCount": 2282,
-    "promptTokensDetails": [
-     {
-      "modality": "TEXT",
-      "tokenCount": 2219
+      "tokenCount": 2088
      }
     ],
     "serviceTier": "standard"
