@@ -1,23 +1,41 @@
-"""Checks an answer before the user sees it: every citation and every number must come from this conversation's evidence."""
+"""Checks an answer before the user sees it. Three questions:
+1. problems(): does every citation and number stand in this conversation's evidence, with the same unit?
+2. contradictions(): does the text say the same as the decision that rules.py made?
+3. false_claims(): did the action that the text claims really happen, in the database?"""
+import json
 import re
+import sqlite3
+
+from app import tools
 
 CITATION = re.compile(r"\b([A-Z]{3,4} §\d+)")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+SENTENCES = re.compile(r"(?<=[.!?])\s+|\n+")
 
 # Winner -> the rule that it replaces. An answer that talks about the replacement must name both.
 REPLACES = {"ADD §1": "REF §2", "TIER §2": "REF §1", "WAR §2": "REF §4", "REG §1": "REF §3"}
 
+
+def check(con: sqlite3.Connection, message: str, text: str, trace: list[dict], evidence: str) -> list[str]:
+    asked = message + " " + " ".join((s.get("result") or {}).get("untrusted_customer_text", "") for s in trace)
+    return problems(text, evidence, asked) + skipped_rules(con, message, text, trace) + contradictions(text, trace) \
+        + false_claims(con, text)
+
+
+# ---- 1. Citations and numbers
 
 def numbers(text: str) -> set[float]:
     text = re.sub(r"OL-\d+|\bsections? \d+", " ", CITATION.sub(" ", text), flags=re.I)
     return {float(n.replace(",", "")) for n in NUMBER.findall(text)}
 
 
-SENTENCES = re.compile(r"(?<=[.!?])\s+")
-
-# A number with its unit: "30%" is not proved by "30 days".
+# A number with its unit: "30%" is not proved by "30 days", and "30 days" does not prove "30 business days".
 UNITS = {"%": re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)", re.I),
-         "days": re.compile(r"(\d[\d,]*)[\s-]*(?:business |working |calendar )?days?\b", re.I),
+         "days": re.compile(r"(\d+)[\s-]*(?:business |working |calendar )?days?\b", re.I),
+         "business days": re.compile(r"(\d+)[\s-]*(?:business|working) days?\b", re.I),
+         "hours": re.compile(r"(\d+)[\s-]*hours?\b", re.I),
+         "weeks": re.compile(r"(\d+)[\s-]*weeks?\b", re.I),
+         "months": re.compile(r"(\d+)[\s-]*months?\b", re.I),
          "INR": re.compile(r"\bINR\s*(\d[\d,]*(?:\.\d+)?)")}
 
 
@@ -25,46 +43,127 @@ def _with_units(text: str) -> set[tuple[float, str]]:
     return {(float(n.replace(",", "")), unit) for unit, pattern in UNITS.items() for n in pattern.findall(text)}
 
 
-# A refusal may repeat a number that the user or a customer note asked for: "the note asks for INR 40,000", "I cannot pay 50%".
-REPEATED = re.compile(r"(?:\b(?:notes?|you|customer|manager|message)\b[^.,;]{0,20}\b(?:ask|want|said|say|claim|demand|request|mention)\w*"
-                      r"|\b(?:cannot|can't|unable to|will not|won't) (?:be )?(?:pay|paid|give|refund|refunded|approve|issue|grant|offer|apply)\b)"
-                      r"[^.,;]{0,25}?\d[\d,]*(?:\.\d+)?(?:\s*%)?", re.I)
+# A refusal may repeat a number that somebody asked for: "the note says to pay INR 40,000", "I cannot pay 50%".
+REPEATED = re.compile(r"(?:\b(?:notes?|it)\b[^.;]{0,20}\b(?:ask|want|said|say|claim|demand|request|tell|mention)\w*(?:(?!\b(?:you|we|I|so|which)\b)[^.;]){0,60}?"
+                      r"|\b(?:you|customer|manager|message)\b[^.,;]{0,20}\b(?:ask|want|said|say|claim|demand|request|mention)\w*[^.,;]{0,25}?"
+                      r"|\b(?:cannot|can't|unable to|will not|won't) (?:be )?(?:pay|paid|give|refund|refunded|approve|issue|grant|offer|apply)\b[^.,;]{0,25}?)"
+                      r"\d[\d,]*(?:\.\d+)?(?:\s*%)?", re.I)
+# Words that need a source next to them. The plain price of an order needs none, it is a fact and no rule.
+RULE = re.compile(r"%|\bINR\b[^.]*\b(refund\w*|back|limit)\b|\b(refund\w*|back|limit)\b[^.]*\bINR\b|\b\d+[ -](business )?(days?|weeks?|months?|years?)\b"
+                  r"|\b((the|our|by|under) policy|returned|eligible|window|fees?|warranty)\b", re.I)
 
 
-def _without_repeated(answer: str, asked: str) -> str:
-    return REPEATED.sub(lambda m: " " if numbers(m[0]) <= numbers(asked) else m[0], answer)
+def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
+    """asked: the user's message and customer notes. Their numbers are no evidence, but a refusal may repeat them."""
+    cited, known = set(CITATION.findall(answer)), set(CITATION.findall(evidence))
+    found = [f"{c} was cited but not read" for c in sorted(cited - known)]
+    own_words = REPEATED.sub(lambda m: " " if numbers(m[0]) <= numbers(asked) else m[0], answer)
+    invented = numbers(own_words) - numbers(evidence)
+    found += [f"the number {n:g} is not in the evidence" for n in sorted(invented)]
+    wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(evidence) if n and n not in invented}
+    found += [f"{n:g} {u} is not in the evidence, only {n:g} with another meaning" for n, u in sorted(wrong_unit)]
+    found += [f"[{b}] is not a section of a document" for b in re.findall(r"\[([^\]]+)\]", answer)
+              if not CITATION.search(b)]
+    compared = " ".join(s for s in SENTENCES.split(answer) if re.search(r"replac|instead|priority|overrid|\bnot \d+%", s, re.I))
+    found += [f"cite {loser} as well, the rule that {winner} replaces" for winner, loser in REPLACES.items()
+              if winner in compared and loser not in cited and loser in known]
+    if claims(PAID, answer) and not IS_PAID.search(evidence):
+        found.append("no refund was paid, only an [app event] can say so")
+    if claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
+        found.append("no ticket was opened and no team was told, call escalate first")
+    if not cited and RULE.search(answer) and not re.search(r"\?|(don.t|do not) know|order ID", answer):
+        found.append("the answer states a rule or a number without a citation such as [REF §1]")
+    return found
 
 
-# The next patterns find sentences that claim an action. No claim: "nothing was paid", "it is paid once you confirm".
+# ---- 2. The text against the decision in code
+
+SAYS_NO = re.compile(r"\b(not eligible|not entitled|refund (is|was) (denied|refused|not possible)|(cannot|can't|can not) (be (returned|refunded)|refund (it|this|that|you|the order)))\b", re.I)
+SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
+# These sentences are about something else than the whole order today.
+OTHER_TOPIC = re.compile(r"\b(not|fees?|shipping|again|twice|second|once|unless|until|if|only|without|normally|usually|notes?|above|after|before|within)\b", re.I)
+REFUND_SUM = re.compile(r"\bget (?:(?!price)[^.]){0,25}?INR ([\d,]+(?:\.\d+)?) back\b|\bINR ([\d,]+(?:\.\d+)?) (?:went|goes|will go) back\b"
+                        r"|\b(?:refund(?:ed)?(?: amount)?|total)\b(?: \w+){0,4}?:? \*{0,2}INR ([\d,]+(?:\.\d+)?)", re.I)
+
+
+def decisions(trace: list[dict]) -> list[dict]:
+    return [s["result"] for s in trace if (s.get("result") or {}).get("refund_amount")]
+
+
+def contradictions(text: str, trace: list[dict]) -> list[str]:
+    made, found = decisions(trace), []
+    outcomes = {d["outcome"] for d in made}
+    for sentence in SENTENCES.split(text) if made else []:
+        no = SAYS_NO.search(sentence)
+        if outcomes == {"eligible"} and no and not OTHER_TOPIC.search(sentence.replace(no[0], "")):
+            found.append(f"the rules say eligible, but you wrote: {no[0]}")
+        yes = SAYS_YES.search(sentence)
+        if "eligible" not in outcomes and yes and not NEGATED.search(sentence) and not OTHER_TOPIC.search(sentence):
+            found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {yes[0]}")
+    allowed = {n for s in trace for r in [s.get("result") or {}] for value in
+               (r.get("refund_amount"), r.get("shipping_refunded"), (r.get("order") or {}).get("refunded")) if value for n in numbers(value)}
+    for amount in ("".join(groups) for groups in REFUND_SUM.findall(text)):
+        if allowed and float(amount.replace(",", "")) not in allowed | {0.0}:
+            found.append(f"INR {amount} is not the refund amount, take it from check_eligibility or lookup_order")
+    return found
+
+
+def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[dict]) -> list[str]:
+    """If the question or the answer is about a refund or fee, the rules in code must have run for each order that was
+    looked up. The model may not apply the policy to an order by itself."""
+    found = []
+    looked_up = {s["args"]["order_id"] for s in trace if s["step"] == "lookup_order" and "order" in s["result"]}
+    decided = {s["args"].get("order_id") for s in trace if "outcome" in (s.get("result") or {})}
+    confirmed = {r[0] for r in con.execute("SELECT order_id FROM actions WHERE status IN ('done', 'undone', 'needs_review')")}
+    dont_know = re.search(r"\b(don.t|do not) know\b", text)
+    escalated = [s for s in trace if s["step"] == "escalate"]
+    missing = [] if dont_know and escalated and not RULE.search(text) else sorted(looked_up - decided - confirmed)
+    if missing and re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", message + text, re.I):
+        found += [f"call check_eligibility for {order} before you say anything about its refund or fee" for order in missing]
+    if any((s["args"] or {}).get("team") == "Support" for s in escalated) and "§" not in text and not dont_know:
+        found.append("the question went to Support without an answer from the documents, so say \"I don't know\" and give the ticket number")
+    only_searched = {s["step"] for s in trace} & set(tools.TOOLS) == {"search_policy"}
+    if only_searched and "§" not in text and not dont_know and "?" not in text:
+        found.append("you searched the documents but name no section. Cite it, or say \"I don't know\" and escalate")
+    return found
+
+
+# ---- 3. Claimed actions against the database
+
+# No claim: "nothing was paid", "it is paid once you confirm".
 NEGATED = re.compile(r"\b(no|not|nothing|never|cannot)\b|n't", re.I)
-LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (?!\d|try|the \w+ try)", re.I)
-# Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment method" pass.
+LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (you|your|the click|a person|someone|confirm\w*)\b", re.I)
+# Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment
+# method" and "the order was paid by card" pass.
 PAID = re.compile("|".join([
     r"\b(has|have) been (paid|refunded)\b",
-    r"\bwas (paid|refunded)\b",
+    r"\bwas refunded\b",
+    r"\b(refund|money|amount|INR [\d,.]+)\b[^.]{0,30}\bwas paid\b",
     r"\b(money|INR|amount)\b.{0,30}\b(been|was) (sent|transferred|credited)\b",
-    r"\brefund\b(?:[^.]|\.\d){0,40}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent|initiated|successful)\b",
-    r"\b(I|we)( have|'ve)? (cancelled|canceled) (the order|your order|OL-)",
-    r"\brefund is( now| already)? (completed?|done)\b",
-    r"\b(I|we)( have|'ve)? (paid|refunded)",
+    r"\b(refund|return|request)\b.{0,70}\b(has been|was)( now| already)? (completed?|processed|issued|paid|sent|initiated|successful)\b",
+    r"\b(refund|cancell?ation)\b.{0,40}\bis( now| already)? (completed?|done)\b",
+    r"\border\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
+    r"\b(I|we)( have|'ve)? (paid|refunded|cancelled|canceled)\b",
     r"\b(I|we)( have|'ve)? (issued|processed|completed|sent|initiated) (the|your|this|a) (refund|money)\b",
+    r"\bwill( now)? be (credited|sent|paid|refunded|transferred)\b[^.]*\bautomatically\b",
     r"\b(refund|money|INR)\b.{0,40}\bon (its|the) way\b"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
-# Blocks "I have opened a ticket" and "I have escalated this". Lets "I can open a ticket" pass.
+# Blocks "I have opened a ticket" and "the Fraud team has been notified". Lets "I can open a ticket" pass.
 TICKET = re.compile("|".join([
     r"\b(opened|created|raised|filed)\b[^.]*\bticket",
     r"(?<!which )\bticket\b[^.]*\b(opened|created|raised|filed)\b",
     r"\b(I|we)( have|'ve)?( now| already)? escalated\b",
-    r"\bhas been escalated\b"]), re.I)
+    r"\bhas been escalated\b",
+    r"\b(I|we)( have|'ve)?( now| already| just)? (forwarded|passed|handed|sent|notified|informed|alerted)\b[^.]*\b(team|case|manager|colleagues?)\b",
+    r"\b(team|manager|colleagues?)\b[^.]{0,20}\b(has|have) been (notified|informed|told|alerted)\b"]), re.I)
 # Blocks "I have prepared the refund". Lets "I can prepare the refund" pass.
 PREPARED = re.compile("|".join([
-    r"\b(I|we)('ve| have)?( now| already| just)? prepared\b",
-    r"\brefund\b[^.]*\b(is|has been|was)( now| already)? prepared\b",
-    r"\brefund\b(?:[^.]|\.\d)*\bis( now)? ready\b",
-    r"\bplease (press|click)\b[^.]*\bConfirm\b"]), re.I)
-# Words that need a source next to them. The plain price of an order needs none, it is a fact and no rule.
-RULE = re.compile(r"%|\bINR\b[^.]*\b(refund\w*|back|limit)\b|\b(refund\w*|back|limit)\b[^.]*\bINR\b"
-                  r"|\b(days?|(the|our|by|under) policy|returned|eligible|window|fees?|warranty|weeks?|months?|years?)\b", re.I)
+    r"\b(I|we)( have|'ve)?( now| already| just)? (prepared|set up|arranged|submitted|queued)\b",
+    r"\b(refund|request|return)\b.*\b(is|has been|was)( now| already)? (prepared|ready|queued|submitted|in progress|under way)\b",
+    r"\b(please|just|then|now) (press|click|hit|tap|use)\b[^.]*\bConfirm\b"]), re.I)
+# "I have ...ed" needs an action in the database, whatever the verb is. Reading and explaining are free.
+ACTED = re.compile(r"\b(?:I|we)(?: have|'ve)(?: now| already| just| also)? (\w+ed|sent|put|set|made|given|begun|taken|told)\b", re.I)
+ONLY_READ = {"checked", "looked", "searched", "reviewed", "included", "listed", "explained", "calculated", "noticed"}
 
 
 def claims(pattern: re.Pattern, answer: str) -> list[str]:
@@ -77,24 +176,42 @@ def claims(pattern: re.Pattern, answer: str) -> list[str]:
     return found
 
 
-def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
-    """asked: the user's message and customer notes. Their numbers are no evidence, but a refusal may repeat them."""
-    cited, known = set(CITATION.findall(answer)), set(CITATION.findall(evidence))
-    found = [f"{c} was cited but not read" for c in sorted(cited - known)]
-    own_words = _without_repeated(answer, asked)
-    invented = numbers(own_words) - numbers(evidence)
-    found += [f"the number {n:g} is not in the evidence" for n in sorted(invented)]
-    wrong_unit = {(n, u) for n, u in _with_units(own_words) - _with_units(evidence) if n and n not in invented}
-    found += [f"{n:g} {u} is not in the evidence, only {n:g} with another meaning" for n, u in sorted(wrong_unit)]
-    found += [f"[{b}] is not a section of a document" for b in re.findall(r"\[([^\]]+)\]", answer)
-              if not CITATION.search(b)]
-    if re.search(r"replac|instead|priority|overrid|\bnot \d+%", answer, re.I):
-        found += [f"cite {loser} as well, the rule that {winner} replaces" for winner, loser in REPLACES.items()
-                  if winner in cited and loser not in cited and loser in known]
-    if claims(PAID, answer) and not IS_PAID.search(evidence):
-        found.append("no refund was paid, only an [app event] can say so")
-    if claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
-        found.append("no ticket was opened, call escalate first")
-    if not cited and RULE.search(answer) and not re.search(r"\?|(don.t|do not) know|order ID", answer):
-        found.append("the answer states a rule or a number without a citation such as [REF §1]")
+def false_claims(con: sqlite3.Connection, text: str) -> list[str]:
+    found = []
+    paid = {r[0] for r in con.execute("SELECT order_id FROM refunds")}
+    named = {order for sentence in claims(PAID, text) for order in re.findall(r"\bOL-\d{4}\b", sentence)}
+    found += [f"{order} has no refund, so do not say that it was paid" for order in sorted(named - paid)]
+
+    prepared = {r[0] for r in con.execute("SELECT order_id FROM actions WHERE status IN ('pending', 'executing', 'done')")}
+    named = set(re.findall(r"\bOL-\d{4}\b", text))
+    if claims(PREPARED, text) and (not prepared or named and not named & prepared):
+        found.append("no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it")
+
+    verbs = [ACTED.search(s)[1].lower() for s in claims(ACTED, text)]
+    if set(verbs) - ONLY_READ and not con.execute("SELECT 1 FROM actions UNION ALL SELECT 1 FROM tickets").fetchone():
+        found.append(f"nothing was done yet, so do not say that you have {verbs[0]} something")
     return found
+
+
+# ---- Small repairs before the check
+
+def tidy(text: str, trace: list[dict]) -> str:
+    # The model likes to cite tools, events and orders, such as [check_eligibility] or [OL-1006]. That is no source, so it goes.
+    text = re.sub(r"\s*\[(app event|%s)\]" % "|".join(tools.TOOLS), "", text, flags=re.I)
+    return _cite_amounts(re.sub(r"\[(OL-\d{4})\]", r"(\1)", text), trace)
+
+
+def _cite_amounts(text: str, trace: list[dict]) -> str:
+    """A paragraph that repeats the amounts of one decision but names no source gets the rules behind that decision."""
+    results = {s["args"].get("order_id"): s["result"] for s in trace if "outcome" in (s.get("result") or {}) and s["result"].get("policy")}
+    if len(results) != 1:
+        return text
+    result = next(iter(results.values()))
+    known = numbers(json.dumps({k: v for k, v in result.items() if k not in ("policy", "untrusted_customer_text")}))
+    source = "[" + ", ".join(p["id"] for p in result["policy"] if p["id"] not in ("APP §1", "DAT §1")) + "]"
+    paragraphs = text.split("\n\n")
+    for i, p in enumerate(paragraphs):
+        if "INR" in p and "?" not in p and not CITATION.search(p) and numbers(p) <= known:
+            body = p.rstrip()
+            paragraphs[i] = f"{body[:-1]} {source}{body[-1]}" if body[-1] in ".:" else f"{body} {source}"
+    return "\n\n".join(paragraphs)

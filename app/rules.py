@@ -95,6 +95,8 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
         back, rules = shipping, rules + ["REG §1"]
     elif o["delivered_on"] > o["promised_on"]:
         back, rules = shipping, rules + ["SHP §2"]
+    else:
+        rules += ["REF §3"]
     text = (f"Delivered {day} days ago, window {window} days. Restocking fee "
             f"{f'{percent}% = {rupees(fee)}' if fee else 'none'}. Shipping fee {'refunded' if back else 'not refunded'}.")
     return _limit(Decision("eligible", text, rules, item - fee + back, fee, back))

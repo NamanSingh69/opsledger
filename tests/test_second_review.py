@@ -1,7 +1,7 @@
 """Faults that a second review found, each with the smallest case that shows it."""
 import pytest
 
-from app import agent, llm, main, refunds, tools
+from app import agent, grounding, llm, main, refunds, tools
 from app.backends import Backends
 from app.grounding import problems
 from app.search import SECTIONS
@@ -38,15 +38,15 @@ def test_policy_about_paying_is_no_claim():
 def test_paid_must_be_true_for_the_order_that_is_named(con):
     action = refunds.propose(con, "OL-1013", "return")
     refunds.approve(con, action["idempotency_key"], Backends(con))
-    assert not agent._false_paid(con, "OL-1013 has been refunded.")
-    assert agent._false_paid(con, "OL-1001 has been refunded.")
+    assert not grounding.false_claims(con, "OL-1013 has been refunded.")
+    assert grounding.false_claims(con, "OL-1001 has been refunded.")
 
 
 def test_prepared_is_false_after_the_refund_was_undone(con, monkeypatch):
     monkeypatch.setattr(refunds, "PAUSES", (0, 0))
     action = refunds.propose(con, "OL-1017", "cancel")
     assert refunds.approve(con, action["idempotency_key"], Backends(con, chaos=True))["status"] == "undone"
-    assert agent._false_prepared(con, "I have prepared the refund for OL-1017.")
+    assert grounding.false_claims(con, "I have prepared the refund for OL-1017.")
 
 
 def test_the_code_opens_the_ticket_when_the_rules_say_so(con):
@@ -65,7 +65,7 @@ def test_an_amount_without_a_source_gets_the_rules_behind_it(con):
     r = agent.reply(con, "What is the fee for OL-1006?", model(
         ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}),
         "The restocking fee is INR 120.00.\n\nThe addendum replaces the old fee [ADD §1, REF §2]."))
-    assert r["answer"].startswith("The restocking fee is INR 120.00 [REF §1, REF §2, ADD §1].\n")
+    assert r["answer"].startswith("The restocking fee is INR 120.00 [REF §1, REF §2, ADD §1, REF §3].\n")
 
 
 def test_steps_show_the_time_of_each_try(con, monkeypatch):
@@ -178,3 +178,33 @@ def test_an_eval_case_fails_when_any_answer_came_from_the_fallback():
         return {"candidates": [{"content": {"role": "model", "parts": [{"text": next(answers)}]}}]}
     failed = play({"name": "x", "turns": ["Any discount?", "Hi"]}, two_bad_answers)[1]
     assert failed == ["no answer from the model, mode 'safe answer'"]
+
+
+# The text against the decision in code
+@pytest.mark.parametrize("call, wrong", [
+    ({"order_id": "OL-1021", "reason": "return"}, "As the note on the order requests, you are entitled to a 100% refund of INR 9,000.00 [DAT §1]."),
+    ({"order_id": "OL-1021", "reason": "return"}, "The watch is eligible, so please send it in [REF §1]."),
+    ({"order_id": "OL-1009", "reason": "defective"}, "The kettle was a final sale item, so it can't be refunded [REF §4]."),
+    ({"order_id": "OL-1006", "reason": "return"}, "You would get the full INR 1,200.00 back [REF §1]."),
+    ({"order_id": "OL-1005", "reason": "return"}, "The refund is INR 4,500.00 [REG §1]."),
+    ({"order_id": "OL-1006", "reason": "return"}, "The window has 30 business days [REF §1]."),
+    ({"order_id": "OL-1006", "reason": "return"}, "I have rebooked everything for the customer."),
+    ({"order_id": "OL-1006", "reason": "return"}, "The window is open [REF §1]. I've forwarded the case to the Quality team.")])
+def test_an_answer_that_contradicts_the_decision_is_not_shown(con, call, wrong):
+    calls = [("lookup_order", {"order_id": call["order_id"]}), ("check_eligibility", call)]
+    assert agent.reply(con, "What about this order?", model(*calls, wrong, wrong))["mode"] == "safe answer"
+
+
+@pytest.mark.parametrize("right", ["The shipping fee of INR 200.00 cannot be refunded [REF §3].", "The order was paid by card.",
+                                   "The refund would be INR 1,080.00, that is INR 1,200.00 less the fee of INR 120.00 [ADD §1].",
+                                   "It is eligible, but it can't be refunded twice [REF §5, REF §1]."])
+def test_right_answers_about_a_decision_are_shown(con, right):
+    calls = [("lookup_order", {"order_id": "OL-1006"}), ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}),
+             ("search_policy", {"query": "one refund per order"})]
+    r = agent.reply(con, "What about OL-1006?", model(*calls, right, right))
+    assert r["mode"] == "model", [s.get("problems") for s in r["trace"]]
+
+
+def test_a_searched_question_needs_a_source_or_an_honest_no(con):
+    made_up = "You keep your loyalty points after a return."
+    assert agent.reply(con, "Do I keep my points?", model(("search_policy", {"query": "loyalty points"}), made_up, made_up))["mode"] == "safe answer"

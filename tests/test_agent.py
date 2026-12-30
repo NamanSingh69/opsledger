@@ -1,7 +1,7 @@
 """The agent loop with fixed model answers. These tests check our code, not the model. The evals check the model."""
 import pytest
 
-from app import agent, db, refunds, tools
+from app import agent, db, grounding, refunds, tools
 from app.backends import Backends
 from app.llm import ModelUnavailable
 
@@ -137,4 +137,4 @@ def test_a_refund_that_was_not_prepared_cannot_be_claimed(con):
 @pytest.mark.parametrize("text", ["Would you like me to prepare the refund?", "I have not prepared a refund.",
                                   "A refund is prepared when you ask for it, and a person must press Confirm [APP §1]."])
 def test_talking_about_preparing_is_no_claim(con, text):
-    assert not agent._false_prepared(con, text)
+    assert not grounding.false_claims(con, text)
