@@ -96,11 +96,16 @@ dialog { border:0; border-radius:10px; padding:24px; width:min(460px,92vw); box-
 dialog::backdrop { background:rgba(15,25,20,.5); }
 dialog h2 { font-size:18px; margin:0; }
 dialog .sum { font-size:30px; font-weight:600; }
-dl { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; margin:12px 0; padding:12px 0; border:solid var(--line); border-width:1px 0; font-size:14px; }
+dl { display:grid; gap:4px 16px; margin:10px 0; padding:0 0 10px; border-bottom:1px solid var(--line); font-size:14px; }
+#dialogParts { grid-template-columns:1fr auto; }
+#dialogParts dd { font-variant-numeric:tabular-nums; text-align:right; }
+#dialogFacts { grid-template-columns:auto 1fr; }
+#dialogKey { color:var(--soft); font-size:12px; overflow-wrap:anywhere; margin-top:6px; }
 dt { color:var(--soft); }
 dd { margin:0; overflow-wrap:anywhere; }
 dialog p { font-size:14px; }
-dialog .row { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+dialog button { white-space:nowrap; padding:8px 12px; }
+dialog .row { display:flex; gap:8px; justify-content:flex-end; position:sticky; bottom:-24px; margin:12px -24px -24px; padding:12px 24px 24px; background:var(--card); }
 
 @media (max-width:900px) {
   header { padding:10px 12px; }

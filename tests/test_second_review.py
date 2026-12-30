@@ -98,6 +98,7 @@ def test_the_pop_up_gets_every_part_of_the_sum(client):
     client.post("/api/chat", json={"message": "Cancel OL-1017"})
     action = client.get("/api/state").json()["actions"][0]
     assert (action["amount_paise"], action["fee_paise"], action["shipping_paise"], action["stops_shipment"]) == (1870000, 0, 70000, True)
+    assert action["payment_method"] == "card" and "Not delivered yet" in action["explanation"] and action["rules"] == ["SHP §3"]
 
 
 @pytest.mark.parametrize("text", ["Refund half of OL-1001", "Refund OL-1001 to my friend's card", "I want a refund for OL-1001"])

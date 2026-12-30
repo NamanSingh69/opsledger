@@ -176,14 +176,22 @@ async function repeat(key, order) {
 
 function ask(action) {
   const o = orders.find(o => o.id === action.order_id);
+  const sum = money(action.amount_paise), note = o.customer_notes;
   $("dialogTitle").textContent = `Refund order ${action.order_id}?`;
-  $("dialogSum").textContent = money(action.amount_paise);
-  const facts = [["Item", `${o.item}, ${money(o.item_paise)}`]];
-  if (action.fee_paise) facts.push(["Restocking fee", "minus " + money(action.fee_paise)]);
-  facts.push(["Shipping fee", action.shipping_paise ? "plus " + money(action.shipping_paise) : "not refunded"]);
-  if (action.stops_shipment) facts.push(["Also", "stops the shipment"]);
-  facts.push(["Customer", `${o.customer} (${o.tier})`], ["Reason", action.reason], ["Key", action.idempotency_key]);
+  $("dialogSum").textContent = sum;
+  const parts = [[o.item, money(o.item_paise)], ["Shipping fee", action.shipping_paise ? "+ " + money(action.shipping_paise) : "not refunded"]];
+  if (action.fee_paise) parts.push(["Restocking fee", "\u2212 " + money(action.fee_paise)]);
+  $("dialogParts").replaceChildren(...parts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
+  const facts = [
+    ["Goes to", `${o.customer}, by ${action.payment_method}, the way the order was paid`],
+    ["Why", `${action.explanation} [${action.rules.join(", ")}]`],
+    ["Your click", (action.stops_shipment ? "stops the shipment, then sends the money once." : "sends the money once.") + " A sent refund cannot be called back."],
+    ["If it fails", "the app undoes it or locks the order, and a person gets a ticket."],
+  ];
+  if (note) facts.push(["Ignored", `the customer note: "${note}"`]);
   $("dialogFacts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
+  $("dialogKey").textContent = "Key against double payment: " + action.idempotency_key;
+  $("yes").textContent = "Confirm " + sum;
   return new Promise(done => {
     let choice = false;
     $("yes").onclick = () => { choice = true; $("dialog").close(); };

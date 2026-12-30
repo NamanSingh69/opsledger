@@ -129,11 +129,12 @@ def state(request: Request, response: Response):
     sid, con = session(request, response)
     with closing(con):
         rows = lambda sql: [dict(r) for r in con.execute(sql)]
-        waiting = rows("""SELECT order_id, reason, amount_paise, idempotency_key FROM actions
-            WHERE status='pending' ORDER BY id""")
-        for action in waiting:          # the parts of the sum, for the pop-up
+        waiting = rows("""SELECT a.order_id, a.reason, a.amount_paise, a.idempotency_key, o.payment_method FROM actions a
+            JOIN orders o ON o.id = a.order_id WHERE a.status='pending' ORDER BY a.id""")
+        for action in waiting:          # what a person must see before the click: the sum, the reason, the rules
             d = evaluate(con, action["order_id"], action["reason"])
-            action |= {"fee_paise": d.fee_paise, "shipping_paise": d.shipping_paise, "stops_shipment": d.cancel_shipment}
+            action |= {"fee_paise": d.fee_paise, "shipping_paise": d.shipping_paise, "stops_shipment": d.cancel_shipment,
+                       "explanation": d.explanation, "rules": d.rules}
         return {
             "session": sid[:8],         # changes when the server has lost the old data
             "entries": con.execute("SELECT COUNT(*) FROM screen").fetchone()[0],
