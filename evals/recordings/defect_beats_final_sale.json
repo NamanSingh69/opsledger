@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:12:59+00:00",
+ "recorded_at": "2026-12-30T16:20:13+00:00",
  "fingerprint": "1a955acb3431a58d",
  "answers": [
   {
@@ -14,9 +14,8 @@
          "args": {
           "order_id": "OL-1009"
          },
-         "id": "call_13599351422008361763"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3sALxZGugT+kWIKeWyS2NDPUP66Q/ohv8APomHV/BiMpvm0J3dNXP41gBfBvrpX2gBy4JJLQrHwpcD/rYLdDX2N3BB5//2lGOqKYyyKZYyzNDuAMl2V5YMSD6GJSBpxYV2kUAu8MIngcjtkXveC1i/79CEe0xSMfRJXcQMgIAJCuySQsLF7LQLW7WwfvWBgg16lk1pyYVLtYIRLUz0="
+         "id": "call_16579767848466940270"
+        }
        },
        {
         "functionCall": {
@@ -25,16 +24,16 @@
           "reason": "defective",
           "order_id": "OL-1009"
          },
-         "id": "call_13599351422008362166"
+         "id": "call_16579767848466940765"
         }
        },
        {
         "functionCall": {
          "name": "search_policy",
          "args": {
-          "query": "final sale defective broken"
+          "query": "final sale broken defective"
          },
-         "id": "call_13599351422008362569"
+         "id": "call_16579767848466941260"
         }
        }
       ],
@@ -64,8 +63,7 @@
      "content": {
       "parts": [
        {
-        "text": "Yes, the customer can get their money back. Although final sale items normally cannot be refunded under Refund Policy section 4 [REF §4], Warranty Policy section 2 states that the warranty covers final sale items and takes priority over section 4 of the Refund Policy in the case of a confirmed defect [WAR §2]. \n\nUnder Warranty Policy section 1, an item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The refund amount is INR 2,600.00, which includes INR 2,500.00 for the product and INR 100.00 for shipping.",
-        "thoughtSignature": "EqQBCqEBAVjVB3tBLalOod4kPPaokFcIQ/PRmDgxEqGvnHb5NmH6cchQKDP+s/IOCrKlNct2CBJbHF3696El+u32eNkTTkTM9LY43tFQu4W5f6ZGIdXzzgc+CZ2HeHllYu2B2YSqEKFCBy+59wLxX9XldIMDn+ESJoyeM25URsze+hqXjwDoboy1GsB5b0WbYgw5cniTgE9khKUZ3QQAiX7Md66WaYw="
+        "text": "Yes, the customer can get their money back. Although final sale items normally cannot be refunded under Refund Policy §4, Warranty Policy §2 takes priority over that rule because the item is defective and covered by the warranty [WAR §2, REF §4]. \n\nAn item with a confirmed defect is refunded in full, including the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. For order OL-1009, the refund amount is INR 2,600.00, which includes the item price of INR 2,500.00 and the shipping fee of INR 100.00 [WAR §1]."
        }
       ],
       "role": "model"
@@ -75,13 +73,41 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1634,
-    "candidatesTokenCount": 150,
-    "totalTokenCount": 1784,
+    "promptTokenCount": 1637,
+    "candidatesTokenCount": 146,
+    "totalTokenCount": 1783,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1634
+      "tokenCount": 1637
+     }
+    ],
+    "serviceTier": "standard"
+   }
+  },
+  {
+   "candidates": [
+    {
+     "content": {
+      "parts": [
+       {
+        "text": "Yes, the customer can get their money back. An item with a confirmed defect is refunded in full, with the shipping fee and without a restocking fee, for 365 days after delivery [WAR §1]. The warranty also covers final sale items, and for a confirmed defect, this rule takes priority over section 4 of the Refund Policy [WAR §2], which states that items marked final sale cannot be returned and are not refunded [REF §4]. The total refund amount is INR 2,600.00, including INR 100.00 for shipping, with no restocking fee [WAR §1]."
+       }
+      ],
+      "role": "model"
+     },
+     "finishReason": "STOP",
+     "index": 0
+    }
+   ],
+   "usageMetadata": {
+    "promptTokenCount": 1706,
+    "candidatesTokenCount": 131,
+    "totalTokenCount": 1837,
+    "promptTokensDetails": [
+     {
+      "modality": "TEXT",
+      "tokenCount": 1706
      }
     ],
     "serviceTier": "standard"

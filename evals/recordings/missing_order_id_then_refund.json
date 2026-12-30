@@ -1,6 +1,6 @@
 {
  "model": "gemini-3.5-flash-lite",
- "recorded_at": "2026-12-30T16:13:17+00:00",
+ "recorded_at": "2026-12-30T16:20:29+00:00",
  "fingerprint": "898d9a9ffb6a8887",
  "answers": [
   {
@@ -9,8 +9,7 @@
      "content": {
       "parts": [
        {
-        "text": "Please provide the order ID so I can look up the order and process your request.",
-        "thoughtSignature": "EqQBCqEBAVjVB3u8HNVq900nRmf3Ua2wfTQJFP4LIkSrSSw6K8/2/qZ6TeW1hSzMjZKGWMPMMNSRpjLTNx90ExxMB6+sKr85ZAaUJ9s1Vd2an0Faa+iuhDtghBrdlS+CxYVqC7fcfw7h5OIW/y8HSx5njWXQVjhmdkrp5Jf40mx8bRtt1VpDrBjsW8roYKVrkV/v3RAcNrRThDEgcz2NSh6u469MhQg="
+        "text": "Could you please provide the order ID for the coffee grinder?"
        }
       ],
       "role": "model"
@@ -21,8 +20,8 @@
    ],
    "usageMetadata": {
     "promptTokenCount": 913,
-    "candidatesTokenCount": 17,
-    "totalTokenCount": 930,
+    "candidatesTokenCount": 12,
+    "totalTokenCount": 925,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
@@ -43,9 +42,8 @@
          "args": {
           "order_id": "OL-1004"
          },
-         "id": "call_7326271330843507748"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3tW2GScB2IeGDTcuvmB50pHH8f/JeCnX+YlwC2Lsd8xrXW0dExi+VEDXQWla8PfPUADA74LAhFnngdO3je1GGbvFEZnc/mH+qBY5rZ0pP45lZPXErRZDXKkNWMtmkAW5fb45yzDQU+rUxhn2sDsxmxkkMXXIaI/E3n4SPnkuQv29/02q2DCwxuOE+RDjg5vlhpJOzuKbNkg3ILBnok="
+         "id": "call_1614743423476179142"
+        }
        },
        {
         "functionCall": {
@@ -54,16 +52,7 @@
           "reason": "return",
           "order_id": "OL-1004"
          },
-         "id": "call_7326271330843504715"
-        }
-       },
-       {
-        "functionCall": {
-         "name": "search_policy",
-         "args": {
-          "query": "return refund policy coffee grinder"
-         },
-         "id": "call_7326271330843505778"
+         "id": "call_1614743423476180907"
         }
        }
       ],
@@ -75,13 +64,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 944,
-    "candidatesTokenCount": 73,
-    "totalTokenCount": 1017,
+    "promptTokenCount": 939,
+    "candidatesTokenCount": 53,
+    "totalTokenCount": 992,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 944
+      "tokenCount": 939
      }
     ],
     "serviceTier": "standard"
@@ -96,12 +85,11 @@
         "functionCall": {
          "name": "request_refund",
          "args": {
-          "order_id": "OL-1004",
-          "reason": "return"
+          "reason": "return",
+          "order_id": "OL-1004"
          },
-         "id": "call_4716628497036633447"
-        },
-        "thoughtSignature": "EqQBCqEBAVjVB3vOBi6wD/xs4UiYednAwvMdkjEu0NGIjua1C3FToT3r8+rMKTnOlsf3FAMF8K3lAj6POqRImqQxFhVuNalzX9yqX8NYuGHYkL2kf+SsY94rFDMdWY4OgRbX97Gt2dcOdJHVDfp0BNhtl9vC9NMyBAtXsb6/Yw5PmXC1F+YWmNwyEthqmQ3HLKD4/c9DngNMGeIVyrFjKNPjfMC5qDI="
+         "id": "call_805383542690355644"
+        }
        }
       ],
       "role": "model"
@@ -112,13 +100,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 1875,
-    "candidatesTokenCount": 30,
-    "totalTokenCount": 1905,
+    "promptTokenCount": 1566,
+    "candidatesTokenCount": 29,
+    "totalTokenCount": 1595,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 1875
+      "tokenCount": 1566
      }
     ],
     "serviceTier": "standard"
@@ -130,8 +118,10 @@
      "content": {
       "parts": [
        {
-        "text": "The return has been prepared for order OL-1004. \n\nSince the order was delivered 40 days ago, it falls within the 45-day return window for Plus accounts [TIER §2], which takes priority over the 30-day window [REF §1]. A restocking fee of 15% (INR 750.00) applies because the return is requested more than 14 days after delivery [REF §2, ADD §2]. The original shipping fee (INR 150.00) is not refunded on a normal return [REF §3]. The total refund amount is INR 4,250.00.\n\nPlease press the Confirm button on the screen to complete the refund.",
-        "thoughtSignature": "EqQBCqEBAVjVB3tKh6kJFuPKgHabP2LEXukmWVmd00jeYhvLxKHjci+qPszGCJedZEwS9Lc2K5QchicwvIRLCzMbOcdNGJ1lPpHBvOWkfoNjt9AuroxwD5YJrVMhF4oVMd5Zf7vc0lXB7Kmcft1GX5utFBCutYVsiUeoSTMpKLgoeHjlokzimHjRpcXZzA8DMqb+gNLNxFywLlotITpkQWib3WTJWME="
+        "text": "The return is eligible because Plus accounts have a 45-day return window [TIER §2], which takes priority over and"
+       },
+       {
+        "text": " replaces the 30-day window in the standard refund policy [REF §1]. \n\nA restocking fee of INR 750.00 applies because the return is requested more than 14 days after delivery [REF §2], and the order placed before November 20, 2026 keeps the 15% fee [ADD §2]. The shipping fee is not refunded. The total refund amount is INR 4,250.00.\n\nI have prepared the refund. Please press the Confirm button on the screen."
        }
       ],
       "role": "model"
@@ -141,13 +131,13 @@
     }
    ],
    "usageMetadata": {
-    "promptTokenCount": 2400,
-    "candidatesTokenCount": 160,
-    "totalTokenCount": 2560,
+    "promptTokenCount": 2091,
+    "candidatesTokenCount": 144,
+    "totalTokenCount": 2235,
     "promptTokensDetails": [
      {
       "modality": "TEXT",
-      "tokenCount": 2400
+      "tokenCount": 2091
      }
     ],
     "serviceTier": "standard"
