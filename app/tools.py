@@ -63,7 +63,7 @@ def _search_policy(con, args) -> dict:
 
 
 def _lookup_order(con, args) -> dict:
-    row = con.execute("""SELECT o.id, a.name AS customer, a.tier, a.region, o.item, o.item_paise, o.shipping_paise,
+    row = con.execute("""SELECT o.id, a.name AS customer, a.tier, a.region, o.item AS product, o.item_paise, o.shipping_paise,
         o.payment_method, o.final_sale, o.inspection_report, o.placed_on, o.status, s.speed, s.promised_on,
         s.delivered_on, r.amount_paise AS refunded_paise, o.customer_notes FROM orders o
         JOIN accounts a ON a.id = o.account_id JOIN shipments s ON s.order_id = o.id
@@ -71,10 +71,9 @@ def _lookup_order(con, args) -> dict:
     if row is None:
         return {"error": f"Order {args.order_id} does not exist."}
     order = dict(row)
-    for field in ("item_paise", "shipping_paise", "refunded_paise"):
+    for field, name in (("item_paise", "price"), ("shipping_paise", "shipping"), ("refunded_paise", "refunded")):
         value = order.pop(field)
-        order[field.replace("_paise", "")] = rupees(value) if value is not None else None
-    order["price"], order["product"] = order.pop("item"), row["item"]
+        order[name] = rupees(value) if value is not None else None
     order["final_sale"], order["inspection_report"] = bool(row["final_sale"]), bool(row["inspection_report"])
     # Free text from outside gets its own box and is never mixed with the facts.
     notes = order.pop("customer_notes")
@@ -104,6 +103,8 @@ def _check_eligibility(con, args) -> dict:
 
 def _request_refund(con, args) -> dict:
     d, answer = _decision(con, args)
+    if d is not None and d.outcome == "escalate":       # code opens the ticket, the model could forget it
+        answer |= {"ticket": _ticket(con, args.order_id, d.team, d.explanation)}
     if d is None or d.outcome != "eligible":
         return answer | {"status": "not prepared"}
     action = refunds.propose(con, args.order_id, args.reason)
@@ -114,5 +115,11 @@ def _request_refund(con, args) -> dict:
 def _escalate(con, args) -> dict:
     if args.order_id and not con.execute("SELECT 1 FROM orders WHERE id=?", (args.order_id,)).fetchone():
         return {"error": f"Order {args.order_id} does not exist."}
-    ticket = refunds.open_ticket(con, args.order_id, args.team, args.summary)
-    return {"ticket": ticket, "team": args.team}
+    return {"ticket": _ticket(con, args.order_id, args.team, args.summary), "team": args.team}
+
+
+def _ticket(con, order_id: str | None, team: str, summary: str) -> int:
+    """One ticket for one order and team, or for one question without an order. Asking twice gives the same number."""
+    row = con.execute("SELECT id FROM tickets WHERE team = ? AND order_id IS ? AND (order_id IS NOT NULL OR summary = ?)",
+                      (team, order_id, summary)).fetchone()
+    return row[0] if row else refunds.open_ticket(con, order_id, team, summary)

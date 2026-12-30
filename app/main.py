@@ -1,4 +1,5 @@
 """The web server: one page, a small JSON API, limits, and one database file per visitor."""
+import json
 import os
 import re
 import sqlite3
@@ -15,6 +16,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app import agent, db, refunds
 from app.backends import Backends
+from app.rules import evaluate
 from app.search import SECTIONS
 
 STATIC = Path(__file__).parent / "static"
@@ -25,6 +27,7 @@ KEEP_SECONDS = 3600             # a session in use is never removed to make room
 KEEP_UNUSED_SECONDS = 600       # a session whose cookie never came back
 MESSAGES_PER_MINUTE = 8         # for one visitor
 MESSAGES_PER_SESSION = 40
+GONE = "This refund request does not exist any more."
 
 seen: dict[str, list[float]] = {}
 lock = threading.Lock()
@@ -123,20 +126,37 @@ def policies():
 
 @app.get("/api/state")
 def state(request: Request, response: Response):
-    _, con = session(request, response)
+    sid, con = session(request, response)
     with closing(con):
         rows = lambda sql: [dict(r) for r in con.execute(sql)]
+        waiting = rows("""SELECT order_id, reason, amount_paise, idempotency_key FROM actions
+            WHERE status='pending' ORDER BY id""")
+        for action in waiting:          # the parts of the sum, for the pop-up
+            d = evaluate(con, action["order_id"], action["reason"])
+            action |= {"fee_paise": d.fee_paise, "shipping_paise": d.shipping_paise, "stops_shipment": d.cancel_shipment}
         return {
+            "session": sid[:8],         # changes when the server has lost the old data
+            "entries": con.execute("SELECT COUNT(*) FROM screen").fetchone()[0],
             "orders": rows("""SELECT o.id, a.name AS customer, a.tier, o.item, o.item_paise, o.shipping_paise, o.status,
                 s.state AS shipment, o.customer_notes FROM orders o JOIN accounts a ON a.id = o.account_id
                 JOIN shipments s ON s.order_id = o.id ORDER BY o.id"""),
             "refunds": rows("SELECT order_id, amount_paise, created_on FROM refunds ORDER BY id DESC"),
-            "actions": rows("""SELECT order_id, reason, amount_paise, idempotency_key FROM actions
-                WHERE status='pending' ORDER BY id"""),
+            "actions": waiting,
+            "running": rows("SELECT order_id, idempotency_key FROM actions WHERE status='executing'"),
             "tickets": rows("SELECT id, order_id, team, summary FROM tickets ORDER BY id DESC"),
-            "messages": con.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
             "payments": con.execute("SELECT COUNT(*) FROM provider_payments WHERE state='paid'").fetchone()[0],
         }
+
+
+@app.get("/api/log")
+def log(request: Request, response: Response):
+    _, con = session(request, response)
+    with closing(con):
+        return [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
+
+
+def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> None:
+    con.execute("INSERT OR IGNORE INTO screen(entry, action_key) VALUES(?,?)", (json.dumps(entry, ensure_ascii=False), key))
 
 
 @app.post("/api/chat")
@@ -148,7 +168,10 @@ def chat(body: Chat, request: Request, response: Response):
     with closing(con), turn:        # two messages of one visitor never run at the same time
         if con.execute("SELECT COUNT(*) FROM messages").fetchone()[0] > MESSAGES_PER_SESSION * 5:
             raise HTTPException(429, "This conversation is long enough. Please press Start over.")
-        return agent.reply(con, body.message)
+        show(con, {"type": "user", "text": body.message})
+        reply = agent.reply(con, body.message)
+        show(con, {"type": "answer", "reply": reply})
+        return reply
 
 
 @app.post("/api/actions/{key}/approve")
@@ -158,10 +181,12 @@ def approve(key: str, body: Approve, request: Request, response: Response):
         before = refunds.get(con, key)
         result = refunds.approve(con, key, Backends(con, body.chaos))
         if result is None:
-            raise HTTPException(404, "This action does not exist.")
+            raise HTTPException(404, GONE)
+        done = {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
         if before["status"] == "pending" and result["status"] != "executing":
             agent.note_result(con, result)
-        return {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
+            show(con, {"type": "result", "done": done, "key": key}, key)
+        return done
 
 
 @app.post("/api/actions/{key}/reject")
@@ -171,10 +196,12 @@ def reject(key: str, request: Request, response: Response):
         before = refunds.get(con, key)
         result = refunds.reject(con, key)
         if result is None:
-            raise HTTPException(404, "This action does not exist.")
+            raise HTTPException(404, GONE)
+        done = {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
         if before["status"] == "pending" and result["status"] == "rejected":
             agent.note(con, f"Order {result['order_id']}: the user did not confirm. {result['result']}")
-        return {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
+            show(con, {"type": "result", "done": done, "key": key}, key)
+        return done
 
 
 @app.post("/api/reset")

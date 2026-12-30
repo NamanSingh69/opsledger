@@ -108,12 +108,14 @@ def recover(con: sqlite3.Connection) -> int:
 
 def _retry(step, name: str, log: list[str]):
     for attempt in range(1, 4):
+        start = time.perf_counter()
+        took = lambda: f"{(time.perf_counter() - start) * 1000:.1f} ms"
         try:
             result = step()
-            log.append(f"{name}: ok on try {attempt}")
+            log.append(f"{name}: ok on try {attempt}, {took()}")
             return result
         except (TemporaryError, TimeoutError) as error:
-            log.append(f"{name}: try {attempt} failed ({error})")
+            log.append(f"{name}: try {attempt} failed ({error}), {took()}")
             if attempt == 3:
                 raise
             time.sleep(PAUSES[attempt - 1])

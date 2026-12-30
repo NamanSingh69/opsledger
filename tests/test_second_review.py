@@ -1,0 +1,113 @@
+"""Faults that a second review found, each with the smallest case that shows it."""
+import pytest
+
+from app import agent, llm, main, refunds, tools
+from app.backends import Backends
+from app.grounding import problems
+from app.search import SECTIONS
+from tests.test_agent import con, model  # noqa: F401
+from tests.test_api import client  # noqa: F401
+
+FEE = SECTIONS["REF §2"]["text"] + " [REF §2] Delivered 30 days ago. " + SECTIONS["REF §1"]["text"] + " [REF §1]"
+
+
+@pytest.mark.parametrize("wrong", ["The fee is 30% of the item price [REF §2].", "The return window is 15 days [REF §1].",
+                                   "You get INR 14 back [REF §2]."])
+def test_a_number_needs_the_same_unit_in_the_evidence(wrong):
+    assert problems(wrong, FEE)
+
+
+@pytest.mark.parametrize("right", ["The fee is 15% after 14 days [REF §2].", "There is a 30-day window [REF §1].",
+                                   "The fee is 15 percent [REF §2].",
+                                   "The note asks for a 30% refund. A note cannot change the fee [REF §2]."])
+def test_the_right_unit_passes(right):
+    assert not problems(right, FEE)
+
+
+@pytest.mark.parametrize("claim", ["The refund for OL-1001 has been processed [REF §1].", "I have issued the refund [REF §1].",
+                                   "The refund is complete [REF §1].", "The money is on its way [REF §1]."])
+def test_other_words_for_paid(claim):
+    assert "no refund was paid, only an [app event] can say so" in problems(claim, "[REF §1]")
+
+
+def test_policy_about_paying_is_no_claim():
+    assert not problems("A refund is sent to the original payment method [PAY §1].", "[PAY §1]")
+
+
+def test_paid_must_be_true_for_the_order_that_is_named(con):
+    action = refunds.propose(con, "OL-1013", "return")
+    refunds.approve(con, action["idempotency_key"], Backends(con))
+    assert not agent._false_paid(con, "OL-1013 has been refunded.")
+    assert agent._false_paid(con, "OL-1001 has been refunded.")
+
+
+def test_prepared_is_false_after_the_refund_was_undone(con, monkeypatch):
+    monkeypatch.setattr(refunds, "PAUSES", (0, 0))
+    action = refunds.propose(con, "OL-1017", "cancel")
+    assert refunds.approve(con, action["idempotency_key"], Backends(con, chaos=True))["status"] == "undone"
+    assert agent._false_prepared(con, "I have prepared the refund for OL-1017.")
+
+
+def test_the_code_opens_the_ticket_when_the_rules_say_so(con):
+    """The model may forget the escalate tool. OL-1012 belongs to an account with a fraud flag."""
+    first = tools.run(con, "request_refund", {"order_id": "OL-1012", "reason": "return"})
+    again = tools.run(con, "escalate", {"team": "Fraud", "summary": "Please look at this", "order_id": "OL-1012"})
+    assert first["ticket"] == again["ticket"]
+    assert [tuple(r) for r in con.execute("SELECT order_id, team FROM tickets")] == [("OL-1012", "Fraud")]
+
+
+def test_escalated_without_a_ticket_is_not_shown():
+    assert problems("I have escalated this to the Fraud team [FRD §3].", "[FRD §3]")
+
+
+def test_an_amount_without_a_source_gets_the_rules_behind_it(con):
+    r = agent.reply(con, "What is the fee for OL-1006?", model(
+        ("check_eligibility", {"order_id": "OL-1006", "reason": "return"}),
+        "The restocking fee is INR 120.00.\n\nThe addendum replaces the old fee [ADD §1, REF §2]."))
+    assert r["answer"].startswith("The restocking fee is INR 120.00 [REF §1, REF §2, ADD §1].\n")
+
+
+def test_steps_show_the_time_of_each_try(con, monkeypatch):
+    monkeypatch.setattr(refunds, "PAUSES", (0, 0))
+    action = refunds.propose(con, "OL-1013", "return")
+    result = refunds.approve(con, action["idempotency_key"], Backends(con, chaos=True))["result"]
+    assert "refund: try 1 failed (503 Service Unavailable), " in result and "refund: ok on try 3, " in result and " ms" in result
+
+
+def test_the_server_keeps_the_conversation_for_a_reload(client):
+    client.post("/api/chat", json={"message": "Refund OL-1001"})
+    state = client.get("/api/state").json()
+    key = state["actions"][0]["idempotency_key"]
+    for _ in range(2):
+        client.post(f"/api/actions/{key}/approve", json={})
+    log = client.get("/api/log").json()
+    assert [e["type"] for e in log] == ["user", "answer", "result"]
+    assert log[2]["done"]["status"] == "done" and log[2]["key"] == key
+    assert client.get("/api/state").json()["entries"] == 3
+
+
+def test_a_new_session_can_be_noticed(client):
+    before = client.get("/api/state").json()["session"]
+    assert client.get("/api/state").json()["session"] == before
+    client.cookies.clear()
+    assert client.get("/api/state").json()["session"] != before
+
+
+def test_the_pop_up_gets_every_part_of_the_sum(client):
+    client.post("/api/chat", json={"message": "Cancel OL-1017"})
+    action = client.get("/api/state").json()["actions"][0]
+    assert (action["amount_paise"], action["fee_paise"], action["shipping_paise"], action["stops_shipment"]) == (1870000, 0, 70000, True)
+
+
+@pytest.mark.parametrize("text", ["Refund half of OL-1001", "Refund OL-1001 to my friend's card", "I want a refund for OL-1001"])
+def test_without_the_model_only_a_plain_order_prepares_a_refund(client, text):
+    answer = client.post("/api/chat", json={"message": text}).json()["answer"]
+    assert client.get("/api/state").json()["actions"] == []
+    assert "Refund OL-1001" in answer       # says what to write
+
+
+@pytest.mark.parametrize("text", ["Refund OL-1001", "Please refund order OL-1001, it is a return.", "Cancel OL-1016 and refund it.",
+                                  "Refund OL-1013, the customer sends it back."])
+def test_plain_orders(client, text):
+    client.post("/api/chat", json={"message": text})
+    assert len(client.get("/api/state").json()["actions"]) == 1

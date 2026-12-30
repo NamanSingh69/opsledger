@@ -25,6 +25,8 @@ CREATE TABLE tickets(id INTEGER PRIMARY KEY, order_id TEXT, team TEXT, summary T
 -- What the payment provider itself has recorded. It stands for a system outside this app.
 CREATE TABLE provider_payments(idempotency_key TEXT PRIMARY KEY, order_id TEXT, amount_paise INTEGER, state TEXT);
 CREATE TABLE messages(id INTEGER PRIMARY KEY, content TEXT);
+-- What the page shows, so that a reload or a second tab can draw it again. action_key: one result for one click.
+CREATE TABLE screen(id INTEGER PRIMARY KEY, entry TEXT, action_key TEXT UNIQUE);
 """
 
 ACCOUNTS = [

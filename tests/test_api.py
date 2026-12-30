@@ -63,10 +63,3 @@ def test_page_files_and_policy_texts(client):
     assert all(client.get(path).status_code == 200 for path in ("/", "/static/app.js", "/static/style.css"))
     ref = client.get("/api/policies").json()["REF §2"]
     assert ref["document"] == "Refund Policy" and "15%" in ref["text"]
-
-
-def test_state_tells_when_the_server_has_no_conversation(client):
-    """The page draws the old chat again after a reload only when the server still knows it."""
-    assert client.get("/api/state").json()["messages"] == 0
-    client.post("/api/chat", json={"message": "Refund OL-1001"})
-    assert client.get("/api/state").json()["messages"] > 0
