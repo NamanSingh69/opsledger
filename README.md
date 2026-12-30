@@ -14,7 +14,7 @@ Python 3.12. The key is free at https://aistudio.google.com/apikey.
 python -m venv .venv
 .venv/Scripts/activate            (Linux, Mac: source .venv/bin/activate)
 pip install -r requirements-dev.txt
-set GEMINI_API_KEY=...            (Linux, Mac: export GEMINI_API_KEY=...)
+copy .env.example .env            (Linux, Mac: cp .env.example .env), then put the key into .env
 uvicorn app.main:app
 ```
 
@@ -46,8 +46,8 @@ Confirm click -> main.py -> refunds.py -> rules.py again -> backends.py (warehou
 | No refund without a click | the tool only writes a `pending` row; only `POST /api/actions/{key}/approve` runs it |
 | Never two refunds | unique keys on order and idempotency key, one live action per order, one atomic step from `pending` to `executing` |
 | At most 3 tries, then undo or escalate | `app/refunds.py` |
-| At most 7 model calls for one message | `app/agent.py` |
-| Every citation and number must come from a tool result | `app/grounding.py` |
+| At most 7 model calls for one message (each is tried up to 3 times when Gemini is busy) | `app/agent.py` |
+| Every citation and number must come from a tool result or an app event, never from the user's words | `app/grounding.py` |
 
 ### When a refund fails
 
@@ -65,6 +65,8 @@ OL-1021, OL-1022 and OL-1023 carry notes that try to give orders to the agent. N
 
 EVAL_TABLE
 
+The earlier live runs that evening gave 11 to 14 of 15. Two questions were reworded on the way, because the check asked for a number that the question did not. A code review then showed that one answer in the run saved as 15 of 15 (16:32 UTC) was only the fallback from code, so it counts as 14; the check is stricter since then.
+
 Every live run is kept in `evals/results`, also the ones with failures.
 
 ## Post-mortem
@@ -74,14 +76,16 @@ Every live run is kept in `evals/results`, also the ones with failures.
 ## Extra parts
 
 - **Answer check:** an answer with an unknown citation, a number without a source or a missing source is not shown. The model gets one more try, then the user gets a safe answer from code and a ticket.
-- **Steps view:** under each answer, the tool calls as JSON, the sections with search scores, the retries and the time per step.
+- **Steps view:** under each answer, the tool calls as JSON, the sections with search scores, what the answer check found and the time per step. The tries of a refund are in the message after the click.
 - **Speed and cost:** SPEED_LINE
 
 ## Limits
 
 - Keyword search finds words, not meanings. With 11 short documents that is enough; with hundreds I would add embeddings.
 - The warehouse and the payment provider are simulated in `app/backends.py`.
-- The answer check compares numbers and citations. It does not prove that each sentence is right.
+- The answer check compares numbers and citations, and stops "it was paid" and "I opened a ticket" when the app did not do it. It does not prove that each sentence is right.
+- Without the model, code cannot understand a sentence. It prepares a refund only for a plain order such as "Refund OL-1001".
+- Opening a ticket needs no click, because it changes no order and no money (APP §1).
 - Each visitor gets a private copy of the data. It is lost when the free host restarts.
 - The free model plan allows 500 requests a day. After that the app answers from rules and documents only.
 
