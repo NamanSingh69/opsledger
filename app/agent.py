@@ -122,6 +122,9 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
         found = problems(text, _evidence(contents)) if text else ["the answer was empty"]
         found += _skipped_rules(text, trace)
+        if (any(s["step"] == "escalate" and (s["args"] or {}).get("team") == "Support" for s in trace)
+                and not re.search(r"(don.t|do not) know", text)):
+            found.append("the question went to Support, so say \"I don't know\" and give the ticket number")
         trace.append({"step": "answer check", "problems": found})
         if not found:
             return finish(text)

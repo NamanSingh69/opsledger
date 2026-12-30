@@ -91,3 +91,11 @@ def test_safe_answer_tells_the_last_result(con):
     agent.note_result(con, refunds.approve(con, key, Backends(con)))
     r = agent.reply(con, "Did it work?", model("Yes, 77 rupees.", "Yes, 77 rupees."))
     assert r["mode"] == "safe answer" and "INR 2,000.00 refunded" in r["answer"]
+
+
+def test_open_question_must_say_i_dont_know(con):
+    """Eval student_discount: the answer was only 'Ticket 1 has been opened.'"""
+    r = agent.reply(con, "Is there a student discount?", model(
+        ("search_policy", {"query": "student discount"}), ("escalate", {"team": "Support", "summary": "Student discount?"}),
+        "Ticket 1 has been opened.", "I don't know. Ticket 1 is with Support."))
+    assert r["answer"].startswith("I don't know")
