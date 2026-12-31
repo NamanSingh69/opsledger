@@ -206,11 +206,13 @@ function ask(action) {
   $("dialogFacts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)]));
   $("dialogKey").textContent = "Key against double payment: " + action.idempotency_key;
   $("yes").textContent = "Confirm " + sum;
+  $("dialog").dataset.key = action.idempotency_key;
+  $("dialog").returnValue = "";
   return new Promise(done => {
     let choice = false;
     $("yes").onclick = () => { choice = true; $("dialog").close(); };
     $("no").onclick = () => $("dialog").close();
-    $("dialog").onclose = () => done(choice);
+    $("dialog").onclose = () => done($("dialog").returnValue === "gone" ? null : choice);
     $("dialog").showModal();
   });
 }
@@ -218,6 +220,7 @@ function ask(action) {
 // The action carries its own key, so pressing twice or sending it twice cannot pay twice.
 async function decide(action) {
   const key = action.idempotency_key, yes = await ask(action);
+  if (yes === null) return void await catchUp(log => log.some(e => e.key === key), 5);     // another tab has already decided
   let askAgain = false;
   await work(yes ? "Refund is running. A failed step is tried up to 3 times" : "Saving your decision", async () => {
     let running = yes;
@@ -226,7 +229,8 @@ async function decide(action) {
     try {
       const done = await api(`/api/actions/${key}/${yes ? "approve" : "reject"}`, {chaos: $("chaos").checked});
       if (done.status === "executing") throw new Error("another tab was faster");
-      draw({type: "result", done, key});
+      // The page may have it from the log already, so it is drawn from there. A replaced request is not in the log.
+      if (done.status === "replaced" || !await catchUp(log => log.some(e => e.key === key), 3)) { draw({type: "result", done, key}); drawn--; }
     } catch (e) {
       if (e.status === 404) tell(e.message, "bad"); else askAgain = await settle(key);
     }
@@ -259,7 +263,7 @@ async function refresh(current) {
   const s = await api("/api/state");
   orders = s.orders;
   if (session && session !== s.session) {
-    drawn = s.entries;
+    if (drawn) drawn = s.entries;       // on a page that shows nothing yet, the new conversation is still to be drawn
     tell("This demo was started again, in another tab or by the server. All data is back to the start, so messages above may not match the tables.", "bad");
   }
   session = s.session;
@@ -367,7 +371,10 @@ for (const [label, about, message, chaos] of CASES) {
 // A second tab may have gone on with the conversation: draw what is missing here.
 window.addEventListener("focus", async () => {
   const log = busy ? null : await api("/api/log").catch(() => null);
-  if (!busy && log?.length > drawn) { log.slice(drawn).forEach(draw); await refresh().catch(() => {}); }
+  if (busy || !log || log.length <= drawn && !$("dialog").open) return;
+  log.slice(drawn).forEach(draw);
+  const state = await refresh().catch(() => null);
+  if (state && $("dialog").open && !state.actions.some(a => a.idempotency_key === $("dialog").dataset.key)) $("dialog").close("gone");
 });
 
 $("chaos").onchange = showChaos;

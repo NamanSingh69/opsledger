@@ -135,7 +135,7 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         found = grounding.check(con, message, text, trace, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
         trace.append({"step": "answer check", "problems": found, "ms": _ms(t)})
         if not found:
-            return finish(text + _missing_tickets(con, message, text, trace))
+            return finish(text + _missing_tickets(con, message, text, trace) + _replaced(con, trace))
         if checked:
             break
         checked = True      # one second chance, then the safe answer below
@@ -178,6 +178,16 @@ def _waiting(con) -> str:
             "This refund has not been paid yet, and only one refund can wait at a time [APP §1].") if row else ""
 
 
+def _replaced(con, trace) -> str:
+    """Two refunds were asked for in one message, and the newer one took the place of the older one. The model may not have noticed."""
+    ids = {s["result"]["action_id"] for s in trace if (s.get("result") or {}).get("action_id")}
+    rows = con.execute("SELECT id, order_id, status FROM actions").fetchall()
+    waiting = {r["order_id"] for r in rows if r["status"] == "pending"}
+    gone = sorted({r["order_id"] for r in rows if r["id"] in ids and r["status"] == "replaced"} - waiting)
+    return (f"\n\nOnly one refund can wait at a time, so {' and '.join(gone)} is not prepared any more. "
+            "Ask for it again after this one [APP §1].") if gone else ""
+
+
 def _safe_answer(con, message, trace) -> str:
     """Used when the model does not get to a checked answer: only facts from code, and a ticket."""
     if any((s.get("result") or {}).get("action_id") for s in trace) and _waiting(con):
@@ -201,6 +211,8 @@ PLAIN_ORDER = re.compile(r"\s*(please )?(refund|cancel) (the )?(order )?OL-\d{4}
                          r"([,.;]? (because )?(it is|it's|it arrived|the item is) (a return|defective|broken|faulty|damaged))?"
                          r"(, the customer sends it back)?[\s.!]*", re.I)
 ABOUT_REFUND = re.compile(r"refund|return|cancel|money|back|defect|broken|faulty|damaged|fee|eligible|policy|window|late", re.I)
+# "It isn't broken", "nothing is defective", "it was never damaged": no defect. "It is not only damaged" is one.
+NO_DEFECT = re.compile(r"(\b(not|no|never|nothing|without)|n't)( (?!only\b)\w+)? (defect|broken|faulty|damage)\w*|\bundamaged\b")
 WEAK_SCORE = 4      # below this, a search hit shares only a common word with the question
 
 
@@ -228,7 +240,7 @@ def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
         return f"{intro}I don't know the answer to this question about {orders[0]}. Ticket {ticket['ticket']} is with the Support team.{_waiting(con)}"
     if orders:
         reason = ("cancel" if "cancel" in low else
-                  "defective" if re.search(r"(?<!not )(?<!no )(defect|broken|faulty|damaged)", low) else "return")
+                  "defective" if re.search(r"defect|broken|faulty|damaged", NO_DEFECT.sub("", low.replace("\u2019", "'"))) else "return")
         plain = PLAIN_ORDER.fullmatch(message)
         result = use("request_refund" if plain else "check_eligibility", {"order_id": orders[0], "reason": reason})
         if "error" in result:

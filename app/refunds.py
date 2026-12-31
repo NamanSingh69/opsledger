@@ -87,7 +87,14 @@ def _run(con, key: str, action: dict, backends: Backends) -> dict:
     order_id, amount = action["order_id"], action["amount_paise"]
     d = evaluate(con, order_id, action["reason"])
     if d.outcome != "eligible" or d.amount_paise != amount:
-        _finish(con, key, "refused", f"The rules no longer allow this refund. Nothing was changed. {d.explanation}")
+        told = ""
+        con.execute("BEGIN IMMEDIATE")      # ticket and result together
+        if d.outcome == "escalate":         # a person has to decide now, so a person has to hear of it
+            ticket = open_ticket(con, order_id, d.team, d.explanation)
+            record(con, key, "ticket", "ok", f"Ticket {ticket}, {d.team}")
+            told = f" Ticket {ticket} is with the {d.team} team."
+        _finish(con, key, "refused", f"The rules no longer allow this refund. Nothing was changed. {d.explanation}{told}")
+        con.execute("COMMIT")
         return get(con, key)
 
     before = con.execute("SELECT state FROM shipments WHERE order_id=?", (order_id,)).fetchone()[0]

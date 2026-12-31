@@ -50,10 +50,14 @@ def evaluate(con: sqlite3.Connection, order_id: str, reason: str) -> Decision | 
     if o["fraud_flag"]:
         return Decision("escalate", "The request is under review.", ["FRD §3"], team="Fraud")
     since = (TODAY - timedelta(days=90)).isoformat()
-    recent = con.execute("""SELECT COUNT(*) FROM refunds r JOIN orders x ON x.id = r.order_id
-        WHERE x.account_id = ? AND r.created_on >= ?""", (o["account_id"], since)).fetchone()[0]
-    if recent >= 3:
-        return Decision("escalate", f"The account had {recent} refunds in the last 90 days.", ["FRD §2"], team="Fraud")
+    # One statement, so that a refund which ends right now is counted once. A refund that is still running counts as well.
+    paid, running = con.execute("""SELECT
+        (SELECT COUNT(*) FROM refunds r JOIN orders x ON x.id = r.order_id WHERE x.account_id = ?1 AND r.created_on >= ?2),
+        (SELECT COUNT(*) FROM actions a JOIN orders x ON x.id = a.order_id
+            WHERE x.account_id = ?1 AND a.status = 'executing' AND a.order_id != ?3)""", (o["account_id"], since, order_id)).fetchone()
+    if paid + running >= 3:
+        return Decision("escalate", f"The account had {paid + running} refunds in the last 90 days{', one is still running' if running else ''}.",
+                        ["FRD §2"], team="Fraud")
 
     item, shipping = o["item_paise"], o["shipping_paise"]
 

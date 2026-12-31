@@ -99,14 +99,14 @@ def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
 # ---- 2. The text against the decision in code
 
 SAYS_NO = re.compile(r"\b(not (eligible|entitled)(?! (to|for) (a|the) full)|(refund|return) (is|was|has to be|must be) (denied|refused|declined|not possible)"
-                     r"|(?<!not )too late\b(?! (to|for) (the|a) )|window (has|is) (already )?(closed|over)|(is|are) not refunded(?=.*\bfinal sale\b|, not even)"
+                     r"|(?<!not )too late\b(?! (to|for) (the|a) )|(?<!not )(outside|past|beyond) (of )?(the|its|their|your) (\d+[- ]day )?(return |refund )?window|window (has|is) (already )?(closed|over)|(is|are) not refunded(?=.*\bfinal sale\b|, not even)"
                      r"|no longer be (returned|refunded|cancelled|canceled)|there is no refund for|(cannot|can't|can not) (be (returned|refunded|cancelled|canceled)|refund (it|this|that|you|the order)))\b", re.I)
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today, or they weigh two rules.
 YES_SURELY = re.compile(r"\b(you|we|they|he|she|customer) can (have|get|give|pay|offer)\b[^.]*\brefund\b|\b(I|we) (will|can|do) refund\b", re.I)
 OTHER_TOPIC = re.compile(r"\b(fees?|shipping|again|twice|second|once|unless|until|if|only|without|normal(ly)?|usually|but|although|however|notes?|above|after|before|within)\b", re.I)
 SHIPPING_NO = re.compile(r"\bshipping( fee| cost)?\b(?:[^.]|\.\d)*\bnot (be )?(refunded|included)\b", re.I)
-FEE_NO = re.compile(r"\b(no|without( a| any)?) restocking fee\b|\brestocking fee\b[^.]*\b(not|never) (apply|charged|due)\b", re.I)
+FEE_NO = re.compile(r"\b(no|without( a| any)?) (restocking )?fee\b|\brestocking fee\b[^.]*\b(not|never) (apply|charged|due)\b", re.I)
 FEE_YES = re.compile(r"\b(a|the|10%|15%) restocking fee\b[^.]*\b(applies|is charged|is due|is deducted)\b", re.I)
 IN_GENERAL = re.compile(r"\b(if|when|unless|normal(ly)?|usually|only (when|if)|enterprise|defective|before|within|more than)\b", re.I)
 # "you get INR 900.00", "a refund of INR 900.00", "INR 900.00 was refunded"
@@ -222,7 +222,7 @@ PAID = re.compile("|".join([
     r"\b(got|received) (the|their|his|her|your) (money|refund)\b",
     r"\bhas (her|his|their|your|the) (money|refund|INR)\b",
     r"\bwill( now)? be (credited|sent|paid|refunded|transferred)\b[^.]*\bautomatically\b",
-    r"\border\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
+    r"\b(order|OL-\d{4})\b[^.]{0,20}\b(has been|was|is)( now| already)? (cancelled|canceled)\b",
     r"\b(I|we)( have|'ve)? (cancelled|canceled|stopped) (the order|your order|OL-|(the|your) (shipment|parcel|delivery))"]), re.I)
 IS_PAID = re.compile(r'refund done|already refunded|"status": "refunded"')
 # Blocks "I have opened a ticket" and "the Fraud team has been notified". Lets "I can open a ticket" pass.
