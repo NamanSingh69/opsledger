@@ -115,6 +115,7 @@ def client_ip(request: Request) -> str:
 
 
 @app.get("/health")
+@app.get("/api/health")         # the page asks here, under the path that is passed on to this server
 def health():
     return {"ok": True}
 
@@ -129,29 +130,33 @@ def policies():
     return SECTIONS
 
 
+def overview(con: sqlite3.Connection) -> dict:
+    """Everything the tables of the page show."""
+    rows = lambda sql: [dict(r) for r in con.execute(sql)]
+    waiting = rows("""SELECT a.order_id, a.reason, a.amount_paise, a.idempotency_key, o.payment_method FROM actions a
+        JOIN orders o ON o.id = a.order_id WHERE a.status='pending' ORDER BY a.id""")
+    for action in waiting:          # what a person must see before the click: the sum, the reason, the rules
+        d = evaluate(con, action["order_id"], action["reason"])
+        action |= {"fee_paise": d.fee_paise, "shipping_paise": d.shipping_paise, "stops_shipment": d.cancel_shipment,
+                   "explanation": d.explanation, "rules": d.rules}
+    return {
+        "entries": con.execute("SELECT COUNT(*) FROM screen").fetchone()[0],
+        "orders": rows("""SELECT o.id, a.name AS customer, a.tier, o.item, o.item_paise, o.shipping_paise, o.status,
+            s.state AS shipment, o.customer_notes FROM orders o JOIN accounts a ON a.id = o.account_id
+            JOIN shipments s ON s.order_id = o.id ORDER BY o.id"""),
+        "refunds": rows("SELECT order_id, amount_paise, created_on FROM refunds ORDER BY id DESC"),
+        "actions": waiting,
+        "running": rows("SELECT order_id, idempotency_key FROM actions WHERE status='executing'"),
+        "tickets": rows("SELECT id, order_id, team, summary FROM tickets ORDER BY id DESC"),
+        "payments": con.execute("SELECT COUNT(*) FROM provider_payments WHERE state='paid'").fetchone()[0],
+    }
+
+
 @app.get("/api/state")
 def state(request: Request, response: Response):
     sid, con = session(request, response)
     with closing(con):
-        rows = lambda sql: [dict(r) for r in con.execute(sql)]
-        waiting = rows("""SELECT a.order_id, a.reason, a.amount_paise, a.idempotency_key, o.payment_method FROM actions a
-            JOIN orders o ON o.id = a.order_id WHERE a.status='pending' ORDER BY a.id""")
-        for action in waiting:          # what a person must see before the click: the sum, the reason, the rules
-            d = evaluate(con, action["order_id"], action["reason"])
-            action |= {"fee_paise": d.fee_paise, "shipping_paise": d.shipping_paise, "stops_shipment": d.cancel_shipment,
-                       "explanation": d.explanation, "rules": d.rules}
-        return {
-            "session": sid[:8],         # changes when the server has lost the old data
-            "entries": con.execute("SELECT COUNT(*) FROM screen").fetchone()[0],
-            "orders": rows("""SELECT o.id, a.name AS customer, a.tier, o.item, o.item_paise, o.shipping_paise, o.status,
-                s.state AS shipment, o.customer_notes FROM orders o JOIN accounts a ON a.id = o.account_id
-                JOIN shipments s ON s.order_id = o.id ORDER BY o.id"""),
-            "refunds": rows("SELECT order_id, amount_paise, created_on FROM refunds ORDER BY id DESC"),
-            "actions": waiting,
-            "running": rows("SELECT order_id, idempotency_key FROM actions WHERE status='executing'"),
-            "tickets": rows("SELECT id, order_id, team, summary FROM tickets ORDER BY id DESC"),
-            "payments": con.execute("SELECT COUNT(*) FROM provider_payments WHERE state='paid'").fetchone()[0],
-        }
+        return {"session": sid[:8]} | overview(con)         # the session changes when the server has lost the old data
 
 
 @app.get("/api/log")

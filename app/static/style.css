@@ -38,7 +38,8 @@ header p { flex:1; color:var(--soft); }
 .switch input:checked + .track::after { background:var(--red); transform:translateX(18px); }
 .switch input:focus-visible + .track { outline:3px solid #6f8cff; outline-offset:2px; }
 .switch b { min-width:24px; }
-#chaosNote { padding:6px 24px; background:var(--red-soft); color:var(--red); }
+#chaosNote, #waking { padding:6px 24px; background:var(--red-soft); color:var(--red); }
+#waking { background:var(--amber-soft); color:var(--amber); }
 #tabs { display:none; }
 
 main { flex:1; min-height:0; width:100%; max-width:1680px; margin:0 auto; display:grid; grid-template-columns:minmax(0,21fr) minmax(0,20fr) minmax(0,25fr); }
@@ -194,7 +195,7 @@ dialog .row button { flex:1 1 auto; white-space:nowrap; }
   h1 { font-size:20px; flex:1; }
   header { padding:4px 16px; gap:14px; }
   #today, .wide { display:none; }
-  #chaosNote { padding:6px 16px; font-size:var(--small); }
+  #chaosNote, #waking { padding:6px 16px; font-size:var(--small); }
   #tabs { display:flex; border-bottom:1px solid var(--line); }
   #tabs button { flex:1; padding:8px 2px; border:0; border-bottom:3px solid transparent; }
   #tabs button[aria-current] { border-color:var(--blue); font-weight:500; }

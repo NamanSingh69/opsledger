@@ -4,7 +4,7 @@ A support agent for orders and refunds. It answers policy questions with sources
 
 **The main idea: the language model talks, the code decides.** Dates, tiers, fees, limits, approvals and retries are plain Python. The model can ask for a refund, but it cannot choose the amount, skip the click or change a rule.
 
-Live app: https://opsledger-1dv9.onrender.com (free host: the first visit after a pause takes about a minute). All data is fictional and the business date is fixed to 30 December 2026.
+Live app: https://opsledger-1dv9.onrender.com (the page opens at once; after a quiet time the free server behind it needs up to a minute for the first answer, and the page says so). All data is fictional and the business date is fixed to 30 December 2026.
 
 ![The page after a failed refund in Chaos Mode: every try, the undo and the ticket](docs/page.png)
 
@@ -155,6 +155,8 @@ These are the best runs, so read them with this in mind:
 Every live run is kept in `evals/results`, also the ones with failures.
 
 **After the submission** (31 December, 12:00 IST) one more review found seven smaller faults, and commit `1dbc8d7` fixes them. None of them paid twice or paid a wrong amount. A refund that was still running was not counted for the fraud limit. After two refund requests in one message, the answer could call both prepared. The others were three wrong sentence forms in the answer check, "isn't broken" read as a defect without the model, two cases with a second browser tab, and the page width on small phones. The unit tests, the 15 recorded cases and the answer check below ran again with the same results; the 15 cases were not run live again.
+
+Later that day a visitor met the sleeping free server instead of the app. Since then the page is a static site, which never sleeps, and passes `/api` on to the server (`render.yaml`). It shows the start data at once (`app/start_page.py`), waits until the server answers, and only then sends a message or a click. The server is still one process with one database file for each visitor, so nothing changed in how a refund is paid once.
 
 ### How often is the answer check wrong?
 

@@ -18,6 +18,7 @@
   <button id="reset" type="button">Start over</button>
 </header>
 <p id="chaosNote" hidden>Chaos Mode is on. OL-1013 gets two 503 errors, then works. For OL-1017 the payment provider never answers.</p>
+<p id="waking" role="status" hidden>The free server was asleep and is starting. That takes up to a minute. You can look around and already send a message, it goes out when the server is up.</p>
 <nav id="tabs" aria-label="Views">
   <button type="button" data-to="chat">Chat</button><button type="button" data-to="refund">Refund</button>
   <button type="button" data-to="orders">Orders</button><button type="button" data-to="tickets">Tickets <span id="ticketTab"></span></button>
@@ -54,7 +55,7 @@
     </div>
   </section>
   <div id="data">
-    <section id="ordersBox"><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders. The free server can need up to a minute to wake up.</p></div></section>
+    <section id="ordersBox"><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders.</p></div></section>
     <section id="refundsBox"><h2>All refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
     <section id="ticketsBox"><h2>Tickets <small id="ticketCount"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Tickets"><div id="tickets"></div></div></section>
   </div>

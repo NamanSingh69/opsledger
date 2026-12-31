@@ -35,10 +35,36 @@ function fold(summary, ...content) {
   return d;
 }
 
+/* ---- The page opens at once, the free server behind it sleeps after 15 quiet minutes. ---- */
+let reached = 0;        // when the server last answered
+let waking = null;      // one wait for all callers
+
+// Nothing is sent to a server that may be asleep, so a click or a message cannot get lost in its start.
+function awake() {
+  if (Date.now() - reached < 600e3) return Promise.resolve();
+  return waking ||= (async () => {
+    const note = setTimeout(() => $("waking").hidden = false, 1500), end = Date.now() + 300e3;
+    try {
+      while (Date.now() < end) {
+        const health = await fetch("/api/health", {cache: "no-store", signal: AbortSignal.timeout(30e3)}).then(r => r.json()).catch(() => ({}));
+        if (health.ok) return void (reached = Date.now());
+        await pause(2000);
+      }
+      throw new Error("The server did not start within five minutes. Please reload the page.");
+    } finally {
+      clearTimeout(note);
+      $("waking").hidden = true;
+      waking = null;
+    }
+  })();
+}
+
 async function api(path, body) {
+  await awake();
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})
-    .catch(() => { throw new Error("No connection to the server. Please try again."); });
+    .catch(() => { reached = 0; throw new Error("No connection to the server. Please try again."); });
   const data = await r.json().catch(() => ({}));
+  reached = r.ok || data.detail ? Date.now() : 0;
   // status: the app refused the request. Without it, nobody knows if the request arrived.
   if (!r.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "The server did not answer. Please try again."),
     {status: r.status < 500 || data.detail ? r.status : 0});
@@ -261,15 +287,20 @@ function fill(table, heads, rows) {
 
 async function refresh(current) {
   const s = await api("/api/state");
-  orders = s.orders;
   if (session && session !== s.session) {
     if (drawn) drawn = s.entries;       // on a page that shows nothing yet, the new conversation is still to be drawn
     tell("This demo was started again, in another tab or by the server. All data is back to the start, so messages above may not match the tables.", "bad");
   }
   session = s.session;
   sessionStorage.setItem("session", session);
-  $("loading").hidden = true;
   await loadRecords();
+  drawTables(s, current);
+  return s;
+}
+
+function drawTables(s, current) {
+  orders = s.orders;
+  $("loading").hidden = true;
   const small = (text, cls) => el("small", cls, text), words = t => t.replaceAll("_", " ");
   fill($("orders"), [["Order and customer", "id"], ["Item and price"], ["Status"]], orders.map(o => {
     const [tone, name] = STATUS[o.status];
@@ -284,7 +315,6 @@ async function refresh(current) {
   $("tickets").replaceChildren(...s.tickets.length ? s.tickets.map(drawTicket) : [el("p", "empty", "None yet. The agent opens one when a person is needed.")]);
   const row = $("orders").querySelector(".current");
   if (row) row.closest(".scroll").scrollTop = row.offsetTop - row.closest("table").tHead.offsetHeight;
-  return s;
 }
 
 function drawTicket(t) {
@@ -306,7 +336,7 @@ async function work(label, job) {
   $("log").scrollTop = $("log").scrollHeight;
   const clock = setInterval(() => {
     const t = Math.round((Date.now() - start) / 1000);
-    seconds.textContent = `, ${t} s${t >= 20 ? ". The model is busy, a backup or the rules will answer" : ""}`;
+    seconds.textContent = `, ${t} s${t >= 20 && !waking ? ". The model is busy, a backup or the rules will answer" : ""}`;
   }, 1000);
   try {
     await job();
@@ -325,8 +355,9 @@ async function work(label, job) {
 async function send(text) {
   text = text.trim();
   if (busy || !text) return;
-  draw({type: "user", text});
   $("text").value = "";
+  if (!started && !await work(`"${text}" goes out as soon as the server is up`, () => starting)) return void ($("text").value ||= text);
+  draw({type: "user", text});
   let state;
   const order = (text.match(/OL-\d{4}/i) || [""])[0].toUpperCase(), before = drawn;
   const ok = await work("Reading the policies and the order", async () => {
@@ -383,19 +414,34 @@ $("reset").onclick = async () => {
   try { await api("/api/reset", {}); sessionStorage.clear(); location.reload(); } catch (e) { tell(e.message, "bad"); }
 };
 
+$("chaos").checked = sessionStorage.getItem("chaos") === "1";
+showChaos();
+
+let started = false;    // the conversation on the server is known and on the page
+const starting = (async () => {
+  session = sessionStorage.getItem("session");
+  // Every new visitor starts with the same data, so the tables need not wait for the server.
+  fetch("/static/start.json").then(r => r.json()).then(async start => {
+    if (session) await pause(1500);         // this tab has its own data, which comes in a moment if the server is awake
+    if (started || orders.length) return;
+    policies = start.policies;
+    drawTables(start.state);
+  }).catch(() => {});
+  policies = await api("/api/policies");
+  const state = await refresh(), log = await api("/api/log");
+  log.slice(drawn).forEach(draw);
+  started = true;
+  return {state, log};
+})();
+
 (async () => {
-  $("chaos").checked = sessionStorage.getItem("chaos") === "1";
-  showChaos();
   try {
-    policies = await api("/api/policies");
-    session = sessionStorage.getItem("session");
-    let state = await refresh();
-    const log = await api("/api/log");
-    log.slice(drawn).forEach(draw);
+    let {state, log} = await starting;
+    if (busy) return;       // a message was waiting for the server, it goes first
     // The page was closed or reloaded while the server was still working.
     if (log.at(-1)?.type === "user") await work("The server is still working on this message", () => catchUp(l => l.at(-1).type !== "user"));
     if (state.running.length) await work("Refund is running", () => settle(state.running[0].idempotency_key));
-    state = await refresh();
+    if (log.length) state = await refresh();
     if (state.actions.length) await decide(state.actions.at(-1));
   } catch (e) { $("loading").hidden = false; $("loading").textContent = e.message; }
 })();
