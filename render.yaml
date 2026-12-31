@@ -12,12 +12,12 @@ services:
       - type: rewrite
         source: /api/*
         destination: https://opsledger-server.onrender.com/api/*
-  # The server. The free plan stops it after 15 quiet minutes. Compiling in the build makes its start about four times faster.
+  # The server. The free plan stops it after 15 quiet minutes.
   - type: web
     name: opsledger-server
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt && python -m compileall -q --invalidation-mode unchecked-hash app $(python -c "import site; print(site.getsitepackages()[0])")
+    buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
