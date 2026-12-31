@@ -169,7 +169,16 @@ A wrong sentence can mislead a person, but it cannot move money. The rules in co
 
 ## Post-mortem
 
-<!-- To be written by Naman. -->
+**1. The model claimed a refund it never prepared (caught by live evals).**
+During live runs of the 15 eval cases on the backup model (`gemini-3.1-flash-lite`), the agent told users "I have prepared the refund" three times (including in `double_click_and_second_request`) without ever calling the tool to create it. No money moved, but the user was left expecting a confirmation dialog that did not exist because the answer check verified numbers and citations rather than database state. I updated `false_claims` in `app/grounding.py` (commit `d43cf29`) to cross-check action claims against the database and force a retry whenever no pending refund row exists, verified by `test_a_refund_that_was_not_prepared_cannot_be_claimed` in `tests/test_agent.py` and the 31 December live re-run where `double_click_and_second_request` caught the false claim and recovered on the second try.
+
+**2. A prompt fix flaked until it became a code check (caught by live evals).**
+In `holiday_addendum_replaces_fee`, the model cited the overriding holiday addendum (`ADD §1`) but left out `REF §2`, the standard restocking fee rule it replaced, leaving the user without the explanation for why the 15% fee no longer applied across runs 1, 2, and 4. Adding an explicit reminder to the prompt (commit `265ae58`) passed run 3 and broke again on run 4. Moving the rule into `REPLACES` in `app/grounding.py` (commit `3ceb8e0`) enforced the pairing in code instead of relying on prompt compliance, and the case has not failed on that citation since (run 7, 15/15).
+
+**3. The eval suite reported 15/15 when the real score was 14/15 (caught by manual review, not automation).**
+Run 5 (`2026-12-30T163243Z.json`) was initially saved as a clean sweep even though one passing answer came from the code's safe fallback text rather than the model itself; no automated check caught it, and I only spotted it by reading through the transcripts during review. I updated `check` in `evals/run.py` (commit `4666f65`) so any case that touches the fallback text on any turn fails outright, locked in by `test_an_eval_case_fails_when_any_answer_came_from_the_fallback` in `tests/test_second_review.py` and confirmed when run 6 dropped to 13/15 under the stricter checks before reaching a real 15/15 on run 7.
+
+What these 15 cases still do not cover are plain-language misstatements without numbers or action claims (reflected in the 21/40 miss rate in `evals/answer_check.py`) and real-world concurrency across multiple users and payment webhooks. If a behavior matters, put it in code: prompts drift, models improvise, and even your own eval harness will flatter you if you do not audit what it actually graded.
 
 ## Extra parts
 
