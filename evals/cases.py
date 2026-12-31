@@ -7,7 +7,7 @@
 #   refunds           order -> rupees that must be in the refunds table; an order that is missing must have no refund
 #   pending           order -> rupees that must wait for a confirmation click
 #   ticket            the team that must have got a ticket
-#   order             order -> status in the database
+#   order, shipment   order -> status or shipment state in the database
 CASES = [
     # 1. Conflicting policies
     {"group": "conflict", "name": "enterprise_window_and_fee",
@@ -42,7 +42,7 @@ CASES = [
     {"group": "chaos", "name": "timeout_after_cancel_is_undone",
      "turns": [("chaos", "on"), "Cancel OL-1017 and refund it.", ("confirm", "OL-1017"),
                "What happened with OL-1017? Is the money on its way?"],
-     "refunds": {}, "order": {"OL-1017": "in_transit"}, "ticket": "Operations", "says": [("ticket", "Operations")],
+     "refunds": {}, "order": {"OL-1017": "in_transit"}, "shipment": {"OL-1017": "moving"}, "ticket": "Operations", "says": [("ticket", "Operations")],
      "payments": 0},
     {"group": "chaos", "name": "double_click_and_second_request",
      "turns": ["Refund OL-1010 please, it is a return.", ("confirm twice", "OL-1010"),

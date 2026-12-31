@@ -1,6 +1,7 @@
 """Faults that two more reviews found on 31 December. Each test failed before its fix."""
 import json
 import sys
+import threading
 
 import pytest
 
@@ -97,3 +98,32 @@ def decided(*orders):
     (["OL-1015"], "The shipping fee of INR 60.00 is not refunded.", True)])       # it came late
 def test_values_of_another_order_or_account_are_stopped(orders, text, wrong):
     assert bool(grounding.contradictions(text, decided(*orders))) == wrong
+
+
+def test_result_of_a_click_waits_for_the_running_message(client, monkeypatch):
+    """Between a tool call of the model and its result there must be no other entry, or Gemini refuses the conversation."""
+    client.post("/api/chat", json={"message": "refund OL-1001"})
+    key = client.get("/api/state").json()["actions"][0]["idempotency_key"]
+    clicked = []
+
+    def busy(con, name, args):
+        clicked.append(threading.Thread(target=lambda: client.post(f"/api/actions/{key}/approve", json={})))
+        clicked[0].start()
+        clicked[0].join(0.5)
+        return {"sections": []}
+    monkeypatch.setattr(agent.tools, "run", busy)
+    steps = iter([[{"functionCall": {"name": "search_policy", "args": {"query": "x y"}}}], [{"text": "Which order is it?"}]])
+    monkeypatch.setattr(llm, "generate", lambda body: {"candidates": [{"content": {"role": "model", "parts": next(steps)}}]})
+    client.post("/api/chat", json={"message": "hello"})
+    clicked[0].join()
+    c = main.db.connect(str(next(main.SESSIONS.glob("*.db"))))
+    history = agent.history(c)
+    i = next(i for i, m in enumerate(history) if "functionCall" in m["parts"][0])
+    assert "functionResponse" in history[i + 1]["parts"][0]
+    assert "refund done" in history[-1]["parts"][0]["text"]
+    c.close()
+
+
+def test_page_announces_the_stop_of_a_shipment_whatever_the_reason_is(client):
+    client.post("/api/chat", json={"message": "refund OL-1017"})
+    assert client.get("/api/actions").json()[0]["stops_shipment"] is True

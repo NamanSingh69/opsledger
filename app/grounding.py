@@ -96,7 +96,8 @@ def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
 # ---- 2. The text against the decision in code
 
 SAYS_NO = re.compile(r"\b(not (eligible|entitled)(?! (to|for) (a|the) full)|(refund|return) (is|was|has to be|must be) (denied|refused|declined|not possible)"
-                     r"|(?<!not )too late\b(?! (to|for) (the|a) )|window (has|is) (already )?(closed|over)|(is|are) not refunded(?=.*\bfinal sale\b|, not even)|(cannot|can't|can not) (be (returned|refunded|cancelled|canceled)|refund (it|this|that|you|the order)))\b", re.I)
+                     r"|(?<!not )too late\b(?! (to|for) (the|a) )|window (has|is) (already )?(closed|over)|(is|are) not refunded(?=.*\bfinal sale\b|, not even)"
+                     r"|no longer be (returned|refunded|cancelled|canceled)|there is no refund for|(cannot|can't|can not) (be (returned|refunded|cancelled|canceled)|refund (it|this|that|you|the order)))\b", re.I)
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today, or they weigh two rules.
 OTHER_TOPIC = re.compile(r"\b(fees?|shipping|again|twice|second|once|unless|until|if|only|without|normal(ly)?|usually|but|although|however|notes?|above|after|before|within)\b", re.I)
@@ -187,7 +188,7 @@ def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[
     if any((s["args"] or {}).get("team") == "Support" for s in escalated) and "§" not in text and not dont_know:
         found.append("the question went to Support without an answer from the documents, so say \"I don't know\" and give the ticket number")
     used = {s["step"] for s in trace} & set(tools.TOOLS)
-    if not used and message.strip().endswith("?") and not re.search(r"§|\?|\bOL-\d|\bINR\b|\b(give|tell|send) me\b", text, re.I) and not dont_know:
+    if not used and message.strip().endswith("?") and not re.search(r"§|\?|\bOL-\d|\bINR\b|\b(give|tell|send|ask) me\b|\bI (am|can help)\b", text, re.I) and not dont_know:
         found.append("you answered a question without looking it up, call search_policy first")
     if used == {"search_policy"} and "§" not in text and not dont_know and "?" not in text:
         found.append("you searched the documents but name no section. Cite it, or say \"I don't know\" and escalate")
@@ -300,27 +301,29 @@ def needs_source(sentence: str) -> bool:
     no offer such as "Give me the order ID and I'll check the refund"."""
     if not numbers(sentence) and re.search(r"\b(give|tell|send) me\b|\bI(.ll| will| can| could not| cannot)\b", sentence, re.I):
         return False
-    return bool(RULE.search(sentence)) and not CITATION.search(sentence) and not re.search(r"\?|:\**$|(don.t|do not) know|order ID|\b(press|click)\b", sentence.strip())
+    return bool(RULE.search(sentence)) and not CITATION.search(sentence) and not re.search(r"\?|:\**$|(don.t|do not) know|order ID", sentence.strip())
+
+
+def _about_order(sentence: str) -> bool:
+    """A sentence without a number that is about the order in question, not about items or accounts in general."""
+    return bool(re.search(r"\border\b|OL-|\bshipping fees? (is|are)\b|\bthe fee is\b|\b(warranty|window) (is|has) (over|closed|ended|expired|passed)\b", sentence, re.I)
+                or not re.search(r"\b(items|orders|parcels|accounts)\b", sentence) and (SAYS_NO.search(sentence) or SAYS_YES.search(sentence)))
 
 
 def _source(sentence: str, trace: list[dict], evidence: str) -> str:
     """The sections behind a sentence: from the decision in code, from the app event, or the one section that was read and says the same."""
     said = numbers(sentence)
     decisions = {s["args"].get("order_id"): s["result"] for s in trace if "outcome" in (s.get("result") or {}) and s["result"].get("policy")}
-    named = set(re.findall(r"OL-\d{4}", sentence)) & set(decisions) or set(decisions)
-    if len(named) == 1:
-        result = decisions[named.pop()]
-        facts = [result] + [s["result"] for s in trace if s["step"] == "lookup_order"]
-        known = numbers(json.dumps([{k: v for k, v in f.items() if k not in ("policy", "untrusted_customer_text")} for f in facts]))
-        about_order = said or not re.search(r"\b(items|orders|parcels|accounts)\b", sentence) and (SAYS_NO.search(sentence) or SAYS_YES.search(sentence)) \
-            or re.search(r"\border\b|OL-|\bshipping fees? (is|are)\b", sentence, re.I) \
-            or result["outcome"] == "denied" and re.search(r"\b(over|closed|ended|expired|passed)\b", sentence, re.I)
-        if about_order and said <= known:
-            rules, low = [r for r in result["policy"] if r["id"] not in ("APP §1", "DAT §1")], sentence.lower()
-            total = re.search(r"\b(eligible|total|refund (is|of|amount|would))\b", low)
-            topic = "" if total else "restocking" if "restocking" in low else "shipping fee" if "shipping" in low else ""
-            fitting = [r["id"] for r in rules if topic and topic in r["text"].lower()]
-            return ", ".join(fitting or [r["id"] for r in rules if "shipping" in low or r["id"] not in ("REF §3", "SHP §2")])
+    known = {o: numbers(json.dumps(_facts(o, trace))) for o in decisions}
+    named = set(re.findall(r"OL-\d{4}", sentence)) & set(decisions) or {o for o in decisions if said <= known[o]}
+    about_order = said or _about_order(sentence)
+    if named and about_order and (len(named) == 1 or said and "OL-" in sentence) and said <= set().union(*(known[o] for o in named)):
+        rules = {r["id"]: r["text"].lower() for o in sorted(named) for r in decisions[o]["policy"] if r["id"] not in ("APP §1", "DAT §1")}
+        low = sentence.lower()
+        total = re.search(r"\b(eligible|total|refunds? (is|of|amount|would))\b", low)
+        topic = "" if total else "restocking" if "restocking" in low else "shipping fee" if "shipping" in low else ""
+        fitting = [r for r, text in rules.items() if topic and topic in text]
+        return ", ".join(fitting or [r for r in rules if "shipping" in low or r not in ("REF §3", "SHP §2")])
     for event in reversed(re.findall(r"^\[app event\] Order .*", evidence, re.M)):
         if said and said <= numbers(event) and re.search(r"refund|paid|amount", sentence, re.I):
             return CITATION.findall(event)[-1]

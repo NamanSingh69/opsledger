@@ -85,7 +85,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         # The money may or may not have gone out. Ask the provider, and close the key so it cannot pay later.
         try:
             paid = _retry(lambda: backends.void(key, order_id, amount), con, key, "ask the provider") == "paid"
-            record(con, key, "answer of the provider", "info", "the money was sent" if paid else "no payment, key closed")
+            record(con, key, "answer of the provider", "info", "the money was sent" if paid else "no payment, and the closed key can never pay later")
         except Exception:
             return _unclear(con, key, order_id)
 
@@ -104,7 +104,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         except Exception:
             return _unclear(con, key, order_id, f"No money was sent. The shipment {'is' if stopped else 'may be'} still stopped.")
     steps = _steps(con, key)
-    ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed. {steps}")
+    ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed, no money was sent. {steps}")
     record(con, key, "ticket", "ok", f"Ticket {ticket}, Operations")
     shipment = " The shipment was stopped and is moving again." if stopped else " The shipment is in its old state." if touched else ""
     _finish(con, key, "undone", f"No money was sent.{shipment} "
@@ -114,7 +114,7 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
 
 def _wait(con, key) -> dict:
     """The second click of a double click waits for the first one, so both get the same result."""
-    for _ in range(100):
+    for _ in range(300):
         if get(con, key)["status"] != "executing":
             break
         time.sleep(0.1)

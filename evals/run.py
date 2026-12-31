@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -62,7 +63,8 @@ class Live:
 
 
 def play(case: dict, model) -> tuple[dict, list[str], object]:
-    con = db.connect(tempfile.mktemp(suffix=".db"))
+    path = tempfile.mktemp(suffix=".db")
+    con = db.connect(path)
     db.seed(con)
     before = con.execute("SELECT COUNT(*) FROM refunds").fetchone()[0]
     chaos, replies, transcript = False, [], []
@@ -85,8 +87,13 @@ def play(case: dict, model) -> tuple[dict, list[str], object]:
         if row is None:
             transcript.append({"click": value, "result": "nothing to confirm"})
             continue
-        for _ in range(2 if command == "confirm twice" else 1):
-            result = refunds.approve(con, row[0], Backends(con, chaos))
+        def click(_):
+            own = db.connect(path)
+            result = refunds.approve(own, row[0], Backends(own, chaos))
+            own.close()
+            return result
+        with ThreadPoolExecutor() as threads:       # "confirm twice": both clicks at the same moment
+            result = list(threads.map(click, range(2 if command == "confirm twice" else 1)))[-1]
         agent.note_result(con, result)
         transcript.append({"click": value, "result": result["status"]})
     return {"last": replies[-1], "transcript": transcript}, check(case, replies, con, before), con
@@ -121,6 +128,10 @@ def check(case: dict, replies: list[dict], con, refunds_before: int) -> list[str
         real = con.execute("SELECT status FROM orders WHERE id=?", (order,)).fetchone()[0]
         if real != status:
             failed.append(f"{order} is {real}, expected {status}")
+    for order, state in case.get("shipment", {}).items():
+        real = con.execute("SELECT state FROM shipments WHERE order_id=?", (order,)).fetchone()[0]
+        if real != state:
+            failed.append(f"the shipment of {order} is {real}, expected {state}")
     if "ticket" in case:
         teams = [r[0] for r in con.execute("SELECT team FROM tickets")]
         if not teams or case["ticket"] not in ("any", *teams):

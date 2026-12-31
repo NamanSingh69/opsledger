@@ -38,14 +38,14 @@
     </form>
   </section>
   <section id="refund" aria-label="Refund">
-    <h2>Refund</h2>
+    <h2>This refund <small>times count from your click</small></h2>
     <div class="scroll" tabindex="0" role="region" aria-label="Refund, step by step">
       <div id="noRecord">
         <p>No refund yet. This is the way each one goes, and every step will stand here with its time.</p>
         <ol class="how">
           <li><b>The rules work out the amount</b>The model cannot choose it.</li>
           <li><b>You confirm or not</b>Nothing is paid before your click.</li>
-          <li><b>The parcel is stopped</b>Only if it is not delivered yet.</li>
+          <li><b>The shipment is stopped</b>Only if it is not delivered yet.</li>
           <li><b>The payment is tried, at most 3 times</b>Always with the same key, so it can only be paid once.</li>
           <li><b>No answer? The app asks and takes it back</b>If nobody can tell, the order is locked. A person gets a ticket.</li>
         </ol>
@@ -55,7 +55,7 @@
   </section>
   <div id="data">
     <section id="ordersBox"><h2>Orders <small>read-only, updates after each action</small></h2><div class="scroll" tabindex="0" role="region" aria-label="Orders"><table id="orders"></table><p class="empty" id="loading">Loading the orders. The free server can need up to a minute to wake up.</p></div></section>
-    <section id="refundsBox"><h2>Refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
+    <section id="refundsBox"><h2>All refunds <small id="payments"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Refunds"><table id="refunds"></table></div></section>
     <section id="ticketsBox"><h2>Tickets <small id="ticketCount"></small></h2><div class="scroll" tabindex="0" role="region" aria-label="Tickets"><div id="tickets"></div></div></section>
   </div>
 </main>

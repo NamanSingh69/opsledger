@@ -23,9 +23,9 @@ const VERDICT = {pending: ["wait", "clock", "Waiting for your click"], executing
 // Step in the audit rows -> icon, headline when it worked, headline when it failed. "back" steps undo something.
 const STEP = {
   "prepared": ["rules", "Prepared"], "confirmed": ["check", "Confirmed"],
-  "stop shipment": ["truck", "Parcel stopped", "Parcel not stopped"], "refund": ["money", "Paid", "Payment failed"],
+  "stop shipment": ["truck", "Shipment stopped", "Shipment not stopped"], "refund": ["money", "Paid", "Payment failed"],
   "ask the provider": ["ask", "Provider asked", "Provider does not answer", "back"], "answer of the provider": ["lock", "Answer of the provider", "", "back"],
-  "restore shipment": ["truck", "Parcel moving again", "Parcel still stopped", "back"], "writing the refund": ["rules", "", "Booking failed"],
+  "restore shipment": ["truck", "Shipment moving again", "Shipment still stopped", "back"], "writing the refund": ["rules", "", "Booking failed"],
   "server": ["cross", "", "Server stopped"], "ticket": ["ticket", "Ticket opened"],
 };
 
@@ -47,18 +47,21 @@ function drawTries(tries) {
 function drawTimeline(record) {
   const rows = record.audit.filter(r => r.step !== "finished"), list = el("ol", "timeline");
   const start = (rows.find(r => r.step === "confirmed") || rows[0])?.at;
+  let last = "";
   for (const [i, r] of rows.entries()) {
     if (rows[i + 1]?.step === r.step) continue;             // tries of one step are one point on the line
     const tries = rows.filter(x => x.step === r.step), [name, ok, failed, back] = STEP[r.step];
     const trying = r.outcome === "failed" && r.note.includes("next try");
     const detail = r.note.includes("try ") && (tries.length > 1 || r.outcome === "failed") ? drawTries(tries) : [el("small", "", r.note)];
+    const time = r.at > start ? `+${(r.at - start).toFixed(1)} s` : "";
     list.append(el("li", [trying ? "now" : r.outcome, r.step === "refund" && r.outcome === "ok" && "paid", back].filter(Boolean).join(" "), el("span", "dot", icon(r.outcome === "failed" && !trying ? "cross" : name)),
       el("div", "", el("b", "", trying ? "Trying again" : r.outcome === "failed" ? failed : ok), ...detail),
-      el("time", "", r.at > start ? `+${(r.at - start).toFixed(1)} s` : "")));
+      el("time", "", time === last ? "" : time)));
+    last = time;
   }
   // What comes next, as long as nothing has been decided.
   if (record.status === "pending") for (const [name, text, small] of [["check", "Your click", "nothing happens before it"],
-    ...(record.stops_shipment ? [["truck", "Stop the parcel", "it is not delivered yet"]] : []), ["money", "Pay once", "up to 3 tries with the same key"]])
+    ...(record.stops_shipment ? [["truck", "Stop the shipment", "it is not delivered yet"]] : []), ["money", "Pay once", "up to 3 tries with the same key"]])
     list.append(el("li", "next", el("span", "dot", icon(name)), el("div", "", el("b", "", text), el("small", "", small)), el("time")));
   return list;
 }

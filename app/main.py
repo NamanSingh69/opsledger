@@ -157,6 +157,12 @@ def log(request: Request, response: Response):
         return [json.loads(r[0]) for r in con.execute("SELECT entry FROM screen ORDER BY id")]
 
 
+def turn(sid: str) -> threading.Lock:
+    """Whoever writes into the conversation of a visitor holds this lock."""
+    with lock:
+        return chat_locks.setdefault(sid, threading.Lock())
+
+
 def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> int:
     return con.execute("INSERT OR IGNORE INTO screen(entry, action_key) VALUES(?,?)", (json.dumps(entry, ensure_ascii=False), key)).rowcount
 
@@ -172,9 +178,7 @@ def _tell(con: sqlite3.Connection, action: dict) -> None:
 def chat(body: Chat, request: Request, response: Response):
     allow(client_ip(request), MESSAGES_PER_MINUTE, "messages")
     sid, con = session(request, response)
-    with lock:
-        turn = chat_locks.setdefault(sid, threading.Lock())
-    with closing(con), turn:        # two messages of one visitor never run at the same time
+    with closing(con), turn(sid):        # two messages of one visitor never run at the same time
         if con.execute("SELECT COUNT(*) FROM messages").fetchone()[0] > MESSAGES_PER_SESSION * 5:
             raise HTTPException(429, "This conversation is long enough. Please press Start over.")
         show(con, {"type": "user", "text": body.message})
@@ -195,27 +199,28 @@ def actions(request: Request, response: Response):
     _, con = session(request, response)
     with closing(con):
         return [{"key": a["idempotency_key"], "order_id": a["order_id"], "amount_paise": a["amount_paise"], "status": a["status"], "result": a["result"],
-                 "stops_shipment": a["reason"] == "cancel", "audit": refunds.audit(con, a["idempotency_key"])}
+                 "stops_shipment": a["status"] == "pending" and evaluate(con, a["order_id"], a["reason"]).cancel_shipment, "audit": refunds.audit(con, a["idempotency_key"])}
                 for a in con.execute("SELECT * FROM actions ORDER BY id").fetchall()]
 
 
 @app.post("/api/actions/{key}/approve")
 def approve(key: str, body: Approve, request: Request, response: Response):
-    _, con = session(request, response)
+    sid, con = session(request, response)
     with closing(con):
         before = refunds.get(con, key)
         result = refunds.approve(con, key, Backends(con, body.chaos))
         if result is None:
             raise HTTPException(404, GONE)
         done = {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
-        if before["status"] == "pending" and result["status"] != "executing":
-            _tell(con, result)
+        if before["status"] == "pending" and result["status"] not in ("executing", "replaced"):
+            with turn(sid):         # not between a tool call of the model and its result
+                _tell(con, result)
         return done
 
 
 @app.post("/api/actions/{key}/reject")
 def reject(key: str, request: Request, response: Response):
-    _, con = session(request, response)
+    sid, con = session(request, response)
     with closing(con):
         before = refunds.get(con, key)
         result = refunds.reject(con, key)
@@ -223,8 +228,9 @@ def reject(key: str, request: Request, response: Response):
             raise HTTPException(404, GONE)
         done = {k: result[k] for k in ("order_id", "status", "result", "amount_paise")}
         if before["status"] == "pending" and result["status"] == "rejected":
-            agent.note(con, f"Order {result['order_id']}: the user did not confirm. {result['result']}")
-            show(con, {"type": "result", "done": done, "key": key}, key)
+            with turn(sid):
+                agent.note(con, f"Order {result['order_id']}: the user did not confirm. {result['result']}")
+                show(con, {"type": "result", "done": done, "key": key}, key)
         return done
 
 
