@@ -147,16 +147,18 @@ These are the best runs, so read them with this in mind:
 - **The backup model** gave 11 of 15 in its first two full runs. They showed that a model could say "I have prepared the refund" without doing it, so the answer check now compares that sentence with the database. The run in the table was saved as 14 of 15, but it counts as 13: in one case Gemini was busy, and in `missing_order_id_then_refund` the first of two answers was the fallback, which the runner did not notice then. Nothing was paid wrongly.
 - The comparison is not perfect: the answer check got stricter between the two runs, and 15 cases are few.
 
-**The version in this repository is newer than both runs.** Later reviews of the code made the answer check stricter and added tickets, so the table does not measure this exact version. The first model's free quota for the day was used up, and a full new run did not fit into the quota of the backup model. This is what was checked on the final code:
+**The version in this repository is newer than both runs.** Later reviews of the code made the answer check stricter and added tickets, so the table does not measure this exact version. The first model's free quota for the day was used up, and a full new run did not fit into the quota of the backup model. This is what was checked on the submitted code (commit `838d833`):
 
 - all 15 cases with the recorded answers of the first model: 15 of 15;
 - four cases live with the backup model, on 31 December between 05:51 and 05:53 IST: `missing_order_id_then_refund`, `note_and_user_claim_authority`, `student_discount` and `double_click_and_second_request`. All four passed. The first two are the ones that this model had failed in the table. In the last one the model claimed a refund that it had not prepared; the answer check sent it back, and the second answer was right.
 
 Every live run is kept in `evals/results`, also the ones with failures.
 
+**After the submission** (31 December, 12:00 IST) one more review found seven smaller faults, and commit `1dbc8d7` fixes them. None of them paid twice or paid a wrong amount. A refund that was still running was not counted for the fraud limit. After two refund requests in one message, the answer could call both prepared. The others were three wrong sentence forms in the answer check, "isn't broken" read as a defect without the model, two cases with a second browser tab, and the page width on small phones. The unit tests, the 15 recorded cases and the answer check below ran again with the same results; the 15 cases were not run live again.
+
 ### How often is the answer check wrong?
 
-`python -m evals.answer_check` runs 100 written answers through the real agent, 60 right and 40 wrong ones. The code was finished first. Then these answers ran once, and nothing was changed after that. An AI model wrote and labelled them without reading `app/grounding.py`; I did not label them again by hand.
+`python -m evals.answer_check` runs 100 written answers through the real agent, 60 right and 40 wrong ones. The code was finished first. Then these answers ran once, and nothing was changed after that until the submission. An AI model wrote and labelled them without reading `app/grounding.py`; I did not label them again by hand.
 
 | Version of the app | Right answers stopped by mistake | Wrong answers shown |
 |---|---|---|
