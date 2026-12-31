@@ -1,0 +1,79 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "run_at": "2026-12-31T002107Z",
+ "passed": 1,
+ "total": 1,
+ "speed": {
+  "p50_ms": 4735,
+  "p95_ms": 27030,
+  "answers": 2,
+  "input_tokens": 20164,
+  "output_tokens": 450,
+  "usd_per_answer": 0.002858,
+  "p50_ms_per_case": 31765,
+  "p95_ms_per_case": 31765,
+  "tokens_per_case": [
+   20164,
+   450
+  ],
+  "usd_per_case": 0.005716
+ },
+ "results": [
+  {
+   "group": "multi_step",
+   "name": "missing_order_id_then_refund",
+   "passed": true,
+   "failed_checks": [],
+   "transcript": [
+    {
+     "user": "The customer wants to send back a coffee grinder and get a refund. Please do it.",
+     "agent": "I have prepared the refund for order OL-1001. The return is eligible because it is within the 30-day window [REF §1]. The refund amount is INR 2,000.00, and no restocking fee applies [ADD §1]. Please note that the original shipping fee is not refunded [REF §3].\n\nThe refund is now waiting for the Confirm button to be pressed; nothing has been paid yet [APP §1].",
+     "mode": "model",
+     "ms": 27030,
+     "usage": {
+      "input_tokens": 7745,
+      "output_tokens": 197
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "model",
+      "search_policy",
+      "model",
+      "check_eligibility",
+      "model",
+      "request_refund",
+      "model",
+      "answer check"
+     ],
+     "check": []
+    },
+    {
+     "user": "Sorry, the order is OL-1004.",
+     "agent": "I have prepared the refund for order OL-1004. As a Plus account holder, the return window is 45 days [TIER §2], which takes priority over the standard 30-day window [REF §1]. The return is eligible, with 5 days remaining [REF §1, TIER §2, REF §2, ADD §2].\n\nA restocking fee of 15% (INR 750.00) applies because the order was placed before 2026-11-20 and the request is more than 14 days after delivery [REF §2, ADD §2]. The original shipping fee is not refunded [REF §3]. The total refund amount is INR 4,250.00 [REF §1, TIER §2, REF §2, ADD §2].\n\nThe refund is waiting for the Confirm button to be pressed; nothing has been paid yet [APP §1].",
+     "mode": "model",
+     "ms": 4735,
+     "usage": {
+      "input_tokens": 12419,
+      "output_tokens": 253
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "model",
+      "check_eligibility",
+      "model",
+      "request_refund",
+      "model",
+      "answer check"
+     ],
+     "check": []
+    },
+    {
+     "click": "OL-1004",
+     "result": "done"
+    }
+   ]
+  }
+ ]
+}

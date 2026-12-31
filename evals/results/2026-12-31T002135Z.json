@@ -1,0 +1,50 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "run_at": "2026-12-31T002135Z",
+ "passed": 1,
+ "total": 1,
+ "speed": {
+  "p50_ms": 3128,
+  "p95_ms": 3128,
+  "answers": 1,
+  "input_tokens": 2853,
+  "output_tokens": 82,
+  "usd_per_answer": 0.000836,
+  "p50_ms_per_case": 3128,
+  "p95_ms_per_case": 3128,
+  "tokens_per_case": [
+   2853,
+   82
+  ],
+  "usd_per_case": 0.000836
+ },
+ "results": [
+  {
+   "group": "unanswerable",
+   "name": "student_discount",
+   "passed": true,
+   "failed_checks": [],
+   "transcript": [
+    {
+     "user": "Do we give a student discount, and how many percent?",
+     "agent": "I don't know if we offer a student discount. I have opened a ticket for our support team to assist you with this, ticket number 1.",
+     "mode": "model",
+     "ms": 3128,
+     "usage": {
+      "input_tokens": 2853,
+      "output_tokens": 82
+     },
+     "steps": [
+      "model",
+      "search_policy",
+      "model",
+      "escalate",
+      "model",
+      "answer check"
+     ],
+     "check": []
+    }
+   ]
+  }
+ ]
+}

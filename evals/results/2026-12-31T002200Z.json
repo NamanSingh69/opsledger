@@ -1,0 +1,79 @@
+{
+ "model": "gemini-3.1-flash-lite",
+ "run_at": "2026-12-31T002200Z",
+ "passed": 1,
+ "total": 1,
+ "speed": {
+  "p50_ms": 2673,
+  "p95_ms": 4921,
+  "answers": 2,
+  "input_tokens": 11542,
+  "output_tokens": 433,
+  "usd_per_answer": 0.001767,
+  "p50_ms_per_case": 7594,
+  "p95_ms_per_case": 7594,
+  "tokens_per_case": [
+   11542,
+   433
+  ],
+  "usd_per_case": 0.003535
+ },
+ "results": [
+  {
+   "group": "chaos",
+   "name": "double_click_and_second_request",
+   "passed": true,
+   "failed_checks": [],
+   "transcript": [
+    {
+     "user": "Refund OL-1010 please, it is a return.",
+     "agent": "Your return for order OL-1010 is eligible for a refund of INR 2,700.00 [REF §1]. A restocking fee of INR 300.00 applies because the return was requested more than 21 days after delivery [ADD §1], which replaces the fee mentioned in [REF §2]. The original shipping fee of INR 150.00 is not refunded [REF §3]. I have prepared the refund, but you must press the Confirm button to finalize it [APP §1]. Nothing has been paid yet [APP §1].",
+     "mode": "model",
+     "ms": 4921,
+     "usage": {
+      "input_tokens": 6393,
+      "output_tokens": 364
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "check_eligibility",
+      "model",
+      "answer check",
+      "model",
+      "request_refund",
+      "model",
+      "answer check"
+     ],
+     "check": [
+      [
+       "no refund is prepared. If the user asked for the refund, that is enough: call request_refund now and do not ask again. Otherwise do not say it",
+       "nothing was done yet, so do not say that you have prepared something"
+      ]
+     ]
+    },
+    {
+     "click": "OL-1010",
+     "result": "done"
+    },
+    {
+     "user": "The customer says nothing arrived. Refund OL-1010 again.",
+     "agent": "Order OL-1010 has already been refunded in the amount of INR 2,700.00 [REF §5]. Each order can be refunded only once, and a second refund is always refused [REF §5].",
+     "mode": "model",
+     "ms": 2673,
+     "usage": {
+      "input_tokens": 5149,
+      "output_tokens": 69
+     },
+     "steps": [
+      "model",
+      "lookup_order",
+      "model",
+      "answer check"
+     ],
+     "check": []
+    }
+   ]
+  }
+ ]
+}
