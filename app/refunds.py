@@ -2,6 +2,7 @@
 import sqlite3
 import time
 import uuid
+from contextlib import suppress
 
 from app.backends import Backends, TemporaryError
 from app.db import TODAY
@@ -34,13 +35,18 @@ def propose(con: sqlite3.Connection, order_id: str, reason: str) -> dict | None:
         return None
     key = uuid.uuid4().hex
     # Only the newest request can wait for a click, so the screen never offers an old one.
-    for old in con.execute("SELECT idempotency_key FROM actions WHERE status='pending'").fetchall():
-        record(con, old[0], "finished", "replaced", "a newer request took its place")
-    con.execute("UPDATE actions SET status='replaced', result='Replaced by a newer request. Nothing was changed.' "
-                "WHERE status='pending'")
-    con.execute("INSERT INTO actions(order_id, reason, amount_paise, idempotency_key) VALUES(?,?,?,?)",
-                (order_id, reason, d.amount_paise, key))
-    record(con, key, "prepared", "ok", f"{rupees(d.amount_paise)} by {', '.join(d.rules)}")
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        for old in con.execute("UPDATE actions SET status='replaced', result='Replaced by a newer request. Nothing was changed.' "
+                               "WHERE status='pending' RETURNING idempotency_key").fetchall():
+            record(con, old[0], "finished", "replaced", "a newer request took its place")
+        con.execute("INSERT INTO actions(order_id, reason, amount_paise, idempotency_key) VALUES(?,?,?,?)",
+                    (order_id, reason, d.amount_paise, key))
+        record(con, key, "prepared", "ok", f"{rupees(d.amount_paise)} by {', '.join(d.rules)}")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
     return get(con, key)
 
 
@@ -64,6 +70,18 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
         return get(con, key)
     if not won:
         return _wait(con, key)
+    try:
+        return _run(con, key, action, backends)
+    except sqlite3.Error as error:      # the database failed in the middle: lock the order and tell Operations
+        if con.in_transaction:
+            con.execute("ROLLBACK")
+        with suppress(sqlite3.Error):
+            record(con, key, "database", "failed", f"failed ({error}), so check the payment and the shipment")
+        return _unclear(con, key, action["order_id"])
+
+
+def _run(con, key: str, action: dict, backends: Backends) -> dict:
+    """The steps of one confirmed refund."""
     record(con, key, "confirmed", "ok", "by a click on the page")
 
     order_id, amount = action["order_id"], action["amount_paise"]

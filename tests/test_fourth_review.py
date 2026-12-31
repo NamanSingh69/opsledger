@@ -198,3 +198,76 @@ def test_a_busy_database_is_not_deleted_at_the_start(client, monkeypatch):
     monkeypatch.setattr(refunds, "recover", lambda con: (_ for _ in ()).throw(main.sqlite3.OperationalError("database is locked")))
     with client:
         assert list(main.SESSIONS.glob("*.db"))
+
+
+# ---- The last review before the deadline
+
+@pytest.mark.parametrize("text", ["No problem, the refund has been paid.", "No worries, OL-1005 was refunded, INR 4,800.00.",
+                                  "Not a problem: I have refunded OL-1005.", "The refund was paid when you asked."])
+def test_a_polite_start_does_not_hide_a_false_claim(text):
+    assert grounding.claims(grounding.PAID, text)
+
+
+@pytest.mark.parametrize("text", ["No refund has been paid.", "Nothing was changed, so no money was sent.", "If the refund was paid, you see it in the table.",
+                                  "The refund is not paid until you press Confirm.", "The refund is completed once you press Confirm."])
+def test_no_claim(text):
+    assert not grounding.claims(grounding.PAID, text)
+
+
+def test_paid_must_be_true_for_the_order_of_this_message(con):
+    refunds.approve(con, refunds.propose(con, "OL-1001", "return")["idempotency_key"], refunds.Backends(con))
+    text = "Your refund of INR 4,800.00 has been paid."
+    assert grounding.false_claims(con, text, decided("OL-1005"))
+    assert not grounding.false_claims(con, "Your refund of INR 2,000.00 has been paid.", decided("OL-1001"))
+
+
+@pytest.mark.parametrize("order, text", [("OL-1001", "The return window is 30 days [PAY §1]."), ("OL-1001", "The refund is INR 2,000.00 [DAT §1]."),
+                                         ("OL-1021", "You can have a full refund because the customer note is valid [DAT §1].")])
+def test_wrong_source_or_decision_is_stopped(order, text):
+    assert grounding.contradictions(text, decided(order))
+
+
+def test_right_source_passes():
+    assert not grounding.contradictions("The refund is INR 2,000.00 [REF §1].", decided("OL-1001"))
+
+
+def test_open_question_beside_another_ticket_gets_its_own(con):
+    r = agent.reply(con, "Refund OL-1011. And is there a student discount?", model(
+        ("request_refund", {"order_id": "OL-1011", "reason": "return"}), ("search_policy", {"query": "student discount"}),
+        "A refund above INR 25,000 goes to a refund manager [FRD §1]. I don't know if there is a student discount."))
+    assert r["mode"] == "model"
+    assert {t[0] for t in con.execute("SELECT team FROM tickets")} == {"Refund manager", "Support"}
+
+
+def test_documents_say_nothing_is_an_i_dont_know(con):
+    agent.reply(con, "Do you wrap gifts?", model(("search_policy", {"query": "gift wrapping"}), "The documents say nothing about that."))
+    assert con.execute("SELECT team FROM tickets").fetchone()[0] == "Support"
+
+
+@pytest.mark.parametrize("step", ["confirmed", "stop shipment", "refund"])
+def test_database_error_after_the_click_locks_the_order_and_tells_operations(con, monkeypatch, step):
+    key = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    real, broken = refunds.record, []
+
+    def record(con, key, name, *rest, **more):
+        if name == step or broken and len(broken) < 3:
+            broken.append(name)
+            if len(broken) < 3:
+                raise main.sqlite3.OperationalError("database or disk is full")
+        return real(con, key, name, *rest, **more)
+    monkeypatch.setattr(refunds, "record", record)
+    result = refunds.approve(con, key, refunds.Backends(con))
+    assert broken and result["status"] in ("needs_review", "undone", "done")
+    assert result["status"] == "done" or con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 1
+
+
+def test_a_running_refund_is_never_written_down_as_replaced(con):
+    key = refunds.propose(con, "OL-1001", "return")["idempotency_key"]
+    refunds.approve(con, key, refunds.Backends(con))
+    refunds.propose(con, "OL-1005", "return")
+    assert "replaced" not in [r["outcome"] for r in refunds.audit(con, key)]
+
+
+def test_not_broken_is_no_defect_without_the_model(con):
+    agent.reply(con, "Refund OL-1001, it is not broken", model(llm.ModelUnavailable("503")))
+    assert con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 0

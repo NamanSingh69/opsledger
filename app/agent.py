@@ -156,7 +156,9 @@ def _missing_tickets(con, message, text, trace) -> str:
             result = tools.run(con, "escalate", args)
             trace.append({"step": "escalate", "args": args, "result": result, "ms": _ms(t)})
             added += f"\n\nTicket {result['ticket']} for {order} is with the {team} team, they decide."
-    if not told and re.search(r"\b(don.t|do not) know\b", text) and not re.search(r"order ID|which order", text, re.I):
+    # A ticket for the order answers no other question: "Refund OL-1011. And is there a student discount?"
+    asked = any((s["args"] or {}).get("team") == "Support" for s in trace if (s.get("result") or {}).get("ticket"))
+    if not asked and (not told or len(grounding.SENTENCES.split(message.strip())) > 1) and grounding.DONT_KNOW.search(text) and not re.search(r"order ID|which order", text, re.I):
         t = time.perf_counter()
         args = {"team": "Support", "summary": "Question without an answer: " + message[:200]}
         result = tools.run(con, "escalate", args)
@@ -226,7 +228,7 @@ def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
         return f"{intro}I don't know the answer to this question about {orders[0]}. Ticket {ticket['ticket']} is with the Support team.{_waiting(con)}"
     if orders:
         reason = ("cancel" if "cancel" in low else
-                  "defective" if re.search(r"defect|broken|faulty|damaged", low) else "return")
+                  "defective" if re.search(r"(?<!not )(?<!no )(defect|broken|faulty|damaged)", low) else "return")
         plain = PLAIN_ORDER.fullmatch(message)
         result = use("request_refund" if plain else "check_eligibility", {"order_id": orders[0], "reason": reason})
         if "error" in result:

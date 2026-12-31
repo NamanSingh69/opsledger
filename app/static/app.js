@@ -364,6 +364,12 @@ for (const [label, about, message, chaos] of CASES) {
   $("cards").append(card);
   $("chips").append(button(label, () => start(message, chaos)));
 }
+// A second tab may have gone on with the conversation: draw what is missing here.
+window.addEventListener("focus", async () => {
+  const log = busy ? null : await api("/api/log").catch(() => null);
+  if (!busy && log?.length > drawn) { log.slice(drawn).forEach(draw); await refresh().catch(() => {}); }
+});
+
 $("chaos").onchange = showChaos;
 $("form").onsubmit = e => { e.preventDefault(); send($("text").value); };
 $("reset").onclick = async () => {

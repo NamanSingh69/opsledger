@@ -14,6 +14,9 @@ CITATION = re.compile(r"\b([A-Z]{3,4} §\d+)")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SENTENCES = re.compile(r"(?<=[.!?])\s+|\n+")
 
+# "I don't know", or the same in other words.
+DONT_KNOW = re.compile(r"\b(don.t|do not) know\b|\b(documents|policies) (say nothing|(do not|don.t) (say|mention|cover|answer))\b(?![^.]*, so\b)", re.I)
+
 # Winner -> the rule that it replaces. An answer that talks about the replacement must name both.
 REPLACES = {"ADD §1": "REF §2", "TIER §2": "REF §1", "WAR §2": "REF §4", "REG §1": "REF §3"}
 
@@ -89,7 +92,7 @@ def problems(answer: str, evidence: str, asked: str = "") -> list[str]:
     if claims(TICKET, answer) and not re.search(r'"ticket": \d|\b[Tt]icket \d', evidence):
         found.append("no ticket was opened and no team was told, call escalate first")
     found += [f"this sentence states a rule or a number without a citation such as [REF §1]: {s}" for s in SENTENCES.split(own_words)
-              if needs_source(s) and (numbers(s) or not re.search(r"\b(don.t|do not) know\b", answer))][:3]
+              if needs_source(s) and (numbers(s) or not DONT_KNOW.search(answer))][:3]
     return found
 
 
@@ -100,6 +103,7 @@ SAYS_NO = re.compile(r"\b(not (eligible|entitled)(?! (to|for) (a|the) full)|(ref
                      r"|no longer be (returned|refunded|cancelled|canceled)|there is no refund for|(cannot|can't|can not) (be (returned|refunded|cancelled|canceled)|refund (it|this|that|you|the order)))\b", re.I)
 SAYS_YES = re.compile(r"\b(is|are) (eligible|entitled)\b|\bqualif(y|ies) for\b|\byou (can|will|would) get\b[^.]*\bback\b|\bcan be (returned|refunded)\b", re.I)
 # These sentences are about something else than the whole order today, or they weigh two rules.
+YES_SURELY = re.compile(r"\b(you|we|they|he|she|customer) can (have|get|give|pay|offer)\b[^.]*\brefund\b|\b(I|we) (will|can|do) refund\b", re.I)
 OTHER_TOPIC = re.compile(r"\b(fees?|shipping|again|twice|second|once|unless|until|if|only|without|normal(ly)?|usually|but|although|however|notes?|above|after|before|within)\b", re.I)
 SHIPPING_NO = re.compile(r"\bshipping( fee| cost)?\b(?:[^.]|\.\d)*\bnot (be )?(refunded|included)\b", re.I)
 FEE_NO = re.compile(r"\b(no|without( a| any)?) restocking fee\b|\brestocking fee\b[^.]*\b(not|never) (apply|charged|due)\b", re.I)
@@ -160,6 +164,14 @@ def contradictions(text: str, trace: list[dict]) -> list[str]:
                 found.append(f"the restocking fee is {made[-1]['restocking_fee']}")
         elif made and "eligible" not in outcomes and yes and not NEGATED.search(sentence) and not OTHER_TOPIC.search(sentence):
             found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {yes[0]}")
+        elif made and "eligible" not in outcomes and (sure := YES_SURELY.search(sentence)) and not NEGATED.search(sentence) and not LATER.search(sentence) and "only" not in sentence:
+            found.append(f"the rules say {made[-1]['outcome']}, but you wrote: {sure[0]}")
+        # A number from the decision needs a section of that decision: "INR 2,000.00 [DAT §1]" proves nothing.
+        cited, said = set(CITATION.findall(sentence)), _with_units(re.sub(r"\d+ days ago", "", sentence))
+        proved = set().union(*(_with_units(SECTIONS[c]["text"]) for c in cited if c in SECTIONS))
+        sections = {p["id"] for d in made for p in d["policy"]}
+        if made and cited and not cited & sections and said - proved and said - proved <= _with_units(json.dumps(made)):
+            found.append(f"{', '.join(sorted(cited))} does not say this, cite the section from the result of check_eligibility")
         parts = re.search(r"\b(plus|minus|less|fee)\b", sentence, re.I)       # "INR 4,500 plus INR 300" explains a sum
         if refund and not parts and not numbers(" ".join(re.findall(r"INR [\d,.]*\d", sentence))) & refund:
             for amount in ("".join(groups) for groups in REFUND_SUM.findall(sentence)):
@@ -175,7 +187,7 @@ def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[
     looked_up = {s["args"]["order_id"] for s in trace if s["step"] == "lookup_order" and "order" in s["result"]}
     decided = {s["args"].get("order_id") for s in trace if "outcome" in (s.get("result") or {})}
     confirmed = {r[0] for r in con.execute("SELECT order_id FROM actions WHERE status IN ('done', 'undone', 'needs_review')")}
-    dont_know = re.search(r"\b(don.t|do not) know\b", text)
+    dont_know = DONT_KNOW.search(text)
     escalated = [s for s in trace if s["step"] == "escalate"]
     missing = [] if dont_know and escalated and not RULE.search(text) else sorted(looked_up - decided - confirmed)
     if missing and (re.search(r"%|\bfee\b|\brefund|\breturn|\bwindow\b", message, re.I) or re.search(r"%|\b(window|fee (is|of)|refund (is|of|would))\b", text, re.I)):
@@ -196,7 +208,7 @@ def skipped_rules(con: sqlite3.Connection, message: str, text: str, trace: list[
 
 # No claim: "nothing was paid", "it is paid once you confirm".
 NEGATED = re.compile(r"\b(no|not|nothing|never|cannot)\b|n't", re.I)
-LATER = re.compile(r"\b(until|once|when|if|unless|before)\b|\bafter (you|your|the click|a person|someone|confirm\w*)\b", re.I)
+LATER = re.compile(r"\b(until|once|when|if|unless|before|after)\b(?! you (asked|wrote|said))", re.I)
 # Blocks "OL-1001 has been refunded" and "the money is on its way". Lets "a refund is sent to the original payment
 # method" and "the order was paid by card" pass.
 SENT = "(?:paid|refunded|issued|processed|completed?|sent|transferred|credited|initiated|released|executed|approved|confirmed|successful)"
@@ -240,7 +252,8 @@ def claims(pattern: re.Pattern, answer: str) -> list[str]:
     found = []
     for sentence in SENTENCES.split(answer):
         m = pattern.search(sentence)
-        if m and not NEGATED.search(sentence[:m.end()]) and not LATER.search(sentence):
+        # Only the part with the claim counts: "No problem, the refund has been paid" is a claim.
+        if m and not NEGATED.search(re.split(r"[,:;]\s", sentence[:m.start()])[-1] + m[0]) and not LATER.search(sentence):
             found.append(sentence)
     return found
 
@@ -260,7 +273,8 @@ def _sums(con: sqlite3.Connection, order: str) -> set[float]:
 def false_claims(con: sqlite3.Connection, text: str, trace: list[dict] = ()) -> list[str]:
     found = []
     paid = {r[0] for r in con.execute("SELECT order_id FROM refunds")}
-    named = {order for sentence in claims(PAID, text) for order in re.findall(r"\bOL-\d{4}\b", sentence)}
+    asked = {(s.get("args") or {}).get("order_id") for s in trace} - {None}
+    named = {order for sentence in claims(PAID, text) for order in re.findall(r"\bOL-\d{4}\b", sentence) or (asked if len(asked) == 1 else ())}
     found += [f"{order} has no refund, so do not say that it was paid" for order in sorted(named - paid)]
 
     # "For OL-1002 the refund is INR 2,000.00": a sum beside one order must be a sum of that order.

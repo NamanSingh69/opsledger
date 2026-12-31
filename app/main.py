@@ -174,8 +174,14 @@ def show(con: sqlite3.Connection, entry: dict, key: str | None = None) -> int:
 def _tell(con: sqlite3.Connection, action: dict) -> None:
     """The end of a refund goes to the page and to the model, once for each key."""
     done = {k: action[k] for k in ("order_id", "status", "result", "amount_paise")}
-    if show(con, {"type": "result", "done": done, "key": action["idempotency_key"]}, action["idempotency_key"]):
-        agent.note_result(con, action)
+    con.execute("BEGIN IMMEDIATE")      # both or none, so the next start can repeat it
+    try:
+        if show(con, {"type": "result", "done": done, "key": action["idempotency_key"]}, action["idempotency_key"]):
+            agent.note_result(con, action)
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise
 
 
 @app.post("/api/chat")

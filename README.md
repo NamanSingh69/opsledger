@@ -101,7 +101,7 @@ The server keeps the conversation and every result. After a reload, a lost conne
 
 ### When a model fails
 
-`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota. If only the limit per minute is reached, it waits for the next free place. The second model takes over on a used-up quota, a server error, a timeout or a missing model. A wrong key does not move on, because no other model would help. When nothing answers, rules and documents still do.
+`app/llm.py` has a fixed list of two models, best first. Both were run on the 15 cases, and each has its own free quota. If both have reached our own limit per minute, it waits for the next free place. The second model takes over on a used-up quota, a server error, a timeout or a missing model. A wrong key does not move on, because no other model would help. When nothing answers, rules and documents still do.
 
 A switch in the middle of a turn repeats nothing: the next model gets the whole conversation with the tool results that are already there. The steps view names the model of each call.
 

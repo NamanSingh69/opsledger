@@ -25,7 +25,7 @@ const STEP = {
   "prepared": ["rules", "Prepared"], "confirmed": ["check", "Confirmed"],
   "stop shipment": ["truck", "Shipment stopped", "Shipment not stopped"], "refund": ["money", "Paid", "Payment failed"],
   "ask the provider": ["ask", "Provider asked", "Provider does not answer", "back"], "answer of the provider": ["lock", "Answer of the provider", "", "back"],
-  "restore shipment": ["truck", "Shipment moving again", "Shipment still stopped", "back"], "writing the refund": ["rules", "", "Booking failed"],
+  "restore shipment": ["truck", "Shipment moving again", "Shipment still stopped", "back"], "writing the refund": ["rules", "", "Booking failed"], "database": ["rules", "", "Database failed"],
   "server": ["cross", "", "Server stopped"], "ticket": ["ticket", "Ticket opened"],
 };
 
