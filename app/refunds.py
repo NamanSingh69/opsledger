@@ -103,12 +103,14 @@ def approve(con: sqlite3.Connection, key: str, backends: Backends) -> dict | Non
             _retry(lambda: backends.restore_shipment(order_id, before), con, key, "restore shipment")
         except Exception:
             return _unclear(con, key, order_id, f"No money was sent. The shipment {'is' if stopped else 'may be'} still stopped.")
+    con.execute("BEGIN IMMEDIATE")      # ticket and result together
     steps = _steps(con, key)
     ticket = open_ticket(con, order_id, "Operations", f"Refund of {rupees(amount)} failed, no money was sent. {steps}")
     record(con, key, "ticket", "ok", f"Ticket {ticket}, Operations")
     shipment = " The shipment was stopped and is moving again." if stopped else " The shipment is in its old state." if touched else ""
     _finish(con, key, "undone", f"No money was sent.{shipment} "
                                 f"Ticket {ticket} is with the Operations team. Steps: {steps}.")
+    con.execute("COMMIT")
     return get(con, key)
 
 

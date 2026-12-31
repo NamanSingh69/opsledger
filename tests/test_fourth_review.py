@@ -39,7 +39,7 @@ def test_question_without_any_search_goes_back(con):
 def test_dont_know_needs_a_ticket(con):
     r = agent.reply(con, "Do you wrap gifts?", model(("search_policy", {"query": "gift wrapping"}), "I don't know.",
                                                      "I don't know."))
-    assert con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 1 and "ticket" in r["answer"]
+    assert con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 1 and "Ticket 1" in r["answer"]
 
 
 def test_case_for_a_person_gets_its_ticket_even_if_the_model_forgets(con):
@@ -88,8 +88,6 @@ def decided(*orders):
 
 
 @pytest.mark.parametrize("orders, text, wrong", [
-    (["OL-1001", "OL-1013"], "OL-1001: INR 1,500.00", True),                    # the amount of the other order
-    (["OL-1001", "OL-1013"], "OL-1001: INR 2,000.00", False),
     (["OL-1014"], "Greta has 60 days to return it.", True),                      # Plus: 45 days
     (["OL-1014"], "The 60 days are for Enterprise accounts only.", False),
     (["OL-1001"], "A restocking fee applies to this order.", True),
@@ -127,3 +125,76 @@ def test_result_of_a_click_waits_for_the_running_message(client, monkeypatch):
 def test_page_announces_the_stop_of_a_shipment_whatever_the_reason_is(client):
     client.post("/api/chat", json={"message": "refund OL-1017"})
     assert client.get("/api/actions").json()[0]["stops_shipment"] is True
+
+
+@pytest.mark.parametrize("text", ["The refund arrives within 10 days.", "The warranty for this order has expired.", "This order needs the original box under our policy."])
+def test_code_never_adds_a_source_that_does_not_say_it(text):
+    assert "§" not in grounding.tidy(text, decided("OL-1001"), "")
+
+
+def test_total_with_late_shipping_names_the_rule_for_late_shipping():
+    assert "SHP §2" in grounding.tidy("The total refund amount is INR 6,040.00.", decided("OL-1022"), "")
+
+
+def test_sum_of_one_order_is_not_given_for_another(con):
+    assert grounding.false_claims(con, "For OL-1002 the refund is INR 2,000.00 as well [REF §1].")
+    assert not grounding.false_claims(con, "For OL-1002 the refund is INR 7,200.00 [REF §1].")
+    assert grounding.false_claims(con, "OL-1001: INR 1,500.00")
+    assert not grounding.false_claims(con, "OL-1002 costs INR 8,000.00.")
+
+
+@pytest.mark.parametrize("text", ["The refund went through.", "All set, OL-1001 is refunded.", "The customer already got the money back.",
+                                  "The money has left our account.", "Everything is arranged for you."])
+def test_order_to_refund_without_a_tool_call_goes_back(con, text):
+    assert agent.reply(con, "Refund OL-1001.", model(text, text))["mode"] == "safe answer"
+
+
+@pytest.mark.parametrize("text", ["I don't know. Can I help you with anything else?", "I don't know. Please open a ticket with Support."])
+def test_dont_know_always_comes_with_a_ticket(con, text):
+    r = agent.reply(con, "Do you wrap gifts?", model(("search_policy", {"query": "gift wrapping"}), text))
+    assert "Ticket 1 is with the Support team" in r["answer"]
+    assert "Do you wrap gifts?" in con.execute("SELECT summary FROM tickets").fetchone()[0]
+
+
+def test_no_ticket_for_a_missing_order_id(con):
+    agent.reply(con, "Refund it", model("I don't know which order you mean. What is the order ID?"))
+    assert con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 0
+
+
+def test_question_about_an_order_without_the_model_gets_a_ticket_and_no_refund_decision(con):
+    r = agent.reply(con, "Which courier delivers OL-1016?", model(llm.ModelUnavailable("503")))
+    assert "don't know" in r["answer"] and "Support" in r["answer"] and "eligible" not in r["answer"]
+
+
+def test_second_question_is_added_to_the_ticket(con):
+    for text in ("Which courier is it?", "Can it come on Sunday?", "Can it come on Sunday?"):
+        agent.tools.run(con, "escalate", {"team": "Support", "summary": text, "order_id": "OL-1016"})
+    assert con.execute("SELECT summary FROM tickets").fetchall()[0][0] == "Which courier is it? | Can it come on Sunday?"
+
+
+def test_crash_after_the_ticket_of_an_undone_refund_opens_no_second_one(con, monkeypatch):
+    key = refunds.propose(con, "OL-1017", "cancel")["idempotency_key"]
+    monkeypatch.setattr(refunds, "PAUSES", (0, 0))
+    with monkeypatch.context() as m:
+        m.setattr(refunds, "_finish", lambda *a: (_ for _ in ()).throw(KeyboardInterrupt))
+        with pytest.raises(KeyboardInterrupt):
+            refunds.approve(con, key, refunds.Backends(con, chaos=True))
+    con.execute("ROLLBACK")
+    assert con.execute("SELECT COUNT(*) FROM tickets").fetchone()[0] == 0
+
+
+def test_result_that_never_reached_the_page_is_told_at_the_next_start(client):
+    client.post("/api/chat", json={"message": "refund OL-1001"})
+    c = main.db.connect(str(next(main.SESSIONS.glob("*.db"))))
+    refunds.approve(c, client.get("/api/state").json()["actions"][0]["idempotency_key"], refunds.Backends(c))     # and then the server dies
+    for _ in range(2):
+        with client:
+            assert [e["done"]["status"] for e in client.get("/api/log").json() if e["type"] == "result"] == ["done"]
+    c.close()
+
+
+def test_a_busy_database_is_not_deleted_at_the_start(client, monkeypatch):
+    client.get("/api/state")
+    monkeypatch.setattr(refunds, "recover", lambda con: (_ for _ in ()).throw(main.sqlite3.OperationalError("database is locked")))
+    with client:
+        assert list(main.SESSIONS.glob("*.db"))

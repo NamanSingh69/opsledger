@@ -95,7 +95,6 @@ summary:hover { color:var(--blue); }
 .trace .head { display:flex; gap:12px; justify-content:space-between; font-weight:500; }
 .trace .head span { color:var(--soft); font-weight:400; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .trace .stop { border-left-color:var(--red); }
-.bar { height:3px; margin:3px 0; background:var(--blue); min-width:2px; }
 .hits td { padding:2px 8px 2px 0; border:0; }
 pre { margin:4px 0; padding:8px; background:var(--shade); font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:240px; overflow-y:auto; }
 ol.tries { list-style:none; margin-top:6px; }

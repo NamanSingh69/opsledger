@@ -124,7 +124,9 @@ def _escalate(con, args) -> dict:
 
 
 def _ticket(con, order_id: str | None, team: str, summary: str) -> int:
-    """One ticket for one order and team, or for one question without an order. Asking twice gives the same number."""
-    row = con.execute("SELECT id FROM tickets WHERE team = ? AND order_id IS ? AND (order_id IS NOT NULL OR summary = ?)",
+    """One ticket for one order and team, or for one question without an order. A new question is added to it."""
+    row = con.execute("SELECT id, summary FROM tickets WHERE team = ? AND order_id IS ? AND (order_id IS NOT NULL OR summary = ?)",
                       (team, order_id, summary)).fetchone()
-    return row[0] if row else refunds.open_ticket(con, order_id, team, summary)
+    if row and summary not in row["summary"]:
+        con.execute("UPDATE tickets SET summary = summary || ' | ' || ? WHERE id = ?", (summary, row["id"]))
+    return row["id"] if row else refunds.open_ticket(con, order_id, team, summary)

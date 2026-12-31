@@ -135,17 +135,17 @@ def reply(con: sqlite3.Connection, message: str, generate=None) -> dict:
         found = grounding.check(con, message, text, trace, _evidence(contents) + PROMPT_RULE) if text else ["the answer was empty"]
         trace.append({"step": "answer check", "problems": found, "ms": _ms(t)})
         if not found:
-            return finish(text + _missing_tickets(con, trace))
+            return finish(text + _missing_tickets(con, message, text, trace))
         if checked:
             break
         checked = True      # one second chance, then the safe answer below
         note(con, RETRY_NOTE.removeprefix("[app event] ").format("; ".join(found)))
 
-    return finish(_safe_answer(con, trace), "safe answer")
+    return finish(_safe_answer(con, message, trace), "safe answer")
 
 
-def _missing_tickets(con, trace) -> str:
-    """The rules left a case to a person, and the model did not open the ticket: code does."""
+def _missing_tickets(con, message, text, trace) -> str:
+    """The rules left a case to a person, or the answer is "I don't know", and the model opened no ticket: code does."""
     told, added = {(s["args"] or {}).get("order_id") for s in trace if (s.get("result") or {}).get("ticket")}, ""
     for step in [s for s in trace if s["step"] == "check_eligibility" and (s["result"] or {}).get("escalate_to")]:
         order, team = step["args"]["order_id"], step["result"]["escalate_to"]
@@ -156,6 +156,12 @@ def _missing_tickets(con, trace) -> str:
             result = tools.run(con, "escalate", args)
             trace.append({"step": "escalate", "args": args, "result": result, "ms": _ms(t)})
             added += f"\n\nTicket {result['ticket']} for {order} is with the {team} team, they decide."
+    if not told and re.search(r"\b(don.t|do not) know\b", text) and not re.search(r"order ID|which order", text, re.I):
+        t = time.perf_counter()
+        args = {"team": "Support", "summary": "Question without an answer: " + message[:200]}
+        result = tools.run(con, "escalate", args)
+        trace.append({"step": "escalate", "args": args, "result": result, "ms": _ms(t)})
+        added += f"\n\nTicket {result['ticket']} is with the Support team."
     return added
 
 
@@ -170,11 +176,11 @@ def _waiting(con) -> str:
             "This refund has not been paid yet, and only one refund can wait at a time [APP §1].") if row else ""
 
 
-def _safe_answer(con, trace) -> str:
+def _safe_answer(con, message, trace) -> str:
     """Used when the model does not get to a checked answer: only facts from code, and a ticket."""
     if any((s.get("result") or {}).get("action_id") for s in trace) and _waiting(con):
         return "I could not write a checked answer, so this is only the result from the rules." + _waiting(con)
-    ticket = tools.run(con, "escalate", {"team": "Support", "summary": "The agent could not give a checked answer."})
+    ticket = tools.run(con, "escalate", {"team": "Support", "summary": "No checked answer to: " + message[:200]})
     facts = next((_decision_text(s["result"]) for s in reversed(trace) if "outcome" in (s.get("result") or {})), "")
     events = [p["text"] for c in history(con) for p in c["parts"] if p.get("text", "").startswith("[app event] Order")]
     last = "The last result was: " + events[-1].removeprefix("[app event] ") if events and not facts else ""
@@ -192,6 +198,7 @@ def _decision_text(result: dict) -> str:
 PLAIN_ORDER = re.compile(r"\s*(please )?(refund|cancel) (the )?(order )?OL-\d{4}( and refund it)?( please)?"
                          r"([,.;]? (because )?(it is|it's|it arrived|the item is) (a return|defective|broken|faulty|damaged))?"
                          r"(, the customer sends it back)?[\s.!]*", re.I)
+ABOUT_REFUND = re.compile(r"refund|return|cancel|money|back|defect|broken|faulty|damaged|fee|eligible|policy|window|late", re.I)
 WEAK_SCORE = 4      # below this, a search hit shares only a common word with the question
 
 
@@ -211,8 +218,13 @@ def without_model(con: sqlite3.Connection, message: str, trace: list) -> str:
     orders = sorted(set(re.findall(r"\bOL-\d{4}\b", message.upper())))
     if len(orders) > 1:
         return f"{intro}Your message names {' and '.join(orders)}. Please write one request for one order. Nothing was changed.{_waiting(con)}"
+    low = message.lower()
+    if orders and "?" in message and not ABOUT_REFUND.search(low):
+        ticket = use("escalate", {"team": "Support", "summary": "Question without an answer: " + message[:200], "order_id": orders[0]})
+        if "error" in ticket:
+            return intro + ticket["error"] + _waiting(con)
+        return f"{intro}I don't know the answer to this question about {orders[0]}. Ticket {ticket['ticket']} is with the Support team.{_waiting(con)}"
     if orders:
-        low = message.lower()
         reason = ("cancel" if "cancel" in low else
                   "defective" if re.search(r"defect|broken|faulty|damaged", low) else "return")
         plain = PLAIN_ORDER.fullmatch(message)

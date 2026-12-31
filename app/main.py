@@ -40,10 +40,13 @@ async def lifespan(_):
     for path in SESSIONS.glob("*.db"):
         try:
             with closing(db.connect(str(path))) as con:
-                for action in refunds.recover(con):         # the visitor and the model hear about it as well
-                    _tell(con, action)
-        except sqlite3.Error:       # a file that was cut off while it was made
-            path.unlink(missing_ok=True)
+                refunds.recover(con)
+                for action in con.execute("""SELECT * FROM actions WHERE status IN ('done', 'undone', 'needs_review', 'refused')
+                        AND idempotency_key NOT IN (SELECT action_key FROM screen WHERE action_key IS NOT NULL)""").fetchall():
+                    _tell(con, dict(action))        # the server stopped before the visitor and the model heard about it
+        except sqlite3.Error as error:
+            if "locked" not in str(error):          # a file that was cut off while it was made
+                path.unlink(missing_ok=True)
     yield
 
 
