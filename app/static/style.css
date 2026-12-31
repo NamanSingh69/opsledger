@@ -133,7 +133,8 @@ ol.tries li::before { content:"✓"; display:inline-block; width:20px; color:var
 .timeline .back b { color:var(--amber); }
 .timeline .back.failed b { color:var(--red); }
 .timeline li:not(.back) + .back::after { content:""; position:absolute; left:-26px; top:-2px; width:26px; height:16px; border:solid var(--amber); border-width:0 0 2px 2px; }  /* the line turns back here */
-.timeline .back + li:not(.back)::after { content:""; position:absolute; left:26px; top:-2px; width:26px; height:16px; border:solid var(--amber); border-width:0 2px 2px 0; }  /* and comes back */
+.timeline .back + li:not(.back) { padding-top:12px; }
+.timeline .back + li:not(.back)::after { content:""; position:absolute; left:12px; top:0; width:40px; height:12px; border:solid var(--amber); border-width:2px 0 0 2px; }  /* and comes back */
 .timeline .next { --c:var(--edge); color:var(--soft); }
 .timeline .next .dot { border-style:dashed; }
 .timeline .next::before { background:none !important; border-left:2px dashed var(--line); }

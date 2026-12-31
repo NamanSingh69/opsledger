@@ -6,7 +6,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -45,8 +45,9 @@ async def lifespan(_):
                         AND idempotency_key NOT IN (SELECT action_key FROM screen WHERE action_key IS NOT NULL)""").fetchall():
                     _tell(con, dict(action))        # the server stopped before the visitor and the model heard about it
         except sqlite3.Error as error:
-            if "locked" not in str(error):          # a file that was cut off while it was made
-                path.unlink(missing_ok=True)
+            if re.search("no such|not a database|malformed", str(error)):       # a file that was cut off while it was made
+                with suppress(OSError):             # another server may still hold it
+                    path.unlink(missing_ok=True)
     yield
 
 
